@@ -138,11 +138,25 @@ footer a{color:#ffd400}
 .shop-sel{width:100%;margin:0 0 14px;background:#0e2c63;color:#fff;border:1.5px solid #2b55a3;font-weight:800}
 .offline-bar{background:#fff4c2;border:1px solid #e8cf6a;color:#7a5b00;border-radius:11px;padding:11px 15px;margin-bottom:16px;font-weight:700;display:none}
 .offline-bar.show{display:block}
+/* running offer bar */
+.offer-bar{background:linear-gradient(90deg,var(--red) 0%,#b3120d 45%,var(--blue) 100%);color:#fff;overflow:hidden;position:relative;border-bottom:3px solid var(--yellow)}
+.offer-track{display:flex;width:max-content;animation:offerScroll var(--offer-dur,28s) linear infinite;will-change:transform}
+.offer-bar:hover .offer-track,.offer-bar:active .offer-track,.offer-bar:focus-within .offer-track{animation-play-state:paused}
+.offer-set{display:flex;align-items:center;flex:none}
+.offer-item{white-space:nowrap;font-weight:800;font-size:14.5px;padding:9px 0}
+.offer-item .star{color:var(--yellow);margin:0 18px}
+@keyframes offerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:640px){.offer-item{font-size:13.5px;padding:8px 0}.offer-item .star{margin:0 12px}}
+@media(prefers-reduced-motion:reduce){.offer-track{animation:none;flex-wrap:wrap;width:auto}}
+.hero-banner{margin-top:30px;border-radius:16px;overflow:hidden;border:3px solid rgba(255,212,0,.75);box-shadow:0 14px 34px rgba(0,0,0,.35);line-height:0}
+.hero-banner img{width:100%;height:auto;display:block}
+.hero-in{padding-bottom:40px}
 </style>
 </head>
 <body>
 
 <div id="publicView">
+<div class="offer-bar" id="offerBar" aria-label="Offers"><div class="offer-track" id="offerTrack"></div></div>
 <header>
   <div class="wrap hbar">
     <a class="logo" href="#top"><span class="logo-badge">AK</span><span><b id="shopNameTop">AK Mobile Repairing</b><span>Accessories एवं जनसेवा केंद्र</span></span></a>
@@ -168,6 +182,7 @@ footer a{color:#ffd400}
       <a class="btn btn-r" href="#track" data-hi="📍 रिपेयर स्टेटस देखें" data-en="📍 Track Repair Status">📍 रिपेयर स्टेटस देखें</a>
       <a class="btn btn-wa" id="heroWa" href="#contact" data-hi="💬 WhatsApp करें" data-en="💬 WhatsApp Us">💬 WhatsApp करें</a>
     </div>
+    <div class="hero-banner"><img src="banner.jpg" alt="AK मोबाइल रिपेयरिंग, एक्सेसरीज़ एवं जनसेवा केंद्र — एक ही जगह, हर समस्या का समाधान" loading="eager"></div>
   </div>
 </div>
 
@@ -438,6 +453,24 @@ function toggleLang(){
 function closeModal(id){$('#'+id).classList.remove('open');}
 function openModal(id){$('#'+id).classList.add('open');}
 
+// ---------- running offer bar ----------
+const DEFAULT_OFFERS=[
+'🔧 मोबाइल रिपेयरिंग पर मुफ़्त जाँच — Free Checking',
+'🛍️ कवर + टेम्पर्ड ग्लास कॉम्बो पर खास छूट',
+'🔋 बैटरी / डिस्प्ले बदलवाने पर वारंटी के साथ काम',
+'🏛️ जनसेवा: ऑनलाइन फॉर्म, PAN, बिल भुगतान — एक ही जगह',
+'🎧 चार्जर, केबल, ईयरफोन पर ऑफर — दुकान पर पूछें',
+'📱 सभी ब्रांड की रिपेयरिंग — तेज़ सेवा, उचित मूल्य'];
+function renderOffers(){
+  let list=String((PUB.settings&&PUB.settings.offers)||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!list.length)list=DEFAULT_OFFERS;
+  const set='<div class="offer-set">'+list.map(o=>`<span class="offer-item">${esc(o)}<span class="star">★</span></span>`).join('')+'</div>';
+  const track=$('#offerTrack');
+  track.innerHTML=set+set;
+  const chars=list.join('').length;
+  track.style.setProperty('--offer-dur',Math.max(16,Math.round(chars/9))+'s');
+}
+
 // ---------- public ----------
 async function loadPublic(){
   try{
@@ -454,7 +487,7 @@ async function loadPublic(){
       $('#shopPhone').textContent=s.phone||s.whatsapp;
       $('#contactCall').href='tel:'+(s.phone||s.whatsapp);
     }
-    renderCats();renderProducts();renderServices();
+    renderOffers();renderCats();renderProducts();renderServices();
   }catch(e){console.error(e);}
 }
 const CAT_ICON={'Chargers & Cables':'🔌','Earphones & Headphones':'🎧','Mobile Covers':'📱','Tempered Glass':'🪟','Smart Watches':'⌚','Bluetooth Speakers':'🔊','Gadgets':'🎮','New Smartphones':'📱','Used Phones':'📲','Accessories':'🛍️'};
@@ -1476,6 +1509,9 @@ function renderSettings(){
       <select name="printFormat">
         ${[['80','80mm Thermal'],['58','58mm Thermal'],['A5','A5'],['A4','A4']].map(([v,l])=>`<option value="${v}" ${s.printFormat===v?'selected':''}>${l}</option>`).join('')}
       </select>
+      <label>📢 Running Offer Bar (homepage ke upar chalega — ek line me ek offer)</label>
+      <textarea name="offers" rows="6" placeholder="Ek line me ek offer likhein">${esc(s.offers||'')}</textarea>
+      <p style="color:var(--mut);font-size:13px;margin-top:4px">Khaali chhoda to default offers chalenge. Save karte hi homepage par badal jayega.</p>
       <div class="msg" id="setMsg"></div>
       <button class="btn btn-b" style="margin-top:14px" type="submit">Save Karein</button>
     </form>
@@ -1538,6 +1574,7 @@ async function demoAction(action){
 }
 
 $('#year').textContent=new Date().getFullYear();
+renderOffers();
 loadPublic();
 if(location.hash==='#admin')showAdmin();
 </script>
