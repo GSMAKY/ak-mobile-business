@@ -495,6 +495,7 @@ footer{background:linear-gradient(180deg,#071f4d,#04153a);border-top:4px solid v
     <div class="card login-box">
       <h2 style="color:var(--navy)">🔐 Admin Dashboard</h2>
       <p style="color:var(--mut);font-size:14px;margin:6px 0 10px" id="loginHint">पासवर्ड डालकर लॉगिन करें।</p>
+      <button class="lang-btn" onclick="toggleLang()" style="margin-bottom:12px">English</button>
       <form id="setupForm" class="hidden">
         <label>सेटअप कोड (जो आपको दिया गया है)</label><input name="setupCode" required>
         <label>अपना नया पासवर्ड बनाएँ (कम से कम 8 अक्षर)</label><input name="password" type="password" required minlength="8" autocomplete="new-password">
@@ -514,6 +515,7 @@ footer{background:linear-gradient(180deg,#071f4d,#04153a);border-top:4px solid v
   <div id="adminShell" class="admin-shell hidden">
     <aside class="sidebar">
       <h3>AK Business ERP</h3><div class="sub">Super Admin — तीन दुकानें</div>
+      <button class="lang-btn" onclick="toggleLang()" style="margin:8px 0">English</button>
       <select id="shopSel" class="shop-sel" onchange="setShop(this.value)">
         <option value="all">🏬 सभी दुकानें (Consolidated)</option>
         <option value="shop1">Shop 1 — Janseva / CSC</option>
@@ -566,8 +568,88 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const rs=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 // Display labels in Devanagari for stored values (database values unchanged)
 const DL={'Enquiry':'पूछताछ','Documents Mile':'दस्तावेज़ मिले','Prakriya Me Hai':'प्रक्रिया में है','Aavedan Jama':'आवेदन जमा','Ho Gaya':'हो गया','Order Mila':'ऑर्डर मिला','Design Taiyaar':'डिज़ाइन तैयार','Printing Chal Rahi Hai':'प्रिंटिंग चल रही है','Ready hai':'तैयार है','De Diya':'दे दिया','Payment Baki (dukaan par confirm hoga)':'भुगतान बाकी (दुकान पर कन्फर्म होगा)','Kiraya':'किराया','Parts Kharid':'पार्ट्स खरीद','Bijli':'बिजली','Aana-Jana':'आना-जाना','Khata Jama':'खाता जमा','Screen theek hai':'स्क्रीन ठीक है','Screen par scratch/crack':'स्क्रीन पर खरोंच/दरार','Body damage hai':'बॉडी खराब है','Phone band hai / on nahi hota':'फ़ोन बंद है / चालू नहीं होता','Paani gira tha':'पानी गिरा था','Tempered Glass (Sab Model)':'टेम्पर्ड ग्लास (सभी मॉडल)','Tempered Glass (Sab Model) (DEMO)':'टेम्पर्ड ग्लास (सभी मॉडल) (DEMO)','PAN Card (Naya / Sudhar)':'PAN कार्ड (नया / सुधार)','Online Form / Sarkari Aavedan':'ऑनलाइन फ़ॉर्म / सरकारी आवेदन','Bijli Bill Bhugtan':'बिजली बिल भुगतान','Rail / Bus Ticket Booking':'रेल / बस टिकट बुकिंग','Aadhaar Print / PVC Card':'आधार प्रिंट / PVC कार्ड','Photo Print / Photocopy':'फ़ोटो प्रिंट / फ़ोटोकॉपी','Banking / Paisa Nikalna (AEPS)':'बैंकिंग / पैसा निकालना (AEPS)','Voter ID / Ration Card Sahayata':'वोटर ID / राशन कार्ड सहायता','PAN sambandhit sahayata aur online aavedan':'PAN संबंधी सहायता और ऑनलाइन आवेदन','Naukri, yojana aur pariksha ke online form':'नौकरी, योजना और परीक्षा के ऑनलाइन फ़ॉर्म','Bijli bill jama karne me sahayata':'बिजली बिल जमा करने में सहायता','Online ticket booking sahayata':'ऑनलाइन टिकट बुकिंग सहायता','Aadhaar download aur PVC card print sahayata':'आधार डाउनलोड और PVC कार्ड प्रिंट सहायता','Passport photo, print aur photocopy':'पासपोर्ट फ़ोटो, प्रिंट और फ़ोटोकॉपी','Adhikrit seva uplabdh hone par hi':'अधिकृत सेवा उपलब्ध होने पर ही','Online aavedan aur sudhar sahayata':'ऑनलाइन आवेदन और सुधार सहायता','Demo product — admin se asli product jodein, demo hata dein.':'डेमो उत्पाद — एडमिन से असली उत्पाद जोड़ें, डेमो हटा दें।','Subah 10 baje – Raat 9 baje (Roz)':'सुबह 10 बजे – रात 9 बजे (रोज़)','Maindipur, Post Surajpur, Block Banikoder, Zila Barabanki, Uttar Pradesh kshetra — sahi rasta jaanne ke liye call karein':'मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर, ज़िला बाराबंकी, उत्तर प्रदेश क्षेत्र — सही रास्ता जानने के लिए कॉल करें','Order mil gaya. Dukaan se call karke confirm kiya jayega. Payment confirm ke baad hi hoga.':'ऑर्डर मिल गया। दुकान से कॉल करके कन्फर्म किया जाएगा। भुगतान कन्फर्म के बाद ही होगा।','Enquiry mil gayi. Dukaan se sampark kiya jayega.':'पूछताछ मिल गई। दुकान से संपर्क किया जाएगा।'};
-const dl=v=>DL[v]||v;
-let LANG='hi', PUB={settings:{},products:[],services:[]}, CART={}, CAT='All';
+const dl=v=>{ if(LANG==='en')return EN_LABELS[v]||v; return DL[v]||translateText(v,'hi'); };
+// ---------- language: Hindi (Devanagari) / English, poori website ----------
+// Bill/print hamesha English (openPrint me printEnText se pakka hota hai)
+const I18N_PAIRS=[["एक ही जगह, हर समस्या का समाधान", "One place, every solution"], ["मोबाइल रिपेयरिंग पर मुफ़्त जाँच", "Free checking on mobile repairing"], ["कवर + टेम्पर्ड ग्लास कॉम्बो पर खास छूट", "Special discount on cover + tempered glass combo"], ["बैटरी / डिस्प्ले बदलवाने पर वारंटी के साथ काम", "Battery / display replacement with warranty"], ["जनसेवा: ऑनलाइन फॉर्म, PAN, बिल भुगतान — एक ही जगह", "Janseva: online forms, PAN, bill payment — one place"], ["चार्जर, केबल, ईयरफोन पर ऑफर — दुकान पर पूछें", "Offers on chargers, cables, earphones — ask at the shop"], ["सभी ब्रांड की रिपेयरिंग — तेज़ सेवा, उचित मूल्य", "Repairing for all brands — fast service, fair price"], ["ऑर्डर के बाद दुकान से कॉल करके कन्फर्म किया जाएगा। पेमेंट कन्फर्म होने के बाद ही होगा — अभी कोई पैसा नहीं देना है।", "After ordering, the shop will call to confirm. Payment is only after confirmation — nothing to pay now."], ["ऑर्डर मिल गया। दुकान से कॉल करके कन्फर्म किया जाएगा। भुगतान कन्फर्म के बाद ही होगा।", "Order received. The shop will call to confirm. Payment is only after confirmation."], ["पूछताछ मिल गई। दुकान से संपर्क किया जाएगा।", "Enquiry received. The shop will contact you."], ["सर्वर से जवाब नहीं मिला", "No response from server"], ["कुछ गलत हुआ", "Something went wrong"], ["पक्का हटाएँ? यह वापस नहीं आएगा।", "Delete for sure? This cannot be undone."], ["डेमो डेटा हटा दें? असली डेटा नहीं हटेगा।", "Remove demo data? Real data will not be deleted."], ["पासवर्ड डालकर लॉगिन करें।", "Enter password to log in."], ["सेटअप कोड (जो आपको दिया गया है)", "Setup code (given to you)"], ["अपना नया पासवर्ड बनाएँ (कम से कम 8 अक्षर)", "Create your new password (at least 8 characters)"], ["पासवर्ड फिर से डालें", "Enter password again"], ["एडमिन सेटअप करें", "Set Up Admin"], ["लॉगिन करें", "Log In"], ["वेबसाइट पर वापस", "Back to Website"], ["सभी दुकानें (Consolidated)", "All Shops (Consolidated)"], ["सभी दुकानें", "All Shops"], ["तीन दुकानें", "Three Shops"], ["हमारी तीन सेवाएँ", "Our Three Services"], ["स्टॉक समाप्त", "Out of Stock"], ["स्टॉक में है", "In Stock"], ["कार्ट में डालें", "Add to Cart"], ["ऑर्डर कन्फर्म करें", "Confirm Order"], ["ऑर्डर करें", "Place Order"], ["ऑर्डर भेजें", "Send Order"], ["खाली करें", "Clear"], ["आपका नाम", "Your Name"], ["मोबाइल नंबर", "Mobile Number"], ["नोट (वैकल्पिक)", "Note (optional)"], ["जैसे शाम को दुकान से ले लूंगा", "e.g. I will collect from the shop in the evening"], ["रिपेयर बुक करें", "Book Repair"], ["रिपेयर स्टेटस देखें", "Track Repair Status"], ["स्टेटस देखें", "Track Status"], ["हमारे बारे में", "About Us"], ["सवाल-जवाब", "FAQ"], ["संपर्क करें", "Contact Us"], ["कैटलॉग देखें", "View Catalog"], ["कॉल करें", "Call Now"], ["उचित मूल्य", "Fair Price"], ["तेज़ सेवा", "Fast Service"], ["डिजिटल जॉब कार्ड", "Digital Job Card"], ["जनसेवा केंद्र सेवाएँ", "Janseva Kendra Services"], ["जनसेवा सेवाएँ", "Janseva Services"], ["मोबाइल एक्सेसरीज", "Mobile Accessories"], ["मोबाइल रिपेयरिंग", "Mobile Repairing"], ["एक्सेसरीज़ एवं जनसेवा केंद्र", "Accessories & Janseva Kendra"], ["एवं जनसेवा केंद्र", "& Janseva Kendra"], ["ग्राहक का नाम", "Customer Name"], ["ग्राहक संपादित करें", "Edit Customer"], ["नया ग्राहक", "New Customer"], ["उत्पाद का नाम", "Product Name"], ["उत्पाद जोड़ें", "Add Product"], ["उत्पाद संपादित करें", "Edit Product"], ["नया उत्पाद", "New Product"], ["उत्पाद खोजें", "Search Products"], ["उत्पाद चुनें", "Select Product"], ["खर्च का नाम", "Expense Name"], ["खर्च जोड़ें", "Add Expense"], ["आज का खर्च", "Today's Expenses"], ["आज की बिक्री", "Today's Sales"], ["कुल बिक्री", "Total Sales"], ["कुल खर्च", "Total Expenses"], ["कुल बकाया", "Total Due"], ["कुल देना", "Total Payable"], ["कुल रकम", "Total Amount"], ["बकाया देना", "Balance Due"], ["अग्रिम + मिला", "Advance + Received"], ["अग्रिम मिला", "Advance Received"], ["सरकारी शुल्क", "Government Fee"], ["सेवा शुल्क", "Service Charge"], ["खाता विवरण", "Account Statement"], ["खाता खोलें", "Open Account"], ["खाता भुगतान", "Account Payment"], ["जमा इतिहास", "Payment History"], ["अनुमानित खर्च", "Estimated Cost"], ["अनुमानित डिलीवरी", "Estimated Delivery"], ["अनुमानित बचत", "Estimated Savings"], ["खुलने का समय", "Opening Hours"], ["डिलीवरी तारीख़", "Delivery Date"], ["फ़ोन की हालत", "Phone Condition"], ["ग्राहक की मंजूरी बाकी है", "Customer approval pending"], ["ग्राहक ने मंजूरी दे दी", "Customer approved"], ["सहेज हो गया", "Saved"], ["पासवर्ड बदल गया", "Password changed"], ["हो गया", "Done"], ["नहीं है", "is not available"], ["नहीं मिला", "not found"], ["नहीं आया", "has not arrived"], ["कोई उत्पाद नहीं है।", "No products yet."], ["कोई ग्राहक नहीं है।", "No customers yet."], ["कोई खर्च दर्ज नहीं है।", "No expenses recorded."], ["कोई आवेदन नहीं है।", "No applications yet."], ["कोई रिपेयर नहीं है।", "No repairs yet."], ["कोई प्रिंटिंग ऑर्डर नहीं है।", "No printing orders yet."], ["कोई फ़ोन तैयार नहीं है।", "No phone is ready yet."], ["डेटा नहीं है।", "No data."], ["अभी कोई बिल नहीं बना।", "No bill made yet."], ["अभी कोई ऑनलाइन ऑर्डर नहीं आया।", "No online order yet."], ["अभी कोई प्रोडक्ट नहीं है। दुकान पर कॉल करके पूछें।", "No products yet. Call the shop to ask."], ["इस महीने GST बिल नहीं है", "No GST bill this month"], ["नाम / मोबाइल खोजें", "Search name / mobile"], ["सहेजें", "Save"], ["हटाएँ", "Delete"], ["बदलें", "Change"], ["जोड़ें", "Add"], ["खोजें", "Search"], ["देखें", "View"], ["भेजें", "Send"], ["डालें", "Enter"], ["चुनें", "Select"], ["खोलें", "Open"], ["बनाएँ", "Create"], ["लिखें", "Write"], ["पूछें", "Ask"], ["बताएं", "Tell"], ["भरें", "Fill"], ["डैशबोर्ड", "Dashboard"], ["रिपेयर / जॉब कार्ड", "Repairs / Job Cards"], ["बिलिंग", "Billing"], ["उत्पाद / स्टॉक", "Products / Stock"], ["ऑनलाइन ऑर्डर", "Online Orders"], ["प्रिंटिंग", "Printing"], ["ग्राहक सूची", "Customers"], ["रिपोर्ट", "Reports"], ["सेटिंग्स", "Settings"], ["वेबसाइट", "Website"], ["लॉगआउट", "Logout"], ["मुखपृष्ठ", "Home"], ["दुकान", "Shop"], ["संपर्क", "Contact"], ["सभी", "All"], ["स्थिति", "Status"], ["कार्य", "Action"], ["खरीद दाम", "Purchase Price"], ["बिक्री दाम", "Selling Price"], ["दाम", "Price"], ["मात्रा", "Qty"], ["वस्तु", "Item"], ["विवरण", "Description"], ["पता", "Address"], ["फ़ोन", "Phone"], ["ईमेल", "Email"], ["पासवर्ड", "Password"], ["लॉगिन", "Login"], ["सेटअप", "Setup"], ["डेमो", "Demo"], ["डेटा", "Data"], ["चार्जर और केबल", "Chargers & Cables"], ["ईयरफोन और हेडफोन", "Earphones & Headphones"], ["मोबाइल कवर", "Mobile Covers"], ["टेम्पर्ड ग्लास", "Tempered Glass"], ["स्मार्ट वॉच", "Smart Watches"], ["ब्लूटूथ स्पीकर", "Bluetooth Speakers"], ["गैजेट्स", "Gadgets"], ["नए स्मार्टफोन", "New Smartphones"], ["इस्तेमाल किए फोन", "Used Phones"], ["एक्सेसरीज", "Accessories"], ["एक्सेसरीज़", "Accessories"], ["सेवाएँ", "Services"], ["सेवा", "Service"], ["रिपेयरिंग", "Repairing"], ["रिपेयर", "Repair"], ["जनसेवा", "Janseva"], ["ग्राहक", "Customer"], ["ग्राहकों", "Customers"], ["बिल", "Bill"], ["खर्च", "Expense"], ["कुल", "Total"], ["स्टेटस", "Status"], ["नाम", "Name"], ["बकाया", "Due"], ["शुल्क", "Fee"], ["मिला", "Received"], ["ऑर्डर", "Order"], ["सरकारी", "Government"], ["ऑनलाइन", "Online"], ["प्रिंट", "Print"], ["नंबर", "Number"], ["नया", "New"], ["नई", "New"], ["नए", "New"], ["उत्पाद", "Product"], ["उत्पादों", "Products"], ["फोन", "Phone"], ["कॉल", "Call"], ["आवेदन", "Application"], ["अनुमानित", "Estimated"], ["जमा", "Deposit"], ["जाँच", "Checking"], ["वारंटी", "Warranty"], ["भुगतान", "Payment"], ["पेमेंट", "Payment"], ["बुकिंग", "Booking"], ["मंजूरी", "Approval"], ["सहायता", "Assistance"], ["पार्ट्स", "Parts"], ["दुकानें", "Shops"], ["तारीख़", "Date"], ["तारीख", "Date"], ["केंद्र", "Centre"], ["जॉब", "Job"], ["रिकॉर्ड", "Record"], ["घर", "Home"], ["फॉर्म", "Form"], ["फ़ॉर्म", "Form"], ["स्क्रीन", "Screen"], ["चार्जर", "Charger"], ["कवर", "Cover"], ["क्षेत्र", "Area"], ["चालू", "On"], ["खाली", "Empty"], ["देना", "Payable"], ["बाकी", "Pending"], ["बिक्री", "Sales"], ["अग्रिम", "Advance"], ["दस्तख़त", "Signature"], ["सिंक", "Sync"], ["महीने", "Months"], ["महीना", "Month"], ["समाधान", "Solution"], ["सवाल", "Questions"], ["ईयरफोन", "Earphones"], ["कैटलॉग", "Catalog"], ["डिजिटल", "Digital"], ["तीन", "Three"], ["सिस्टम", "System"], ["ग्लास", "Glass"], ["बिजली", "Electricity"], ["समस्या", "Problem"], ["जानकारी", "Information"], ["जगह", "Place"], ["काम", "Work"], ["पूछताछ", "Enquiry"], ["कार्ड", "Card"], ["सहेज", "Saved"], ["बुक", "Book"], ["कन्फर्म", "Confirm"], ["खराब", "Faulty"], ["खराबी", "Fault"], ["बैठे", "from home"], ["आधार", "Aadhaar"], ["रसीद", "Receipt"], ["सही", "Correct"], ["अधिकृत", "Authorised"], ["नोट", "Note"], ["पैसा", "Money"], ["फ़ोटो", "Photo"], ["फोटो", "Photo"], ["ऑफ़र", "Offer"], ["ऑफर", "Offer"], ["भरोसा", "Trust"], ["ट्रैकिंग", "Tracking"], ["ब्लूटूथ", "Bluetooth"], ["स्मार्ट", "Smart"], ["वॉच", "Watch"], ["पावर", "Power"], ["बैंक", "Bank"], ["मिलेगा", "will be received"], ["कंपनी", "Company"], ["काला", "Black"], ["नीला", "Blue"], ["पीछे", "Back"], ["टूटा", "Broken"], ["सहमत", "Agree"], ["पसंदीदा", "Preferred"], ["जैक", "Jack"], ["पोर्ट", "Port"], ["बदलना", "Replacement"], ["स्पीकर", "Speaker"], ["माइक", "Mic"], ["फ्लैश", "Flash"], ["अनुमान", "Estimate"], ["सुरक्षा", "Safety"], ["पसंद", "Choice"], ["कौन", "Which"], ["बताना", "to tell"], ["रंग", "Colour"], ["हालत", "Condition"], ["ठीक", "OK"], ["बॉडी", "Body"], ["पानी", "Water"], ["पक्का", "Confirmed"], ["निजी", "Private"], ["ज़रूरत", "Need"], ["प्रोडक्ट", "Product"], ["क्यों", "Why"], ["बार", "Time"], ["फिर", "Again"], ["वापस", "Back"], ["बदल", "Change"], ["खुलने", "Opening"], ["डालकर", "by entering"], ["तैयार", "Ready"], ["असली", "Real"], ["हटा", "Remove"], ["दिन", "Days"], ["ऑफ़लाइन", "Offline"], ["राज्य", "State"], ["संपादित", "Edit"], ["आकार", "Size"], ["वाले", "with"], ["वाली", "with"], ["उचित", "Fair"], ["मूल्य", "Price"], ["तेज़", "Fast"], ["बिजनेस", "Business"], ["एके", "AK"], ["ब्रांड", "Brand"], ["चार्जिंग", "Charging"], ["मदरबोर्ड", "Motherboard"], ["सॉफ्टवेयर", "Software"], ["लेवल", "Level"], ["केबले", "Cable"], ["केबल", "Cable"], ["पिकअप", "Pickup"], ["संबंधी", "related"], ["अन्य", "Other"], ["वैकल्पिक", "Optional"], ["खरोंच", "Scratch"], ["दरार", "Crack"], ["गिरा", "Fell"], ["साफ", "Clear"], ["साफ़", "Clear"], ["कुछ", "Some"], ["हमें", "Us"], ["पूरा", "Full"], ["कहाँ", "Where"], ["आप", "You"], ["अपने", "Your"], ["दोनों", "Both"], ["लागू", "Applicable"], ["एक्सचेंज", "Exchange"], ["गलत", "Wrong"], ["इस्तेमाल", "Used"], ["सामान", "Goods"], ["सीमा", "Limit"], ["आधिकारिक", "Official"], ["कोड", "Code"], ["दिया", "Given"], ["अपना", "Your"], ["अक्षर", "Characters"], ["एडमिन", "Admin"], ["बही", "Ledger"], ["डिज़ाइन", "Design"], ["किराया", "Rent"], ["सुधार", "Correction"], ["फ़ोटोकॉपी", "Photocopy"], ["सर्वर", "Server"], ["समाप्त", "Finished"], ["रद्द", "Cancelled"], ["लेना", "Receivable"], ["पिछले", "Previous"], ["डिलीवरी", "Delivery"], ["दिखेगा", "will show"], ["दबाते", "on pressing"], ["चालान", "Invoice"], ["लेते", "while collecting"], ["ज़रूर", "must"], ["लाएँ", "bring"], ["इंटरनेट", "Internet"], ["हाथ", "Manual"], ["खाते", "Account"], ["खरीदार", "Buyer"], ["तरीका", "Method"], ["दिख", "Show"], ["चाहें", "want"], ["दिखाएँ", "Show"], ["यहाँ", "Here"], ["दर्ज", "Recorded"], ["बचत", "Savings"], ["सारांश", "Summary"], ["पंजीकरण", "Registration"], ["डिफ़ॉल्ट", "Default"], ["पंक्ति", "Line"], ["खाता", "Account"], ["समय", "Time"], ["बजे", "o'clock"], ["सुबह", "Morning"], ["रात", "Night"], ["रोज़", "Daily"], ["रास्ता", "Directions"], ["जानने", "to know"], ["नीतियाँ", "Policies"], ["आम", "Common"], ["खरीद", "Purchase"], ["रकम", "Amount"], ["जवाब", "Reply"], ["चाहिए", "needed"], ["मोबाइल", "Mobile"], ["है", "is"], ["हैं", "are"], ["नहीं", "not"], ["के", "of"], ["का", "of"], ["की", "of"], ["से", "from"], ["पर", "on"], ["में", "in"], ["को", "to"], ["और", "and"], ["या", "or"], ["ही", "only"], ["लिए", "for"], ["बाद", "after"], ["पहले", "before"], ["साथ", "with"], ["बिना", "without"], ["तक", "till"], ["भी", "also"], ["तो", "then"], ["यह", "this"], ["इस", "this"], ["एक", "one"], ["हर", "every"], ["जैसे", "e.g."], ["कोई", "any"], ["हो", "be"], ["होगा", "will be"], ["होगी", "will be"], ["होंगे", "will be"], ["गया", "done"], ["गई", "done"], ["गए", "done"], ["करें", "do"], ["करके", "by doing"], ["होने", "happening"], ["होता", "happens"], ["रहा", "ongoing"], ["रही", "ongoing"], ["किया", "done"], ["दी", "given"], ["दे", "give"], ["दें", "give"], ["आपका", "Your"], ["आपकी", "Your"], ["आपके", "Your"], ["आपको", "You"], ["हमारे", "Our"], ["हमारी", "Our"], ["हम", "We"], ["मेरा", "My"], ["मेरी", "My"], ["मेरे", "My"], ["मैं", "I"], ["हूँ", "am"], ["कि", "that"], ["क्या", "What"], ["कब", "When"], ["कैसे", "How"], ["अभी", "Now"], ["आज", "Today"], ["कम", "Less"], ["सिर्फ", "only"], ["सिर्फ़", "only"], ["ऊपर", "above"], ["नीचे", "below"], ["अंदर", "inside"], ["बाहर", "outside"], ["जाएगा", "will go"], ["आया", "came"], ["आए", "came"], ["मिले", "received"], ["मिल", "receive"], ["चलेगा", "will run"], ["बनता", "is made"], ["बनेगा", "will be made"], ["लगाए", "applied"], ["जाता", "goes"], ["जाती", "goes"], ["पड़ेगा", "will have to"], ["सकेंगे", "will be able"], ["करेंगे", "will do"], ["देंगे", "will give"], ["रहे", "stay"], ["था", "was"], ["थी", "was"], ["ने", ""], ["न", "not"], ["एवं", "and"], ["ज़िला", "District"], ["मांगा", "asked"], ["मांगते", "ask"], ["पड़े", "needed"], ["चुनकर", "by selecting"], ["बताया", "told"], ["सहमति", "consent"], ["बंद", "closed"], ["टेस्टिंग", "testing"], ["डिस्प्ले", "Display"], ["बैटरी", "Battery"], ["टिकट", "Ticket"], ["अंक", "digits"], ["मॉडल", "Model"], ["प्रकार", "Type"], ["वाल", "with"], ["वाला", "with"], ["ये", "these"], ["सी", "which"], ["साथ।", "with."], ["धन्यवाद", "Thank you"], ["स्टॉक", "Stock"], ["बही", "Ledger"], ["मैंदीपुर", "Maindipur"], ["सुरजपुर", "Surajpur"], ["बनिकोडर", "Banikoder"], ["बाराबंकी", "Barabanki"], ["उत्तर प्रदेश", "Uttar Pradesh"], ["पोस्ट", "Post"], ["ब्लॉक", "Block"]];
+const EN_LABELS={'Enquiry':'Enquiry','Documents Mile':'Documents Received','Prakriya Me Hai':'In Process','Aavedan Jama':'Application Submitted','Ho Gaya':'Completed','Order Mila':'Order Received','Design Taiyaar':'Design Ready','Printing Chal Rahi Hai':'Printing in Progress','Ready hai':'Ready','De Diya':'Delivered','Payment Baki (dukaan par confirm hoga)':'Payment Due (to be confirmed at shop)','Kiraya':'Rent','Parts Kharid':'Parts Purchase','Bijli':'Electricity','Aana-Jana':'Travel','Khata Jama':'Account Deposit','Screen theek hai':'Screen is OK','Screen par scratch/crack':'Scratch/crack on screen','Body damage hai':'Body damage','Phone band hai / on nahi hota':'Phone is dead / does not turn on','Paani gira tha':'Water damage'};
+const PROTECT=['AK Mobile Repairing, Accessories & Janseva Kendra','AK Mobile Repairing','AK Mobile Accessories','AK Janseva Kendra','Janseva Kendra','AK Mobile','WhatsApp','GSTIN','GST','UPI','PAN','CSC','POS','ERP','OTP','Aadhaar','Barabanki','Banikoder','Maindipur','Surajpur'];
+function translateText(text,lang){
+  let t=String(text==null?'':text); if(!t.trim())return t;
+  const saved=[];
+  PROTECT.forEach((w,i)=>{ if(t.includes(w)){ t=t.split(w).join('\u0001'+i+'\u0002'); saved[i]=w; }});
+  const sorted=[...I18N_PAIRS].sort((a,b)=> (lang==='en'? b[0].length-a[0].length : b[1].length-a[1].length));
+  if(lang==='en'){
+    sorted.forEach(([hi,en])=>{
+      if(hi.includes(' ')||hi.includes('/')){ if(t.includes(hi))t=t.split(hi).join(en); }
+      else{ const re=new RegExp('(?<![\\u0900-\\u0963\\u0965-\\u097F])'+hi.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\u0900-\\u0963\\u0965-\\u097F])','gu'); t=t.replace(re,en); }
+    });
+    t=t.replace(/।/g,'.');
+  }else{
+    sorted.forEach(([hi,en])=>{
+      if(!en||en.length<2)return;
+      const re=new RegExp('\\b'+en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi');
+      t=t.replace(re,hi);
+    });
+  }
+  saved.forEach((w,i)=>{ if(w) t=t.split('\u0001'+i+'\u0002').join(w); });
+  return t;
+}
+function printEn(v){
+  let t=EN_LABELS[v]||v;
+  if(DL[t]) t=translateText(DL[t],'en');
+  return printEnText(t);
+}
+function printEnText(t){
+  // Bill/print: sirf English — Hindi shabd translate, bachi Devanagari hata do
+  t=translateText(String(t==null?'':t),'en');
+  t=t.replace(/[\u0900-\u097F]+/g,'').replace(/\s+([,.:;%)])/g,'$1').replace(/\(\s+/g,'(').replace(/[ \t]{2,}/g,' ');
+  return t;
+}
+let LANG_OBSERVER=null, LANG_APPLYING=false;
+function translateNode(root){
+  if(!root)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    const p=n.parentElement; if(!p)return NodeFilter.FILTER_REJECT;
+    if(['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName))return NodeFilter.FILTER_REJECT;
+    if(p.closest('[data-hi]'))return NodeFilter.FILTER_REJECT;
+    return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+  }});
+  const nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(n=>{ const v=translateText(n.nodeValue,LANG); if(v!==n.nodeValue)n.nodeValue=v; });
+  const els=root.querySelectorAll?root.querySelectorAll('[placeholder],[title],[aria-label],[alt]'):[];
+  els.forEach(el=>{['placeholder','title','aria-label','alt'].forEach(a=>{
+    if(el.hasAttribute(a)){ const v=translateText(el.getAttribute(a),LANG); if(v!==el.getAttribute(a))el.setAttribute(a,v); }
+  });});
+}
+function applyLang(){
+  LANG_APPLYING=true;
+  document.documentElement.lang=LANG;
+  try{localStorage.setItem('ak_lang',LANG);}catch(e){}
+  $$('[data-hi]').forEach(el=>{ el.textContent=el.dataset[LANG]||el.textContent; });
+  $$('.lang-btn').forEach(b=>b.textContent=LANG==='hi'?'English':'हिंदी');
+  document.title=LANG==='hi'?'AK Mobile Repairing, Accessories & Janseva Kendra — एक ही जगह, हर समस्या का समाधान':'AK Mobile Repairing, Accessories & Janseva Kendra — One place, every solution';
+  translateNode(document.body);
+  if(typeof renderOffers==='function')renderOffers();
+  const waText=LANG==='hi'?'नमस्ते, मुझे जानकारी चाहिए।':'Hello, I need some information.';
+  ['#heroWa','#contactWa','#waFloat'].forEach(id=>{const a=$(id); if(a&&a.href&&a.href.includes('wa.me')){ a.href=a.href.split('?')[0]+'?text='+encodeURIComponent(waText); }});
+  LANG_APPLYING=false;
+  if(!LANG_OBSERVER){
+    LANG_OBSERVER=new MutationObserver(muts=>{
+      if(LANG_APPLYING)return;
+      LANG_APPLYING=true;
+      muts.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType===1)translateNode(n); else if(n.nodeType===3&&n.parentElement&&!n.parentElement.closest('[data-hi]')){ const v=translateText(n.nodeValue,LANG); if(v!==n.nodeValue)n.nodeValue=v; } }));
+      LANG_APPLYING=false;
+    });
+    LANG_OBSERVER.observe(document.body,{childList:true,subtree:true});
+  }
+}
+const _alert=window.alert.bind(window), _confirm=window.confirm.bind(window), _prompt=window.prompt.bind(window);
+window.alert=m=>_alert(translateText(m,LANG));
+window.confirm=m=>_confirm(translateText(m,LANG));
+window.prompt=(m,d)=>_prompt(translateText(m,LANG),d);
+
+let LANG=(function(){try{return localStorage.getItem('ak_lang')||'hi';}catch(e){return 'hi';}})(), PUB={settings:{},products:[],services:[]}, CART={}, CAT='All';
 let SHOP=localStorage.getItem('ak_shop')||'all';
 const SHOP_NAMES={shop1:'Shop 1 — Janseva/CSC',shop2:'Shop 2 — Mobile',shop3:'Shop 3 — Printing/Gifts'};
 const shopName=id=>(ADMIN&&ADMIN.settings.shops&&ADMIN.settings.shops[id]&&ADMIN.settings.shops[id].name)||SHOP_NAMES[id]||id;
@@ -584,23 +666,30 @@ async function api(body,admin){
 function showMsg(id,text,ok){const m=$(id);m.textContent=text;m.className='msg '+(ok?'ok':'err');}
 function toggleLang(){
   LANG=LANG==='hi'?'en':'hi';
-  $$('[data-hi]').forEach(el=>el.textContent=el.dataset[LANG]);
-  $('#langBtn').textContent=LANG==='hi'?'English':'हिंदी';
+  applyLang();
+  if(ADMIN)renderAllAdmin();
 }
 function closeModal(id){$('#'+id).classList.remove('open');}
 function openModal(id){$('#'+id).classList.add('open');}
 
 // ---------- running offer bar ----------
-const DEFAULT_OFFERS=[
-'🔧 मोबाइल रिपेयरिंग पर मुफ़्त जाँच — Free Checking',
+const DEFAULT_OFFERS_HI=[
+'🔧 मोबाइल रिपेयरिंग पर मुफ़्त जाँच',
 '🛍️ कवर + टेम्पर्ड ग्लास कॉम्बो पर खास छूट',
 '🔋 बैटरी / डिस्प्ले बदलवाने पर वारंटी के साथ काम',
 '🏛️ जनसेवा: ऑनलाइन फॉर्म, PAN, बिल भुगतान — एक ही जगह',
 '🎧 चार्जर, केबल, ईयरफोन पर ऑफर — दुकान पर पूछें',
 '📱 सभी ब्रांड की रिपेयरिंग — तेज़ सेवा, उचित मूल्य'];
+const DEFAULT_OFFERS_EN=[
+'🔧 Free checking on mobile repairing',
+'🛍️ Special discount on cover + tempered glass combo',
+'🔋 Battery / display replacement with warranty',
+'🏛️ Janseva: online forms, PAN, bill payment — one place',
+'🎧 Offers on chargers, cables, earphones — ask at the shop',
+'📱 Repairing for all brands — fast service, fair price'];
 function renderOffers(){
   let list=String((PUB.settings&&PUB.settings.offers)||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  if(!list.length)list=DEFAULT_OFFERS;
+  if(!list.length)list=(LANG==='en'?DEFAULT_OFFERS_EN:DEFAULT_OFFERS_HI);
   const set='<div class="offer-set">'+list.map(o=>`<span class="offer-item">${esc(o)}<span class="star">★</span></span>`).join('')+'</div>';
   const track=$('#offerTrack');
   track.innerHTML=set+set;
@@ -618,7 +707,7 @@ async function loadPublic(){
     if(s.timing)$('#shopTiming').textContent=dl(s.timing);
     const wa=(s.whatsapp||s.phone||'8173993264').replace(/\D/g,'');
     if(wa){
-      const link='https://wa.me/'+(wa.length===10?'91'+wa:wa)+'?text='+encodeURIComponent('नमस्ते, मुझे जानकारी चाहिए।');
+      const link='https://wa.me/'+(wa.length===10?'91'+wa:wa)+'?text='+encodeURIComponent(LANG==='hi'?'नमस्ते, मुझे जानकारी चाहिए।':'Hello, I need some information.');
       ['#heroWa','#contactWa'].forEach(id=>{const a=$(id);a.href=link;a.target='_blank';});
       const f=$('#waFloat');f.href=link;f.classList.remove('hidden');
       $('#shopPhone').textContent=s.phone||s.whatsapp||'8173993264';
@@ -630,7 +719,7 @@ async function loadPublic(){
 const CAT_ICON={'Chargers & Cables':'🔌','Earphones & Headphones':'🎧','Mobile Covers':'📱','Tempered Glass':'🪟','Smart Watches':'⌚','Bluetooth Speakers':'🔊','Gadgets':'🎮','New Smartphones':'📱','Used Phones':'📲','Accessories':'🛍️'};
 function renderCats(){
   const cats=['All',...new Set(PUB.products.map(p=>p.category))];
-  $('#catChips').innerHTML=cats.map(c=>`<button class="chip ${c===CAT?'on':''}" onclick="CAT='${esc(c)}';renderCats();renderProducts()">${esc(c)}</button>`).join('');
+  $('#catChips').innerHTML=cats.map(c=>`<button class="chip ${c===CAT?'on':''}" onclick="CAT='${esc(c)}';renderCats();renderProducts()">${esc(dl(c))}</button>`).join('');
 }
 function renderProducts(){
   const q=($('#prodSearch').value||'').toLowerCase();
@@ -933,9 +1022,10 @@ async function deleteItem(action,id){
 const PRINT_FORMATS={'A4':{w:'190mm',page:'A4',font:'13px',mono:false},'A5':{w:'135mm',page:'A5',font:'12px',mono:false},'80':{w:'72mm',page:'80mm auto',font:'12px',mono:true},'58':{w:'50mm',page:'58mm auto',font:'11px',mono:true}};
 function defaultPrintFormat(){return (ADMIN&&ADMIN.settings.printFormat)||'80';}
 function openPrint(title,bodyHTML,format){
+  title=printEnText(title); bodyHTML=printEnText(bodyHTML); // bill/print hamesha sirf English
   format=PRINT_FORMATS[format]?format:defaultPrintFormat();
   const f=PRINT_FORMATS[format];
-  const doc=`<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>
+  const doc=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>
     @page{size:${f.page};margin:${f.mono?'2mm':'10mm'}}
     body{font-family:${f.mono?"'Courier New',monospace":"Arial,'Noto Sans Devanagari',sans-serif"};color:#000;width:${f.w};margin:0 auto;font-size:${f.font};line-height:1.45}
     h2{text-align:center;margin:2px 0;font-size:${f.mono?'16px':'21px'}} h3{text-align:center;margin:6px 0}
@@ -948,7 +1038,7 @@ function openPrint(title,bodyHTML,format){
     .noprint button{padding:12px 26px;font-size:16px;font-weight:bold;background:#0b3d91;color:#fff;border:0;border-radius:10px;cursor:pointer}
     @media print{.noprint{display:none}}
   </style></head><body>${bodyHTML}
-  <div class="noprint"><button onclick="window.print()">🖨️ प्रिंट करें (${format==='80'||format==='58'?format+'mm Thermal':format})</button></div>
+  <div class="noprint"><button onclick="window.print()">🖨️ Print (${format==='80'||format==='58'?format+'mm Thermal':format})</button></div>
   <script>window.addEventListener('load',function(){setTimeout(function(){window.print();},350);});<\/script>
   </body></html>`;
   const w=window.open('','_blank');
@@ -958,15 +1048,15 @@ function openPrint(title,bodyHTML,format){
 function printHead(shopId){
   const s=ADMIN?ADMIN.settings:PUB.settings;
   const shopCfg=(s.shops&&shopId&&s.shops[shopId])||{};
-  return `<h2>${esc(shopCfg.name||s.shopName||'AK Mobile')}</h2>
-  <p class="c">${esc(dl(s.address||''))}${s.phone?' • '+esc(s.phone):''}</p>
+  return `<h2>${esc(printEn(shopCfg.name||s.shopName||'AK Mobile'))}</h2>
+  <p class="c">${esc(printEn(s.address||''))}${s.phone?' • '+esc(s.phone):''}</p>
   ${shopCfg.gstin?`<p class="c">GSTIN: ${esc(shopCfg.gstin)}</p>`:''}`;
 }
 function upiQR(amount,note){
   const s=ADMIN?ADMIN.settings:PUB.settings;
   if(!s.upiId||!(amount>0))return '';
   const upi='upi://pay?pa='+encodeURIComponent(s.upiId)+'&pn='+encodeURIComponent(s.shopName||'AK Mobile')+'&am='+Number(amount).toFixed(2)+'&cu=INR&tn='+encodeURIComponent(note||'Payment');
-  return `<div class="qr"><img alt="UPI QR" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upi)}"><br>UPI से ${rs(amount)} दें<br><small>${esc(s.upiId)}</small></div>`;
+  return `<div class="qr"><img alt="UPI QR" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upi)}"><br>Pay ${rs(amount)} via UPI<br><small>${esc(s.upiId)}</small></div>`;
 }
 function invoicePrintHTML(i){
   const thermal=['80','58'].includes(defaultPrintFormat());
@@ -974,24 +1064,24 @@ function invoicePrintHTML(i){
     ?`<tr><td>${esc(l.name)}${l.hsn?'<br><small>HSN '+esc(l.hsn)+'</small>':''}<br><small>${l.qty} × ${rs(l.price)}${l.gstRate?' • GST '+l.gstRate+'%':''}</small></td><td class="r">${rs(l.lineTotal!=null?l.lineTotal:l.amount)}</td></tr>`
     :`<tr><td>${esc(l.name)}</td><td>${esc(l.hsn||'-')}</td><td>${l.qty}</td><td class="r">${rs(l.price)}</td><td class="r">${rs(l.taxable!=null?l.taxable:l.amount)}</td><td class="r">${l.gstRate?l.gstRate+'%<br>'+rs(l.tax||0):'-'}</td><td class="r">${rs(l.lineTotal!=null?l.lineTotal:l.amount)}</td></tr>`).join('');
   const payRows=(i.payments&&i.payments.length?i.payments:[{mode:i.paymentMode,amount:i.paid}])
-    .filter(x=>x.amount>0).map(x=>`<tr><td>मिला (${esc(x.mode)})</td><td class="r">${rs(x.amount)}</td></tr>`).join('');
+    .filter(x=>x.amount>0).map(x=>`<tr><td>Received (${esc(x.mode)})</td><td class="r">${rs(x.amount)}</td></tr>`).join('');
   return `${printHead(i.shop||'shop2')}
   <h3>${i.gst?'TAX INVOICE':'BILL / INVOICE'} — ${esc(i.invoiceNo)}</h3>
   <p>Customer: <b>${esc(i.name)}</b>${i.mobile?' ('+esc(i.mobile)+')':''}<br>
-  तारीख़: ${esc(i.date||'')}${i.buyerGstin?'<br>Buyer GSTIN: '+esc(i.buyerGstin):''}${i.offline?'<br><b>Offline bill — sync pending</b>':''}</p>
-  <table>${thermal?'<tr><th>Item</th><th class="r">रकम</th></tr>':'<tr><th>Item</th><th>HSN/SAC</th><th>Qty</th><th class="r">दाम</th><th class="r">Taxable</th><th class="r">GST</th><th class="r">कुल</th></tr>'}${rows}</table>
+  Date: ${esc(i.date||'')}${i.buyerGstin?'<br>Buyer GSTIN: '+esc(i.buyerGstin):''}${i.offline?'<br><b>Offline bill — sync pending</b>':''}</p>
+  <table>${thermal?'<tr><th>Item</th><th class="r">Amount</th></tr>':'<tr><th>Item</th><th>HSN/SAC</th><th>Qty</th><th class="r">Price</th><th class="r">Taxable</th><th class="r">GST</th><th class="r">Total</th></tr>'}${rows}</table>
   <table class="tot">
     ${i.discount?`<tr><td>Discount</td><td class="r">− ${rs(i.discount)}</td></tr>`:''}
     ${i.gst?`<tr><td>Taxable Value</td><td class="r">${rs(i.taxable)}</td></tr>
     ${i.cgst?`<tr><td>CGST</td><td class="r">${rs(i.cgst)}</td></tr><tr><td>SGST</td><td class="r">${rs(i.sgst)}</td></tr>`:''}
     ${i.igst?`<tr><td>IGST</td><td class="r">${rs(i.igst)}</td></tr>`:''}`:''}
-    <tr><td class="b">कुल देना</td><td class="r b">${rs(i.total)}</td></tr>
+    <tr><td class="b">Total Payable</td><td class="r b">${rs(i.total)}</td></tr>
     ${payRows}
-    <tr><td class="b">बकाया</td><td class="r b">${rs(i.due)}</td></tr>
+    <tr><td class="b">Balance Due</td><td class="r b">${rs(i.due)}</td></tr>
   </table>
   ${upiQR(i.due>0?i.due:i.total,'Bill '+i.invoiceNo)}
-  <p><small>धन्यवाद! वारंटी की जानकारी उत्पाद के साथ दी गई है। ${i.gst?'यह कर चालान है।':'यह आम बिल है, GST कर चालान नहीं।'}</small></p>
-  <p class="r" style="margin-top:22px">दस्तख़त: ______________</p>`;
+  <p><small>Thank you! Warranty information is provided with the product. ${i.gst?'This is a tax invoice.':'This is a regular bill, not a GST tax invoice.'}</small></p>
+  <p class="r" style="margin-top:22px">Signature: ______________</p>`;
 }
 function printInvoice(id,format){
   const i=ADMIN.invoices.find(x=>x.id===id);if(!i)return;
@@ -1003,24 +1093,24 @@ function printJobCard(id,format){
   <h3>REPAIR JOB CARD — ${esc(r.repairId)}</h3>
   <table>
     <tr><th>Customer</th><td>${esc(r.name)} (${esc(r.mobile)})</td></tr>
-    <tr><th>तारीख़</th><td>${new Date(r.createdAt).toLocaleDateString('hi-IN')}</td></tr>
+    <tr><th>Date</th><td>${new Date(r.createdAt).toLocaleDateString('en-IN')}</td></tr>
     <tr><th>Phone</th><td>${esc(r.brand)} ${esc(r.model)}</td></tr>
-    <tr><th>Status</th><td>${esc(dl(r.status))}</td></tr>
+    <tr><th>Status</th><td>${esc(printEn(r.status))}</td></tr>
     <tr><th>Problem</th><td>${esc(r.problemType)} — ${esc(r.problem||'')}</td></tr>
-    <tr><th>फ़ोन की हालत</th><td>${esc(dl(r.condition||'-'))}</td></tr>
+    <tr><th>Phone Condition</th><td>${esc(printEn(r.condition||'-'))}</td></tr>
     <tr><th>Parts</th><td>${esc(r.partsUsed||'-')}</td></tr>
-    <tr><th>Warranty</th><td>${r.warrantyDays?r.warrantyDays+' दिन':'-'}</td></tr>
+    <tr><th>Warranty</th><td>${r.warrantyDays?r.warrantyDays+' days':'-'}</td></tr>
   </table>
   <table class="tot">
     <tr><td>Parts</td><td class="r">${rs(r.partsCost)}</td></tr>
     <tr><td>Labour</td><td class="r">${rs(r.labour)}</td></tr>
-    <tr><td class="b">कुल</td><td class="r b">${rs(repairTotal(r))}</td></tr>
-    <tr><td>अग्रिम + मिला</td><td class="r">${rs(Number(r.advance||0)+Number(r.paid||0))}</td></tr>
-    <tr><td class="b">बकाया देना</td><td class="r b">${rs(repairBalance(r))}</td></tr>
+    <tr><td class="b">Total</td><td class="r b">${rs(repairTotal(r))}</td></tr>
+    <tr><td>Advance + Received</td><td class="r">${rs(Number(r.advance||0)+Number(r.paid||0))}</td></tr>
+    <tr><td class="b">Balance Due</td><td class="r b">${rs(repairBalance(r))}</td></tr>
   </table>
   ${upiQR(repairBalance(r),'Repair '+r.repairId)}
-  <p><small>स्टेटस घर बैठे वेबसाइट पर Repair ID + मोबाइल नंबर से देखें। फ़ोन लेते समय यह जॉब कार्ड ज़रूर लाएँ।</small></p>
-  <p class="r" style="margin-top:22px">दस्तख़त: ______________</p>`,format);
+  <p><small>Track status from home on the website with Repair ID + mobile number. Please bring this job card when collecting your phone.</small></p>
+  <p class="r" style="margin-top:22px">Signature: ______________</p>`,format);
 }
 function printReceipt(id,format){
   const a=ADMIN.applications.find(x=>x.id===id);if(!a)return;
@@ -1029,20 +1119,20 @@ function printReceipt(id,format){
   <h3>JANSEVA RECEIPT — ${esc(a.appId)}</h3>
   <table>
     <tr><th>Customer</th><td>${esc(a.name)} (${esc(a.mobile)})</td></tr>
-    <tr><th>तारीख़</th><td>${new Date(a.createdAt).toLocaleDateString('hi-IN')}</td></tr>
-    <tr><th>सेवा</th><td>${esc(dl(a.service))}</td></tr>
-    <tr><th>Status</th><td>${esc(dl(a.status))}</td></tr>
+    <tr><th>Date</th><td>${new Date(a.createdAt).toLocaleDateString('en-IN')}</td></tr>
+    <tr><th>Service</th><td>${esc(printEn(a.service))}</td></tr>
+    <tr><th>Status</th><td>${esc(printEn(a.status))}</td></tr>
   </table>
   <table class="tot">
-    <tr><td>सरकारी शुल्क</td><td class="r">${rs(a.govtFee)}</td></tr>
-    <tr><td>सेवा शुल्क</td><td class="r">${rs(a.serviceCharge)}</td></tr>
-    <tr><td class="b">कुल</td><td class="r b">${rs(total)}</td></tr>
-    <tr><td>मिला</td><td class="r">${rs(a.received)}</td></tr>
-    <tr><td class="b">बकाया</td><td class="r b">${rs(due)}</td></tr>
+    <tr><td>Government Fee</td><td class="r">${rs(a.govtFee)}</td></tr>
+    <tr><td>Service शुल्क</td><td class="r">${rs(a.serviceCharge)}</td></tr>
+    <tr><td class="b">Total</td><td class="r b">${rs(total)}</td></tr>
+    <tr><td>Received</td><td class="r">${rs(a.received)}</td></tr>
+    <tr><td class="b">Balance Due</td><td class="r b">${rs(due)}</td></tr>
   </table>
   ${upiQR(due,'Janseva '+a.appId)}
-  <p><small>यह रसीद सिर्फ़ दुकान की सेवा का रिकॉर्ड है, सरकारी रसीद अलग से दी जाएगी जहाँ लागू हो।</small></p>
-  <p class="r" style="margin-top:22px">दस्तख़त: ______________</p>`,format);
+  <p><small>This receipt is only a record of the shop service; a government receipt will be given separately where applicable.</small></p>
+  <p class="r" style="margin-top:22px">Signature: ______________</p>`,format);
 }
 
 // POS + offline billing queue
@@ -1527,19 +1617,19 @@ function printPrintingReceipt(id,format){
   <h3>PRINTING ORDER RECEIPT — ${esc(o.orderNo)}</h3>
   <table>
     <tr><th>Customer</th><td>${esc(o.name)} (${esc(o.mobile)})</td></tr>
-    <tr><th>काम</th><td>${esc(dl(o.itemType))} × ${o.qty}</td></tr>
+    <tr><th>Work</th><td>${esc(printEn(o.itemType))} × ${o.qty}</td></tr>
     <tr><th>Detail</th><td>${esc(o.detail||'-')}</td></tr>
-    <tr><th>Status</th><td>${esc(dl(o.status))}</td></tr>
+    <tr><th>Status</th><td>${esc(printEn(o.status))}</td></tr>
     ${o.deliveryDate?`<tr><th>Delivery</th><td>${esc(o.deliveryDate)}</td></tr>`:''}
   </table>
   <table class="tot">
-    <tr><td class="b">कुल</td><td class="r b">${rs(o.total)}</td></tr>
-    <tr><td>अग्रिम + मिला</td><td class="r">${rs(Number(o.advance||0)+Number(o.paid||0))}</td></tr>
-    <tr><td class="b">बकाया</td><td class="r b">${rs(printBalance(o))}</td></tr>
+    <tr><td class="b">Total</td><td class="r b">${rs(o.total)}</td></tr>
+    <tr><td>Advance + Received</td><td class="r">${rs(Number(o.advance||0)+Number(o.paid||0))}</td></tr>
+    <tr><td class="b">Balance Due</td><td class="r b">${rs(printBalance(o))}</td></tr>
   </table>
   ${upiQR(printBalance(o),'Printing '+o.orderNo)}
-  <p><small>ऑर्डर लेते समय यह रसीद ज़रूर लाएँ। डिज़ाइन अंतिम होने के बाद बदलाव नहीं होगा।</small></p>
-  <p class="r" style="margin-top:22px">दस्तख़त: ______________</p>`,format);
+  <p><small>Please bring this receipt when collecting your order. No changes after the design is finalised.</small></p>
+  <p class="r" style="margin-top:22px">Signature: ______________</p>`,format);
 }
 
 // खाता / due ledger
@@ -1583,15 +1673,15 @@ function openKhataDetail(mobile){
 function printKhata(mobile,format){
   const bills=ADMIN.invoices.filter(i=>i.mobile===mobile);
   const due=bills.reduce((a,i)=>a+Number(i.due||0),0);
-  openPrint('खाता विवरण',`${printHead(SHOP==='all'?'shop2':SHOP)}
-  <h3>खाता विवरण</h3>
-  <p>ग्राहक: <b>${esc(bills[0]?bills[0].name:'')}</b> (${esc(mobile)})<br>तारीख़: ${new Date().toLocaleDateString('hi-IN')}</p>
-  <table><tr><th>Bill</th><th>तारीख़</th><th class="r">कुल</th><th class="r">जमा</th><th class="r">बकाया</th></tr>
+  openPrint('Account Statement',`${printHead(SHOP==='all'?'shop2':SHOP)}
+  <h3>Account Statement</h3>
+  <p>Customer: <b>${esc(bills[0]?bills[0].name:'')}</b> (${esc(mobile)})<br>Date: ${new Date().toLocaleDateString('en-IN')}</p>
+  <table><tr><th>Bill</th><th>Date</th><th class="r">Total</th><th class="r">Received</th><th class="r">Balance Due</th></tr>
   ${bills.map(i=>`<tr><td>${esc(i.invoiceNo)}</td><td>${esc(i.date||'')}</td><td class="r">${rs(i.total)}</td><td class="r">${rs(i.paid)}</td><td class="r">${rs(i.due)}</td></tr>`).join('')}
   </table>
-  <table class="tot"><tr><td class="b">कुल बकाया देना है</td><td class="r b">${rs(due)}</td></tr></table>
-  ${upiQR(due,'खाता भुगतान')}
-  <p class="r" style="margin-top:22px">दस्तख़त: ______________</p>`,format);
+  <table class="tot"><tr><td class="b">Total Balance Due</td><td class="r b">${rs(due)}</td></tr></table>
+  ${upiQR(due,'Account Payment')}
+  <p class="r" style="margin-top:22px">Signature: ______________</p>`,format);
 }
 
 // GST रिपोर्ट (GSTR-1 / GSTR-3B सारांश — डेटा से, फ़ाइलिंग नहीं)
@@ -1742,6 +1832,7 @@ async function demoAction(action){
 }
 
 $('#year').textContent=new Date().getFullYear();
+applyLang();
 renderOffers();
 loadPublic();
 if(location.hash==='#admin')showAdmin();
