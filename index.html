@@ -8,6 +8,14 @@
 <meta name="theme-color" content="#0b3d91">
 <meta name="keywords" content="mobile repairing Barabanki, mobile repair Banikoder, AK Mobile Repairing, mobile accessories, Janseva Kendra, PAN card assistance, display battery charging repair">
 <meta name="robots" content="index,follow">
+<link rel="alternate" hreflang="hi-IN" href="https://akmobiledeviganj.vercel.app/?lang=hi">
+<link rel="alternate" hreflang="en-IN" href="https://akmobiledeviganj.vercel.app/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://akmobiledeviganj.vercel.app/?lang=hi">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:locale:alternate" content="en_IN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://ak-mobile-business.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AK Mobile Repairing, Accessories & Janseva Kendra">
@@ -22,7 +30,7 @@
 <style>
 :root{--blue:#0b3d91;--blue2:#1256c9;--navy:#071f4d;--red:#e0231c;--yellow:#ffd400;--bg:#f4f7fc;--card:#fff;--ink:#16233c;--mut:#5b6b85;--line:#dbe4f2;--ok:#12805c;--warn:#b7791f;--rad:16px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Noto Sans Devanagari',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+body{font-family:'Inter','Noto Sans Devanagari','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
 a{color:var(--blue2);text-decoration:none}
 img{max-width:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
@@ -35,6 +43,13 @@ header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,var(--n
 nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 nav a{color:#eaf1ff;padding:8px 11px;border-radius:9px;font-size:14px;font-weight:600}
 nav a:hover{background:rgba(255,255,255,.16)}
+.lang-switch{display:inline-flex;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);border-radius:10px;overflow:hidden}
+.lang-switch button{background:transparent;color:#fff;border:0;padding:8px 14px;font-weight:800;cursor:pointer;font-size:14px;font-family:inherit}
+.lang-switch button.active{background:var(--yellow);color:var(--navy)}
+.lang-switch button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.lang-switch.on-light{border-color:var(--blue)}
+.lang-switch.on-light button{color:var(--blue)}
+.lang-switch.on-light button.active{background:var(--blue);color:#fff}
 .lang-btn{background:var(--yellow);color:var(--navy);border:0;padding:8px 13px;border-radius:9px;font-weight:800;cursor:pointer}
 .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 55%,var(--blue2) 100%);color:#fff;position:relative;overflow:hidden}
 .hero::after{content:'';position:absolute;right:-120px;top:-120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,212,0,.35),transparent 70%)}
@@ -222,16 +237,16 @@ footer{background:linear-gradient(180deg,#071f4d,#04153a);border-top:4px solid v
   <div class="wrap hbar">
     <a class="logo" href="#top"><span class="logo-badge">AK</span><span><b id="shopNameTop">AK Mobile Repairing</b><span>Accessories एवं जनसेवा केंद्र</span></span></a>
     <nav>
-      <a href="#services" data-hi="सेवाएँ" data-en="Services">सेवाएँ</a>
-      <a href="#repair" data-hi="रिपेयर बुक करें" data-en="Book Repair">रिपेयर बुक करें</a>
-      <a href="#track" data-hi="स्टेटस देखें" data-en="Track Repair">स्टेटस देखें</a>
-      <a href="#shop" data-hi="एक्सेसरीज" data-en="Accessories">एक्सेसरीज</a>
-      <a href="#janseva" data-hi="जनसेवा" data-en="Janseva">जनसेवा</a>
-      <a href="#about" data-hi="हमारे बारे में" data-en="About">हमारे बारे में</a>
-      <a href="#faq" data-hi="सवाल-जवाब" data-en="FAQ">सवाल-जवाब</a>
-      <a href="#contact" data-hi="संपर्क" data-en="Contact">संपर्क</a>
+      <a href="#services" data-i18n="navigation.services" data-hi="सेवाएँ" data-en="Services">सेवाएँ</a>
+      <a href="#repair" data-i18n="navigation.bookRepair" data-hi="रिपेयर बुक करें" data-en="Book Repair">रिपेयर बुक करें</a>
+      <a href="#track" data-i18n="navigation.trackRepair" data-hi="स्टेटस देखें" data-en="Track Repair">स्टेटस देखें</a>
+      <a href="#shop" data-i18n="navigation.accessories" data-hi="एक्सेसरीज" data-en="Accessories">एक्सेसरीज</a>
+      <a href="#janseva" data-i18n="navigation.janseva" data-hi="जनसेवा" data-en="Janseva">जनसेवा</a>
+      <a href="#about" data-i18n="navigation.about" data-hi="हमारे बारे में" data-en="About">हमारे बारे में</a>
+      <a href="#faq" data-i18n="navigation.faq" data-hi="सवाल-जवाब" data-en="FAQ">सवाल-जवाब</a>
+      <a href="#contact" data-i18n="navigation.contact" data-hi="संपर्क" data-en="Contact">संपर्क</a>
     </nav>
-    <button class="lang-btn" id="langBtn" onclick="toggleLang()">English</button>
+    <div class="lang-switch " role="group" aria-label="Language / भाषा" id="langBtn"><button type="button" data-set-lang="hi" onclick="setLang('hi')" aria-pressed="true">हिंदी</button><button type="button" data-set-lang="en" onclick="setLang('en')" aria-pressed="false">English</button></div>
   </div>
 </header>
 
@@ -495,7 +510,7 @@ footer{background:linear-gradient(180deg,#071f4d,#04153a);border-top:4px solid v
     <div class="card login-box">
       <h2 style="color:var(--navy)">🔐 Admin Dashboard</h2>
       <p style="color:var(--mut);font-size:14px;margin:6px 0 10px" id="loginHint">पासवर्ड डालकर लॉगिन करें।</p>
-      <button class="lang-btn" onclick="toggleLang()" style="margin-bottom:12px">English</button>
+      <div class="lang-switch on-light" role="group" aria-label="Language / भाषा" style="margin-bottom:12px"><button type="button" data-set-lang="hi" onclick="setLang('hi')" aria-pressed="true">हिंदी</button><button type="button" data-set-lang="en" onclick="setLang('en')" aria-pressed="false">English</button></div>
       <form id="setupForm" class="hidden">
         <label>सेटअप कोड (जो आपको दिया गया है)</label><input name="setupCode" required>
         <label>अपना नया पासवर्ड बनाएँ (कम से कम 8 अक्षर)</label><input name="password" type="password" required minlength="8" autocomplete="new-password">
@@ -515,7 +530,7 @@ footer{background:linear-gradient(180deg,#071f4d,#04153a);border-top:4px solid v
   <div id="adminShell" class="admin-shell hidden">
     <aside class="sidebar">
       <h3>AK Business ERP</h3><div class="sub">Super Admin — तीन दुकानें</div>
-      <button class="lang-btn" onclick="toggleLang()" style="margin:8px 0">English</button>
+      <div class="lang-switch on-light" role="group" aria-label="Language / भाषा" style="margin:8px 0"><button type="button" data-set-lang="hi" onclick="setLang('hi')" aria-pressed="true">हिंदी</button><button type="button" data-set-lang="en" onclick="setLang('en')" aria-pressed="false">English</button></div>
       <select id="shopSel" class="shop-sel" onchange="setShop(this.value)">
         <option value="all">🏬 सभी दुकानें (Consolidated)</option>
         <option value="shop1">Shop 1 — Janseva / CSC</option>
@@ -565,10 +580,44 @@ footer{background:linear-gradient(180deg,#071f4d,#04153a);border-top:4px solid v
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rs=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const localeOf=()=>LANG==='hi'?'hi-IN':'en-IN';
+const fmtMoney=n=>new Intl.NumberFormat(localeOf(),{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(n||0));
+const fmtNum=n=>new Intl.NumberFormat(localeOf()).format(Number(n||0));
+const fmtDate=(d,opts)=>new Intl.DateTimeFormat(localeOf(),Object.assign({day:'2-digit',month:'long',year:'numeric',timeZone:'Asia/Kolkata'},opts||{})).format(new Date(d));
+const fmtDateTime=d=>new Intl.DateTimeFormat(localeOf(),{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}).format(new Date(d));
+const fmtDateEn=d=>new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date(d)); // bill/print: hamesha English
+const rs=n=>fmtMoney(n);
 // Display labels in Devanagari for stored values (database values unchanged)
 const DL={'Enquiry':'पूछताछ','Documents Mile':'दस्तावेज़ मिले','Prakriya Me Hai':'प्रक्रिया में है','Aavedan Jama':'आवेदन जमा','Ho Gaya':'हो गया','Order Mila':'ऑर्डर मिला','Design Taiyaar':'डिज़ाइन तैयार','Printing Chal Rahi Hai':'प्रिंटिंग चल रही है','Ready hai':'तैयार है','De Diya':'दे दिया','Payment Baki (dukaan par confirm hoga)':'भुगतान बाकी (दुकान पर कन्फर्म होगा)','Kiraya':'किराया','Parts Kharid':'पार्ट्स खरीद','Bijli':'बिजली','Aana-Jana':'आना-जाना','Khata Jama':'खाता जमा','Screen theek hai':'स्क्रीन ठीक है','Screen par scratch/crack':'स्क्रीन पर खरोंच/दरार','Body damage hai':'बॉडी खराब है','Phone band hai / on nahi hota':'फ़ोन बंद है / चालू नहीं होता','Paani gira tha':'पानी गिरा था','Tempered Glass (Sab Model)':'टेम्पर्ड ग्लास (सभी मॉडल)','Tempered Glass (Sab Model) (DEMO)':'टेम्पर्ड ग्लास (सभी मॉडल) (DEMO)','PAN Card (Naya / Sudhar)':'PAN कार्ड (नया / सुधार)','Online Form / Sarkari Aavedan':'ऑनलाइन फ़ॉर्म / सरकारी आवेदन','Bijli Bill Bhugtan':'बिजली बिल भुगतान','Rail / Bus Ticket Booking':'रेल / बस टिकट बुकिंग','Aadhaar Print / PVC Card':'आधार प्रिंट / PVC कार्ड','Photo Print / Photocopy':'फ़ोटो प्रिंट / फ़ोटोकॉपी','Banking / Paisa Nikalna (AEPS)':'बैंकिंग / पैसा निकालना (AEPS)','Voter ID / Ration Card Sahayata':'वोटर ID / राशन कार्ड सहायता','PAN sambandhit sahayata aur online aavedan':'PAN संबंधी सहायता और ऑनलाइन आवेदन','Naukri, yojana aur pariksha ke online form':'नौकरी, योजना और परीक्षा के ऑनलाइन फ़ॉर्म','Bijli bill jama karne me sahayata':'बिजली बिल जमा करने में सहायता','Online ticket booking sahayata':'ऑनलाइन टिकट बुकिंग सहायता','Aadhaar download aur PVC card print sahayata':'आधार डाउनलोड और PVC कार्ड प्रिंट सहायता','Passport photo, print aur photocopy':'पासपोर्ट फ़ोटो, प्रिंट और फ़ोटोकॉपी','Adhikrit seva uplabdh hone par hi':'अधिकृत सेवा उपलब्ध होने पर ही','Online aavedan aur sudhar sahayata':'ऑनलाइन आवेदन और सुधार सहायता','Demo product — admin se asli product jodein, demo hata dein.':'डेमो उत्पाद — एडमिन से असली उत्पाद जोड़ें, डेमो हटा दें।','Subah 10 baje – Raat 9 baje (Roz)':'सुबह 10 बजे – रात 9 बजे (रोज़)','Maindipur, Post Surajpur, Block Banikoder, Zila Barabanki, Uttar Pradesh kshetra — sahi rasta jaanne ke liye call karein':'मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर, ज़िला बाराबंकी, उत्तर प्रदेश क्षेत्र — सही रास्ता जानने के लिए कॉल करें','Order mil gaya. Dukaan se call karke confirm kiya jayega. Payment confirm ke baad hi hoga.':'ऑर्डर मिल गया। दुकान से कॉल करके कन्फर्म किया जाएगा। भुगतान कन्फर्म के बाद ही होगा।','Enquiry mil gayi. Dukaan se sampark kiya jayega.':'पूछताछ मिल गई। दुकान से संपर्क किया जाएगा।'};
 const dl=v=>{ if(LANG==='en')return EN_LABELS[v]||v; return DL[v]||translateText(v,'hi'); };
+
+// ---------- Custom i18n engine (apna dictionary system, bahari widget nahi) ----------
+// Namespace: common, navigation, forms, billing, dashboard. Fallback: English.
+// Bill/print hamesha sirf English (billing namespace + openPrint ka printEnText check).
+const I18N_RESOURCES={
+en:{
+ common:{save:'Save',delete:'Delete',add:'Add',search:'Search',view:'View',send:'Send',select:'Select',open:'Open',create:'Create',cancel:'Cancel',close:'Close',loading:'Please wait...',success:'Done successfully',error:'Something went wrong',noResponse:'No response from server',confirmDelete:'Delete for sure? This cannot be undone.',welcome:'Welcome',tagline:'One place, every solution',callNow:'Call Now',whatsapp:'WhatsApp Us',language:'Language'},
+ navigation:{services:'Services',bookRepair:'Book Repair',trackRepair:'Track Repair',accessories:'Accessories',janseva:'Janseva',about:'About',faq:'FAQ',contact:'Contact',home:'Home',shop:'Shop'},
+ forms:{yourName:'Your Name',customerName:'Customer Name',mobileNumber:'Mobile Number',noteOptional:'Note (optional)',required:'This field is required',enterName:'Enter your name',enterMobile:'Enter 10-digit mobile number',invalidMobile:'Please enter a correct 10-digit mobile number',submit:'Submit',bookRepair:'Book Repair',confirmOrder:'Confirm Order',placeOrder:'Place Order',enquiry:'Enquiry',password:'Password',login:'Log In',logout:'Logout',setupCode:'Setup code (given to you)',newPassword:'Create your new password (at least 8 characters)',passwordAgain:'Enter password again',backToWebsite:'Back to Website'},
+ billing:{bill:'Bill',invoice:'Invoice',total:'Total',amount:'Amount',due:'Due',advance:'Advance',payment:'Payment',receipt:'Receipt',date:'Date',customer:'Customer',item:'Item',qty:'Qty',price:'Price',governmentFee:'Government Fee',serviceCharge:'Service Charge',thankYou:'Thank you'},
+ dashboard:{dashboard:'Dashboard',repairs:'Repairs / Job Cards',billing:'Billing',productsStock:'Products / Stock',onlineOrders:'Online Orders',printing:'Printing',customers:'Customers',reports:'Reports',settings:'Settings',website:'Website',allShops:'All Shops',todaySales:"Today's Sales",todayExpenses:"Today's Expenses",totalDue:'Total Due',status:'Status',action:'Action'}
+},
+hi:{
+ common:{save:'सहेजें',delete:'हटाएँ',add:'जोड़ें',search:'खोजें',view:'देखें',send:'भेजें',select:'चुनें',open:'खोलें',create:'बनाएँ',cancel:'रद्द करें',close:'बंद करें',loading:'कृपया प्रतीक्षा करें...',success:'कार्य सफलतापूर्वक पूरा हुआ',error:'कुछ गलत हुआ',noResponse:'सर्वर से जवाब नहीं मिला',confirmDelete:'पक्का हटाएँ? यह वापस नहीं आएगा।',welcome:'स्वागत है',tagline:'एक ही जगह, हर समस्या का समाधान',callNow:'कॉल करें',whatsapp:'WhatsApp करें',language:'भाषा'},
+ navigation:{services:'सेवाएँ',bookRepair:'रिपेयर बुक करें',trackRepair:'स्टेटस देखें',accessories:'एक्सेसरीज',janseva:'जनसेवा',about:'हमारे बारे में',faq:'सवाल-जवाब',contact:'संपर्क',home:'मुखपृष्ठ',shop:'दुकान'},
+ forms:{yourName:'आपका नाम',customerName:'ग्राहक का नाम',mobileNumber:'मोबाइल नंबर',noteOptional:'नोट (वैकल्पिक)',required:'यह जानकारी ज़रूरी है',enterName:'अपना नाम लिखें',enterMobile:'10 अंकों का मोबाइल नंबर डालें',invalidMobile:'कृपया सही 10 अंकों का मोबाइल नंबर डालें',submit:'भेजें',bookRepair:'रिपेयर बुक करें',confirmOrder:'ऑर्डर कन्फर्म करें',placeOrder:'ऑर्डर करें',enquiry:'पूछताछ',password:'पासवर्ड',login:'लॉगिन करें',logout:'लॉगआउट',setupCode:'सेटअप कोड (जो आपको दिया गया है)',newPassword:'अपना नया पासवर्ड बनाएँ (कम से कम 8 अक्षर)',passwordAgain:'पासवर्ड फिर से डालें',backToWebsite:'वेबसाइट पर वापस'},
+ billing:{bill:'बिल',invoice:'चालान',total:'कुल',amount:'रकम',due:'बकाया',advance:'अग्रिम',payment:'भुगतान',receipt:'रसीद',date:'तारीख़',customer:'ग्राहक',item:'वस्तु',qty:'मात्रा',price:'दाम',governmentFee:'सरकारी शुल्क',serviceCharge:'सेवा शुल्क',thankYou:'धन्यवाद'},
+ dashboard:{dashboard:'डैशबोर्ड',repairs:'रिपेयर / जॉब कार्ड',billing:'बिलिंग',productsStock:'उत्पाद / स्टॉक',onlineOrders:'ऑनलाइन ऑर्डर',printing:'प्रिंटिंग',customers:'ग्राहक सूची',reports:'रिपोर्ट',settings:'सेटिंग्स',website:'वेबसाइट',allShops:'सभी दुकानें',todaySales:'आज की बिक्री',todayExpenses:'आज का खर्च',totalDue:'कुल बकाया',status:'स्थिति',action:'कार्य'}
+}};
+const I18N_FALLBACK='en', I18N_MISSING=new Set();
+function t(key,vars){
+  const parts=String(key).split('.'); const ns=parts.length>1?parts[0]:'common'; const k=parts.length>1?parts.slice(1).join('.'):parts[0];
+  let v=(I18N_RESOURCES[LANG]&&I18N_RESOURCES[LANG][ns]&&I18N_RESOURCES[LANG][ns][k]);
+  if(v==null)v=(I18N_RESOURCES[I18N_FALLBACK][ns]&&I18N_RESOURCES[I18N_FALLBACK][ns][k]); // missing key -> English fallback
+  if(v==null){ if(!I18N_MISSING.has(key)){I18N_MISSING.add(key); console.warn('[i18n] missing key:',key);} return key; }
+  if(vars)Object.keys(vars).forEach(n=>{v=v.split('{'+n+'}').join(vars[n]);});
+  return v;
+}
 // ---------- language: Hindi (Devanagari) / English, poori website ----------
 // Bill/print hamesha English (openPrint me printEnText se pakka hota hai)
 const I18N_PAIRS=[["एक ही जगह, हर समस्या का समाधान", "One place, every solution"], ["मोबाइल रिपेयरिंग पर मुफ़्त जाँच", "Free checking on mobile repairing"], ["कवर + टेम्पर्ड ग्लास कॉम्बो पर खास छूट", "Special discount on cover + tempered glass combo"], ["बैटरी / डिस्प्ले बदलवाने पर वारंटी के साथ काम", "Battery / display replacement with warranty"], ["जनसेवा: ऑनलाइन फॉर्म, PAN, बिल भुगतान — एक ही जगह", "Janseva: online forms, PAN, bill payment — one place"], ["चार्जर, केबल, ईयरफोन पर ऑफर — दुकान पर पूछें", "Offers on chargers, cables, earphones — ask at the shop"], ["सभी ब्रांड की रिपेयरिंग — तेज़ सेवा, उचित मूल्य", "Repairing for all brands — fast service, fair price"], ["ऑर्डर के बाद दुकान से कॉल करके कन्फर्म किया जाएगा। पेमेंट कन्फर्म होने के बाद ही होगा — अभी कोई पैसा नहीं देना है।", "After ordering, the shop will call to confirm. Payment is only after confirmation — nothing to pay now."], ["ऑर्डर मिल गया। दुकान से कॉल करके कन्फर्म किया जाएगा। भुगतान कन्फर्म के बाद ही होगा।", "Order received. The shop will call to confirm. Payment is only after confirmation."], ["पूछताछ मिल गई। दुकान से संपर्क किया जाएगा।", "Enquiry received. The shop will contact you."], ["सर्वर से जवाब नहीं मिला", "No response from server"], ["कुछ गलत हुआ", "Something went wrong"], ["पक्का हटाएँ? यह वापस नहीं आएगा।", "Delete for sure? This cannot be undone."], ["डेमो डेटा हटा दें? असली डेटा नहीं हटेगा।", "Remove demo data? Real data will not be deleted."], ["पासवर्ड डालकर लॉगिन करें।", "Enter password to log in."], ["सेटअप कोड (जो आपको दिया गया है)", "Setup code (given to you)"], ["अपना नया पासवर्ड बनाएँ (कम से कम 8 अक्षर)", "Create your new password (at least 8 characters)"], ["पासवर्ड फिर से डालें", "Enter password again"], ["एडमिन सेटअप करें", "Set Up Admin"], ["लॉगिन करें", "Log In"], ["वेबसाइट पर वापस", "Back to Website"], ["सभी दुकानें (Consolidated)", "All Shops (Consolidated)"], ["सभी दुकानें", "All Shops"], ["तीन दुकानें", "Three Shops"], ["हमारी तीन सेवाएँ", "Our Three Services"], ["स्टॉक समाप्त", "Out of Stock"], ["स्टॉक में है", "In Stock"], ["कार्ट में डालें", "Add to Cart"], ["ऑर्डर कन्फर्म करें", "Confirm Order"], ["ऑर्डर करें", "Place Order"], ["ऑर्डर भेजें", "Send Order"], ["खाली करें", "Clear"], ["आपका नाम", "Your Name"], ["मोबाइल नंबर", "Mobile Number"], ["नोट (वैकल्पिक)", "Note (optional)"], ["जैसे शाम को दुकान से ले लूंगा", "e.g. I will collect from the shop in the evening"], ["रिपेयर बुक करें", "Book Repair"], ["रिपेयर स्टेटस देखें", "Track Repair Status"], ["स्टेटस देखें", "Track Status"], ["हमारे बारे में", "About Us"], ["सवाल-जवाब", "FAQ"], ["संपर्क करें", "Contact Us"], ["कैटलॉग देखें", "View Catalog"], ["कॉल करें", "Call Now"], ["उचित मूल्य", "Fair Price"], ["तेज़ सेवा", "Fast Service"], ["डिजिटल जॉब कार्ड", "Digital Job Card"], ["जनसेवा केंद्र सेवाएँ", "Janseva Kendra Services"], ["जनसेवा सेवाएँ", "Janseva Services"], ["मोबाइल एक्सेसरीज", "Mobile Accessories"], ["मोबाइल रिपेयरिंग", "Mobile Repairing"], ["एक्सेसरीज़ एवं जनसेवा केंद्र", "Accessories & Janseva Kendra"], ["एवं जनसेवा केंद्र", "& Janseva Kendra"], ["ग्राहक का नाम", "Customer Name"], ["ग्राहक संपादित करें", "Edit Customer"], ["नया ग्राहक", "New Customer"], ["उत्पाद का नाम", "Product Name"], ["उत्पाद जोड़ें", "Add Product"], ["उत्पाद संपादित करें", "Edit Product"], ["नया उत्पाद", "New Product"], ["उत्पाद खोजें", "Search Products"], ["उत्पाद चुनें", "Select Product"], ["खर्च का नाम", "Expense Name"], ["खर्च जोड़ें", "Add Expense"], ["आज का खर्च", "Today's Expenses"], ["आज की बिक्री", "Today's Sales"], ["कुल बिक्री", "Total Sales"], ["कुल खर्च", "Total Expenses"], ["कुल बकाया", "Total Due"], ["कुल देना", "Total Payable"], ["कुल रकम", "Total Amount"], ["बकाया देना", "Balance Due"], ["अग्रिम + मिला", "Advance + Received"], ["अग्रिम मिला", "Advance Received"], ["सरकारी शुल्क", "Government Fee"], ["सेवा शुल्क", "Service Charge"], ["खाता विवरण", "Account Statement"], ["खाता खोलें", "Open Account"], ["खाता भुगतान", "Account Payment"], ["जमा इतिहास", "Payment History"], ["अनुमानित खर्च", "Estimated Cost"], ["अनुमानित डिलीवरी", "Estimated Delivery"], ["अनुमानित बचत", "Estimated Savings"], ["खुलने का समय", "Opening Hours"], ["डिलीवरी तारीख़", "Delivery Date"], ["फ़ोन की हालत", "Phone Condition"], ["ग्राहक की मंजूरी बाकी है", "Customer approval pending"], ["ग्राहक ने मंजूरी दे दी", "Customer approved"], ["सहेज हो गया", "Saved"], ["पासवर्ड बदल गया", "Password changed"], ["हो गया", "Done"], ["नहीं है", "is not available"], ["नहीं मिला", "not found"], ["नहीं आया", "has not arrived"], ["कोई उत्पाद नहीं है।", "No products yet."], ["कोई ग्राहक नहीं है।", "No customers yet."], ["कोई खर्च दर्ज नहीं है।", "No expenses recorded."], ["कोई आवेदन नहीं है।", "No applications yet."], ["कोई रिपेयर नहीं है।", "No repairs yet."], ["कोई प्रिंटिंग ऑर्डर नहीं है।", "No printing orders yet."], ["कोई फ़ोन तैयार नहीं है।", "No phone is ready yet."], ["डेटा नहीं है।", "No data."], ["अभी कोई बिल नहीं बना।", "No bill made yet."], ["अभी कोई ऑनलाइन ऑर्डर नहीं आया।", "No online order yet."], ["अभी कोई प्रोडक्ट नहीं है। दुकान पर कॉल करके पूछें।", "No products yet. Call the shop to ask."], ["इस महीने GST बिल नहीं है", "No GST bill this month"], ["नाम / मोबाइल खोजें", "Search name / mobile"], ["सहेजें", "Save"], ["हटाएँ", "Delete"], ["बदलें", "Change"], ["जोड़ें", "Add"], ["खोजें", "Search"], ["देखें", "View"], ["भेजें", "Send"], ["डालें", "Enter"], ["चुनें", "Select"], ["खोलें", "Open"], ["बनाएँ", "Create"], ["लिखें", "Write"], ["पूछें", "Ask"], ["बताएं", "Tell"], ["भरें", "Fill"], ["डैशबोर्ड", "Dashboard"], ["रिपेयर / जॉब कार्ड", "Repairs / Job Cards"], ["बिलिंग", "Billing"], ["उत्पाद / स्टॉक", "Products / Stock"], ["ऑनलाइन ऑर्डर", "Online Orders"], ["प्रिंटिंग", "Printing"], ["ग्राहक सूची", "Customers"], ["रिपोर्ट", "Reports"], ["सेटिंग्स", "Settings"], ["वेबसाइट", "Website"], ["लॉगआउट", "Logout"], ["मुखपृष्ठ", "Home"], ["दुकान", "Shop"], ["संपर्क", "Contact"], ["सभी", "All"], ["स्थिति", "Status"], ["कार्य", "Action"], ["खरीद दाम", "Purchase Price"], ["बिक्री दाम", "Selling Price"], ["दाम", "Price"], ["मात्रा", "Qty"], ["वस्तु", "Item"], ["विवरण", "Description"], ["पता", "Address"], ["फ़ोन", "Phone"], ["ईमेल", "Email"], ["पासवर्ड", "Password"], ["लॉगिन", "Login"], ["सेटअप", "Setup"], ["डेमो", "Demo"], ["डेटा", "Data"], ["चार्जर और केबल", "Chargers & Cables"], ["ईयरफोन और हेडफोन", "Earphones & Headphones"], ["मोबाइल कवर", "Mobile Covers"], ["टेम्पर्ड ग्लास", "Tempered Glass"], ["स्मार्ट वॉच", "Smart Watches"], ["ब्लूटूथ स्पीकर", "Bluetooth Speakers"], ["गैजेट्स", "Gadgets"], ["नए स्मार्टफोन", "New Smartphones"], ["इस्तेमाल किए फोन", "Used Phones"], ["एक्सेसरीज", "Accessories"], ["एक्सेसरीज़", "Accessories"], ["सेवाएँ", "Services"], ["सेवा", "Service"], ["रिपेयरिंग", "Repairing"], ["रिपेयर", "Repair"], ["जनसेवा", "Janseva"], ["ग्राहक", "Customer"], ["ग्राहकों", "Customers"], ["बिल", "Bill"], ["खर्च", "Expense"], ["कुल", "Total"], ["स्टेटस", "Status"], ["नाम", "Name"], ["बकाया", "Due"], ["शुल्क", "Fee"], ["मिला", "Received"], ["ऑर्डर", "Order"], ["सरकारी", "Government"], ["ऑनलाइन", "Online"], ["प्रिंट", "Print"], ["नंबर", "Number"], ["नया", "New"], ["नई", "New"], ["नए", "New"], ["उत्पाद", "Product"], ["उत्पादों", "Products"], ["फोन", "Phone"], ["कॉल", "Call"], ["आवेदन", "Application"], ["अनुमानित", "Estimated"], ["जमा", "Deposit"], ["जाँच", "Checking"], ["वारंटी", "Warranty"], ["भुगतान", "Payment"], ["पेमेंट", "Payment"], ["बुकिंग", "Booking"], ["मंजूरी", "Approval"], ["सहायता", "Assistance"], ["पार्ट्स", "Parts"], ["दुकानें", "Shops"], ["तारीख़", "Date"], ["तारीख", "Date"], ["केंद्र", "Centre"], ["जॉब", "Job"], ["रिकॉर्ड", "Record"], ["घर", "Home"], ["फॉर्म", "Form"], ["फ़ॉर्म", "Form"], ["स्क्रीन", "Screen"], ["चार्जर", "Charger"], ["कवर", "Cover"], ["क्षेत्र", "Area"], ["चालू", "On"], ["खाली", "Empty"], ["देना", "Payable"], ["बाकी", "Pending"], ["बिक्री", "Sales"], ["अग्रिम", "Advance"], ["दस्तख़त", "Signature"], ["सिंक", "Sync"], ["महीने", "Months"], ["महीना", "Month"], ["समाधान", "Solution"], ["सवाल", "Questions"], ["ईयरफोन", "Earphones"], ["कैटलॉग", "Catalog"], ["डिजिटल", "Digital"], ["तीन", "Three"], ["सिस्टम", "System"], ["ग्लास", "Glass"], ["बिजली", "Electricity"], ["समस्या", "Problem"], ["जानकारी", "Information"], ["जगह", "Place"], ["काम", "Work"], ["पूछताछ", "Enquiry"], ["कार्ड", "Card"], ["सहेज", "Saved"], ["बुक", "Book"], ["कन्फर्म", "Confirm"], ["खराब", "Faulty"], ["खराबी", "Fault"], ["बैठे", "from home"], ["आधार", "Aadhaar"], ["रसीद", "Receipt"], ["सही", "Correct"], ["अधिकृत", "Authorised"], ["नोट", "Note"], ["पैसा", "Money"], ["फ़ोटो", "Photo"], ["फोटो", "Photo"], ["ऑफ़र", "Offer"], ["ऑफर", "Offer"], ["भरोसा", "Trust"], ["ट्रैकिंग", "Tracking"], ["ब्लूटूथ", "Bluetooth"], ["स्मार्ट", "Smart"], ["वॉच", "Watch"], ["पावर", "Power"], ["बैंक", "Bank"], ["मिलेगा", "will be received"], ["कंपनी", "Company"], ["काला", "Black"], ["नीला", "Blue"], ["पीछे", "Back"], ["टूटा", "Broken"], ["सहमत", "Agree"], ["पसंदीदा", "Preferred"], ["जैक", "Jack"], ["पोर्ट", "Port"], ["बदलना", "Replacement"], ["स्पीकर", "Speaker"], ["माइक", "Mic"], ["फ्लैश", "Flash"], ["अनुमान", "Estimate"], ["सुरक्षा", "Safety"], ["पसंद", "Choice"], ["कौन", "Which"], ["बताना", "to tell"], ["रंग", "Colour"], ["हालत", "Condition"], ["ठीक", "OK"], ["बॉडी", "Body"], ["पानी", "Water"], ["पक्का", "Confirmed"], ["निजी", "Private"], ["ज़रूरत", "Need"], ["प्रोडक्ट", "Product"], ["क्यों", "Why"], ["बार", "Time"], ["फिर", "Again"], ["वापस", "Back"], ["बदल", "Change"], ["खुलने", "Opening"], ["डालकर", "by entering"], ["तैयार", "Ready"], ["असली", "Real"], ["हटा", "Remove"], ["दिन", "Days"], ["ऑफ़लाइन", "Offline"], ["राज्य", "State"], ["संपादित", "Edit"], ["आकार", "Size"], ["वाले", "with"], ["वाली", "with"], ["उचित", "Fair"], ["मूल्य", "Price"], ["तेज़", "Fast"], ["बिजनेस", "Business"], ["एके", "AK"], ["ब्रांड", "Brand"], ["चार्जिंग", "Charging"], ["मदरबोर्ड", "Motherboard"], ["सॉफ्टवेयर", "Software"], ["लेवल", "Level"], ["केबले", "Cable"], ["केबल", "Cable"], ["पिकअप", "Pickup"], ["संबंधी", "related"], ["अन्य", "Other"], ["वैकल्पिक", "Optional"], ["खरोंच", "Scratch"], ["दरार", "Crack"], ["गिरा", "Fell"], ["साफ", "Clear"], ["साफ़", "Clear"], ["कुछ", "Some"], ["हमें", "Us"], ["पूरा", "Full"], ["कहाँ", "Where"], ["आप", "You"], ["अपने", "Your"], ["दोनों", "Both"], ["लागू", "Applicable"], ["एक्सचेंज", "Exchange"], ["गलत", "Wrong"], ["इस्तेमाल", "Used"], ["सामान", "Goods"], ["सीमा", "Limit"], ["आधिकारिक", "Official"], ["कोड", "Code"], ["दिया", "Given"], ["अपना", "Your"], ["अक्षर", "Characters"], ["एडमिन", "Admin"], ["बही", "Ledger"], ["डिज़ाइन", "Design"], ["किराया", "Rent"], ["सुधार", "Correction"], ["फ़ोटोकॉपी", "Photocopy"], ["सर्वर", "Server"], ["समाप्त", "Finished"], ["रद्द", "Cancelled"], ["लेना", "Receivable"], ["पिछले", "Previous"], ["डिलीवरी", "Delivery"], ["दिखेगा", "will show"], ["दबाते", "on pressing"], ["चालान", "Invoice"], ["लेते", "while collecting"], ["ज़रूर", "must"], ["लाएँ", "bring"], ["इंटरनेट", "Internet"], ["हाथ", "Manual"], ["खाते", "Account"], ["खरीदार", "Buyer"], ["तरीका", "Method"], ["दिख", "Show"], ["चाहें", "want"], ["दिखाएँ", "Show"], ["यहाँ", "Here"], ["दर्ज", "Recorded"], ["बचत", "Savings"], ["सारांश", "Summary"], ["पंजीकरण", "Registration"], ["डिफ़ॉल्ट", "Default"], ["पंक्ति", "Line"], ["खाता", "Account"], ["समय", "Time"], ["बजे", "o'clock"], ["सुबह", "Morning"], ["रात", "Night"], ["रोज़", "Daily"], ["रास्ता", "Directions"], ["जानने", "to know"], ["नीतियाँ", "Policies"], ["आम", "Common"], ["खरीद", "Purchase"], ["रकम", "Amount"], ["जवाब", "Reply"], ["चाहिए", "needed"], ["मोबाइल", "Mobile"], ["है", "is"], ["हैं", "are"], ["नहीं", "not"], ["के", "of"], ["का", "of"], ["की", "of"], ["से", "from"], ["पर", "on"], ["में", "in"], ["को", "to"], ["और", "and"], ["या", "or"], ["ही", "only"], ["लिए", "for"], ["बाद", "after"], ["पहले", "before"], ["साथ", "with"], ["बिना", "without"], ["तक", "till"], ["भी", "also"], ["तो", "then"], ["यह", "this"], ["इस", "this"], ["एक", "one"], ["हर", "every"], ["जैसे", "e.g."], ["कोई", "any"], ["हो", "be"], ["होगा", "will be"], ["होगी", "will be"], ["होंगे", "will be"], ["गया", "done"], ["गई", "done"], ["गए", "done"], ["करें", "do"], ["करके", "by doing"], ["होने", "happening"], ["होता", "happens"], ["रहा", "ongoing"], ["रही", "ongoing"], ["किया", "done"], ["दी", "given"], ["दे", "give"], ["दें", "give"], ["आपका", "Your"], ["आपकी", "Your"], ["आपके", "Your"], ["आपको", "You"], ["हमारे", "Our"], ["हमारी", "Our"], ["हम", "We"], ["मेरा", "My"], ["मेरी", "My"], ["मेरे", "My"], ["मैं", "I"], ["हूँ", "am"], ["कि", "that"], ["क्या", "What"], ["कब", "When"], ["कैसे", "How"], ["अभी", "Now"], ["आज", "Today"], ["कम", "Less"], ["सिर्फ", "only"], ["सिर्फ़", "only"], ["ऊपर", "above"], ["नीचे", "below"], ["अंदर", "inside"], ["बाहर", "outside"], ["जाएगा", "will go"], ["आया", "came"], ["आए", "came"], ["मिले", "received"], ["मिल", "receive"], ["चलेगा", "will run"], ["बनता", "is made"], ["बनेगा", "will be made"], ["लगाए", "applied"], ["जाता", "goes"], ["जाती", "goes"], ["पड़ेगा", "will have to"], ["सकेंगे", "will be able"], ["करेंगे", "will do"], ["देंगे", "will give"], ["रहे", "stay"], ["था", "was"], ["थी", "was"], ["ने", ""], ["न", "not"], ["एवं", "and"], ["ज़िला", "District"], ["मांगा", "asked"], ["मांगते", "ask"], ["पड़े", "needed"], ["चुनकर", "by selecting"], ["बताया", "told"], ["सहमति", "consent"], ["बंद", "closed"], ["टेस्टिंग", "testing"], ["डिस्प्ले", "Display"], ["बैटरी", "Battery"], ["टिकट", "Ticket"], ["अंक", "digits"], ["मॉडल", "Model"], ["प्रकार", "Type"], ["वाल", "with"], ["वाला", "with"], ["ये", "these"], ["सी", "which"], ["साथ।", "with."], ["धन्यवाद", "Thank you"], ["स्टॉक", "Stock"], ["बही", "Ledger"], ["मैंदीपुर", "Maindipur"], ["सुरजपुर", "Surajpur"], ["बनिकोडर", "Banikoder"], ["बाराबंकी", "Barabanki"], ["उत्तर प्रदेश", "Uttar Pradesh"], ["पोस्ट", "Post"], ["ब्लॉक", "Block"]];
@@ -612,7 +661,7 @@ function translateNode(root){
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
     const p=n.parentElement; if(!p)return NodeFilter.FILTER_REJECT;
     if(['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName))return NodeFilter.FILTER_REJECT;
-    if(p.closest('[data-hi]'))return NodeFilter.FILTER_REJECT;
+    if(p.closest('[data-hi]')||p.closest('.lang-switch'))return NodeFilter.FILTER_REJECT;
     return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
   }});
   const nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
@@ -624,10 +673,15 @@ function translateNode(root){
 }
 function applyLang(){
   LANG_APPLYING=true;
-  document.documentElement.lang=LANG;
-  try{localStorage.setItem('ak_lang',LANG);}catch(e){}
-  $$('[data-hi]').forEach(el=>{ el.textContent=el.dataset[LANG]||el.textContent; });
-  $$('.lang-btn').forEach(b=>b.textContent=LANG==='hi'?'English':'हिंदी');
+  document.documentElement.lang=LANG==='hi'?'hi-IN':'en-IN';
+  document.documentElement.dir='ltr';
+  try{localStorage.setItem('ak_lang',LANG);localStorage.setItem('siteLanguage',LANG);}catch(e){}
+  $$('[data-i18n]').forEach(el=>{ el.textContent=t(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(el=>{ el.setAttribute('placeholder',t(el.dataset.i18nPh)); });
+  $$('[data-hi]').forEach(el=>{ if(!el.dataset.i18n)el.textContent=el.dataset[LANG]||el.textContent; });
+  $$('.lang-switch button').forEach(b=>{ const on=b.dataset.setLang===LANG; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  const md=document.querySelector('meta[name="description"]');
+  if(md)md.setAttribute('content',LANG==='hi'?'मोबाइल रिपेयरिंग, मोबाइल एक्सेसरीज और जनसेवा ऑनलाइन सेवाएँ — एक ही दुकान पर। रिपेयर बुकिंग, स्टेटस ट्रैकिंग, एक्सेसरीज कैटलॉग और ऑनलाइन सेवा पूछताछ।':'Mobile repairing, mobile accessories and Janseva online services — all at one shop. Repair booking, repair status tracking, accessories catalog and online service enquiry.');
   document.title=LANG==='hi'?'AK Mobile Repairing, Accessories & Janseva Kendra — एक ही जगह, हर समस्या का समाधान':'AK Mobile Repairing, Accessories & Janseva Kendra — One place, every solution';
   translateNode(document.body);
   if(typeof renderOffers==='function')renderOffers();
@@ -649,7 +703,7 @@ window.alert=m=>_alert(translateText(m,LANG));
 window.confirm=m=>_confirm(translateText(m,LANG));
 window.prompt=(m,d)=>_prompt(translateText(m,LANG),d);
 
-let LANG=(function(){try{return localStorage.getItem('ak_lang')||'hi';}catch(e){return 'hi';}})(), PUB={settings:{},products:[],services:[]}, CART={}, CAT='All';
+let LANG=(function(){try{const u=new URLSearchParams(location.search).get('lang'); if(u==='hi'||u==='en')return u; const saved=localStorage.getItem('siteLanguage')||localStorage.getItem('ak_lang'); if(saved==='hi'||saved==='en')return saved; return (navigator.language||'').toLowerCase().startsWith('en')?'en':'hi';}catch(e){return 'hi';}})(), PUB={settings:{},products:[],services:[]}, CART={}, CAT='All';
 let SHOP=localStorage.getItem('ak_shop')||'all';
 const SHOP_NAMES={shop1:'Shop 1 — Janseva/CSC',shop2:'Shop 2 — Mobile',shop3:'Shop 3 — Printing/Gifts'};
 const shopName=id=>(ADMIN&&ADMIN.settings.shops&&ADMIN.settings.shops[id]&&ADMIN.settings.shops[id].name)||SHOP_NAMES[id]||id;
@@ -664,11 +718,15 @@ async function api(body,admin){
   return d;
 }
 function showMsg(id,text,ok){const m=$(id);m.textContent=text;m.className='msg '+(ok?'ok':'err');}
-function toggleLang(){
-  LANG=LANG==='hi'?'en':'hi';
+function setLang(lang){
+  if(lang!=='hi'&&lang!=='en')return;
+  LANG=lang;
+  try{const u=new URL(location.href); u.searchParams.set('lang',lang); history.replaceState(null,'',u);}catch(e){}
   applyLang();
   if(ADMIN)renderAllAdmin();
 }
+function toggleLang(){ setLang(LANG==='hi'?'en':'hi'); }
+window.addEventListener('storage',e=>{ if((e.key==='siteLanguage'||e.key==='ak_lang')&&(e.newValue==='hi'||e.newValue==='en')&&e.newValue!==LANG){ LANG=e.newValue; applyLang(); if(ADMIN)renderAllAdmin(); } });
 function closeModal(id){$('#'+id).classList.remove('open');}
 function openModal(id){$('#'+id).classList.add('open');}
 
@@ -807,7 +865,7 @@ $('#trackForm').addEventListener('submit',async e=>{
         ${r.total?`<p>अनुमानित/कुल खर्च: <b>${rs(r.total)}</b> • Advance: ${rs(r.advance)} • <b>बकाया: ${rs(r.balance)}</b></p>`:''}
         ${r.status==='Cancelled'?'<p style="color:var(--red);font-weight:700">यह रिपेयर रद्द हो गया है। दुकान पर संपर्क करें।</p>':`
         <div class="timeline">${steps.map((s,i)=>`<div class="tl-item ${i<curIdx?'done':i===curIdx?'now':''}"><div class="tl-dot"></div><div><b>${s}</b></div></div>`).join('')}</div>`}
-        ${d.updates.length?`<p style="font-size:13.5px;color:var(--mut)"><b>Updates:</b><br>${d.updates.map(u=>`${new Date(u.at).toLocaleString('hi-IN')} — ${esc(dl(u.status))}${u.note?' ('+esc(u.note)+')':''}`).join('<br>')}</p>`:''}
+        ${d.updates.length?`<p style="font-size:13.5px;color:var(--mut)"><b>Updates:</b><br>${d.updates.map(u=>`${fmtDateTime(u.at)} — ${esc(dl(u.status))}${u.note?' ('+esc(u.note)+')':''}`).join('<br>')}</p>`:''}
       </div>`;
     showMsg('#trackMsg','✅ स्टेटस मिल गया',true);
   }catch(err){showMsg('#trackMsg','❌ '+err.message,false);}
@@ -883,7 +941,7 @@ function adminTab(t){
   $$('.sidebar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   ['dash','repairs','pos','products','orders','janseva','printing','customers','khata','gst','expenses','reports','settings'].forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!==t));
 }
-const istDate=iso=>iso?new Date(iso).toLocaleDateString('hi-IN',{day:'numeric',month:'short'}):'';
+const istDate=iso=>iso?fmtDate(iso,{day:'numeric',month:'short',year:undefined}):'';
 function repairTotal(r){return (Number(r.partsCost)||0)+(Number(r.labour)||0)||Number(r.estimate)||0;}
 function repairBalance(r){return Math.max(0,repairTotal(r)-(Number(r.advance)||0)-(Number(r.paid)||0));}
 function statusBadge(s){return `<span class="badge ${s==='Ready for Pickup'||s==='Delivered'?'green':s==='Cancelled'?'red':s==='Received'?'yellow':''}">${esc(dl(s))}</span>`;}
@@ -1003,7 +1061,7 @@ function openRepairForm(id){
     ${id?`<button type="button" class="btn btn-g btn-sm" style="margin-top:10px" onclick="printJobCard('${id}')">🖨️ Job Card / Bill Print</button>
     <button type="button" class="icon-btn red" style="margin-top:10px" onclick="deleteItem('deleteRepair','${id}')">Delete</button>`:''}
   </form>
-  ${upd.length?`<h4 style="margin-top:18px;color:var(--navy)">Status History</h4><p style="font-size:13.5px;color:var(--mut)">${upd.map(u=>`${new Date(u.at).toLocaleString('hi-IN')} — ${esc(dl(u.status))}${u.note?' ('+esc(u.note)+')':''}`).join('<br>')}</p>`:''}`;
+  ${upd.length?`<h4 style="margin-top:18px;color:var(--navy)">Status History</h4><p style="font-size:13.5px;color:var(--mut)">${upd.map(u=>`${fmtDateTime(u.at)} — ${esc(dl(u.status))}${u.note?' ('+esc(u.note)+')':''}`).join('<br>')}</p>`:''}`;
   openModal('adminModal');
   $('#repairForm').addEventListener('submit',async e=>{
     e.preventDefault();
@@ -1093,7 +1151,7 @@ function printJobCard(id,format){
   <h3>REPAIR JOB CARD — ${esc(r.repairId)}</h3>
   <table>
     <tr><th>Customer</th><td>${esc(r.name)} (${esc(r.mobile)})</td></tr>
-    <tr><th>Date</th><td>${new Date(r.createdAt).toLocaleDateString('en-IN')}</td></tr>
+    <tr><th>Date</th><td>${fmtDateEn(r.createdAt)}</td></tr>
     <tr><th>Phone</th><td>${esc(r.brand)} ${esc(r.model)}</td></tr>
     <tr><th>Status</th><td>${esc(printEn(r.status))}</td></tr>
     <tr><th>Problem</th><td>${esc(r.problemType)} — ${esc(r.problem||'')}</td></tr>
@@ -1119,7 +1177,7 @@ function printReceipt(id,format){
   <h3>JANSEVA RECEIPT — ${esc(a.appId)}</h3>
   <table>
     <tr><th>Customer</th><td>${esc(a.name)} (${esc(a.mobile)})</td></tr>
-    <tr><th>Date</th><td>${new Date(a.createdAt).toLocaleDateString('en-IN')}</td></tr>
+    <tr><th>Date</th><td>${fmtDateEn(a.createdAt)}</td></tr>
     <tr><th>Service</th><td>${esc(printEn(a.service))}</td></tr>
     <tr><th>Status</th><td>${esc(printEn(a.status))}</td></tr>
   </table>
@@ -1675,7 +1733,7 @@ function printKhata(mobile,format){
   const due=bills.reduce((a,i)=>a+Number(i.due||0),0);
   openPrint('Account Statement',`${printHead(SHOP==='all'?'shop2':SHOP)}
   <h3>Account Statement</h3>
-  <p>Customer: <b>${esc(bills[0]?bills[0].name:'')}</b> (${esc(mobile)})<br>Date: ${new Date().toLocaleDateString('en-IN')}</p>
+  <p>Customer: <b>${esc(bills[0]?bills[0].name:'')}</b> (${esc(mobile)})<br>Date: ${fmtDateEn(new Date())}</p>
   <table><tr><th>Bill</th><th>Date</th><th class="r">Total</th><th class="r">Received</th><th class="r">Balance Due</th></tr>
   ${bills.map(i=>`<tr><td>${esc(i.invoiceNo)}</td><td>${esc(i.date||'')}</td><td class="r">${rs(i.total)}</td><td class="r">${rs(i.paid)}</td><td class="r">${rs(i.due)}</td></tr>`).join('')}
   </table>
