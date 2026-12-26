@@ -105,6 +105,17 @@ function verifyToken(t) {
   } catch (e) { return false; }
 }
 const attempts = new Map();
+const loginFails = new Map(); // key -> {n, until}
+function loginLocked(key) {
+  const a = loginFails.get(key);
+  return a && a.until > Date.now();
+}
+function recordLoginFail(key) {
+  const a = loginFails.get(key) || { n: 0, until: 0 };
+  a.n++;
+  if (a.n >= 5) { a.until = Date.now() + 15 * 60 * 1000; a.n = 0; }
+  loginFails.set(key, a);
+}
 function rateLimited(key) {
   const a = attempts.get(key) || { n: 0, t: Date.now() };
   if (Date.now() - a.t > 10 * 60 * 1000) { a.n = 0; a.t = Date.now(); }
@@ -117,7 +128,9 @@ const DEFAULT_SETTINGS = {
   id: 'main',
   shopName: 'AK Mobile Repairing, Accessories & Janseva Kendra',
   tagline: 'एक ही जगह, हर समस्या का समाधान।',
-  phone: '', whatsapp: '', address: '', timing: 'Subah 10 baje – Raat 9 baje (Roz)',
+  phone: '8173993264', whatsapp: '8173993264',
+  address: 'Maindipur, Post Surajpur, Block Banikoder, Zila Barabanki, Uttar Pradesh kshetra — sahi rasta jaanne ke liye call karein',
+  timing: 'Subah 10 baje – Raat 9 baje (Roz)',
   upiId: '', adminPasswordHash: '', counters: { repair: 0, invoice: 0, application: 0, order: 0, printing: 0 },
   printFormat: '80',
   offers: '',
@@ -131,6 +144,9 @@ async function getSettings() {
   const all = await getAll('ak_settings');
   const s = all.find(d => d.id === 'main');
   const merged = Object.assign({}, DEFAULT_SETTINGS, s || {}, { counters: Object.assign({}, DEFAULT_SETTINGS.counters, (s || {}).counters || {}) });
+  if (!merged.phone) merged.phone = DEFAULT_SETTINGS.phone;
+  if (!merged.whatsapp) merged.whatsapp = DEFAULT_SETTINGS.whatsapp;
+  if (!merged.address) merged.address = DEFAULT_SETTINGS.address;
   merged.shops = {};
   for (const k of SHOPS) merged.shops[k] = Object.assign({}, DEFAULT_SETTINGS.shops[k], ((s || {}).shops || {})[k] || {});
   return merged;
@@ -243,13 +259,19 @@ module.exports = async (req, res) => {
     if (action === 'bookRepair') {
       const name = clean(body.name, 80), mobile = clean(body.mobile, 15);
       if (!name || mobile.replace(/\D/g, '').length < 10) return send(400, { ok: false, error: 'Naam aur sahi mobile number zaroori hai' });
+      if (!(body.consent === true || body.consent === 'yes' || body.consent === 'on')) return send(400, { ok: false, error: 'Jaanch/testing ki sahmati zaroori hai' });
       if (rateLimited('book:' + mobile)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const repairId = await nextNumber('repair', 'REP');
       const r = { id: uid('rep_'), repairId, name, mobile, brand: clean(body.brand, 40), model: clean(body.model, 60),
         problemType: clean(body.problemType, 60), problem: clean(body.problem, 500),
         mode: body.mode === 'pickup' ? 'Home Pickup' : 'Shop par jama', preferredDate: clean(body.preferredDate, 20),
         status: 'Received', technician: '', estimate: 0, partsCost: 0, labour: 0, advance: 0, paid: 0,
-        partsUsed: '', warrantyDays: 0, condition: '', source: 'Website', demo: false, createdAt: nowISO(), updatedAt: nowISO() };
+        partsUsed: '', warrantyDays: 0, condition: clean(body.condition, 120),
+        imei: clean(body.imei, 20), color: clean(body.color, 30),
+        existingDamage: clean(body.existingDamage, 200), accessoriesReceived: clean(body.accessoriesReceived, 120),
+        expectedDelivery: clean(body.expectedDelivery, 20), consent: true,
+        estimateApproval: (body.estimateApproval === 'yes' || body.estimateApproval === 'on' || body.estimateApproval === true) ? 'pending' : 'not-needed',
+        source: 'Website', demo: false, createdAt: nowISO(), updatedAt: nowISO() };
       await put('ak_repairs', r);
       await addRepairUpdate(r.id, 'Received', 'Website se booking mili');
       await upsertCustomer(name, mobile);
@@ -264,7 +286,9 @@ module.exports = async (req, res) => {
       const updates = (await getAll('ak_repair_updates')).filter(u => u.repairId === r.id);
       const total = num(r.partsCost) + num(r.labour) || num(r.estimate);
       return send(200, { ok: true, repair: { repairId: r.repairId, brand: r.brand, model: r.model, problemType: r.problemType,
-        status: r.status, estimate: r.estimate, total, advance: r.advance, paid: r.paid,
+        status: r.status, estimate: r.estimate, estimateApproval: r.estimateApproval || '',
+        imeiMasked: r.imei ? ('****' + String(r.imei).slice(-4)) : '', color: r.color || '',
+        expectedDelivery: r.expectedDelivery || '', total, advance: r.advance, paid: r.paid,
         balance: Math.max(0, total - num(r.advance) - num(r.paid)), createdAt: r.createdAt }, updates, statuses: REPAIR_STATUSES });
     }
     if (action === 'jansevaEnquiry') {
@@ -277,6 +301,15 @@ module.exports = async (req, res) => {
       await put('ak_applications', a);
       await upsertCustomer(name, mobile);
       return send(200, { ok: true, appId, message: 'Enquiry mil gayi. Dukaan se sampark kiya jayega.' });
+    }
+    if (action === 'trackApplication') {
+      const appId = clean(body.appId, 30).toUpperCase(), mobile = clean(body.mobile, 15).replace(/\D/g, '').slice(-10);
+      if (rateLimited('jantrack:' + appId)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      const apps = await getAll('ak_applications');
+      const a = apps.find(x => String(x.appId).toUpperCase() === appId && String(x.mobile).replace(/\D/g, '').slice(-10) === mobile);
+      if (!a) return send(404, { ok: false, error: 'Application ID ya mobile number galat hai' });
+      return send(200, { ok: true, application: { appId: a.appId, service: a.service, status: a.status,
+        govtFee: num(a.govtFee), serviceCharge: num(a.serviceCharge), received: num(a.received), createdAt: a.createdAt } });
     }
     if (action === 'placeOrder') {
       const name = clean(body.name, 80), mobile = clean(body.mobile, 15);
@@ -307,22 +340,29 @@ module.exports = async (req, res) => {
       return send(200, { ok: true, setupDone: !!s.adminPasswordHash });
     }
     if (action === 'setupAdmin') {
+      if (rateLimited('setup')) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const s = await getSettings();
       if (s.adminPasswordHash) return send(400, { ok: false, error: 'Admin pehle se set hai. Login karein.' });
       const code = clean(body.setupCode, 30);
       if (process.env.SETUP_CODE && code !== process.env.SETUP_CODE) return send(401, { ok: false, error: 'Setup code galat hai' });
       const pw = String(body.password || '');
-      if (pw.length < 6) return send(400, { ok: false, error: 'Password kam se kam 6 akshar ka rakhein' });
+      if (pw.length < 8) return send(400, { ok: false, error: 'Password kam se kam 8 akshar ka rakhein' });
       s.adminPasswordHash = hashPw(pw);
       await saveSettings(s);
       await seedDemo();
       return send(200, { ok: true, token: signToken(), message: 'Admin set ho gaya. Demo data dala hai, Settings se hata sakte hain.' });
     }
     if (action === 'login') {
+      const ip = clean((req.headers['x-forwarded-for'] || '').split(',')[0], 60) || 'unknown';
+      if (loginLocked('login:' + ip)) return send(429, { ok: false, error: '5 baar galat password — 15 minute baad try karein' });
       if (rateLimited('login')) return send(429, { ok: false, error: 'Bahut zyada try — 10 minute baad karein' });
       const s = await getSettings();
       if (!s.adminPasswordHash) return send(400, { ok: false, error: 'Pehle admin setup karein' });
-      if (!verifyPw(String(body.password || ''), s.adminPasswordHash)) return send(401, { ok: false, error: 'Password galat hai' });
+      if (!verifyPw(String(body.password || ''), s.adminPasswordHash)) {
+        recordLoginFail('login:' + ip);
+        return send(401, { ok: false, error: 'Password galat hai' });
+      }
+      loginFails.delete('login:' + ip);
       return send(200, { ok: true, token: signToken() });
     }
 
@@ -360,7 +400,7 @@ module.exports = async (req, res) => {
       if (needAdmin()) return;
       const s = await getSettings();
       if (!verifyPw(String(body.oldPassword || ''), s.adminPasswordHash)) return send(401, { ok: false, error: 'Purana password galat hai' });
-      if (String(body.newPassword || '').length < 6) return send(400, { ok: false, error: 'Naya password kam se kam 6 akshar ka rakhein' });
+      if (String(body.newPassword || '').length < 8) return send(400, { ok: false, error: 'Naya password kam se kam 8 akshar ka rakhein' });
       s.adminPasswordHash = hashPw(String(body.newPassword));
       await saveSettings(s);
       return send(200, { ok: true, message: 'Password badal gaya' });
@@ -410,6 +450,11 @@ module.exports = async (req, res) => {
         technician: clean(r.technician, 60), estimate: num(r.estimate), partsCost: num(r.partsCost), labour: num(r.labour),
         advance: num(r.advance), paid: num(r.paid), partsUsed: clean(r.partsUsed, 300),
         warrantyDays: Math.max(0, parseInt(r.warrantyDays) || 0), condition: clean(r.condition, 300),
+        imei: clean(r.imei, 20), color: clean(r.color, 30),
+        existingDamage: clean(r.existingDamage, 200), accessoriesReceived: clean(r.accessoriesReceived, 120),
+        expectedDelivery: clean(r.expectedDelivery, 20),
+        estimateApproval: ['pending','approved','not-needed'].includes(r.estimateApproval) ? r.estimateApproval : (doc.estimateApproval || 'pending'),
+        consent: r.consent !== undefined ? !!r.consent : !!doc.consent,
         updatedAt: nowISO()
       });
       if (!doc.name || !doc.mobile) return send(400, { ok: false, error: 'Naam aur mobile zaroori hai' });
