@@ -7,7 +7,9 @@ const fs = require('fs');
 
 const LOCAL = process.env.LOCAL_TEST === '1';
 const LOCAL_FILE = process.env.LOCAL_FILE || '/tmp/ak-mobile-local.json';
-const TABLES = ['ak_settings','ak_products','ak_repairs','ak_repair_updates','ak_customers','ak_invoices','ak_janseva_services','ak_applications','ak_expenses','ak_orders'];
+const TABLES = ['ak_settings','ak_products','ak_repairs','ak_repair_updates','ak_customers','ak_invoices','ak_janseva_services','ak_applications','ak_expenses','ak_orders','ak_payments','ak_printing'];
+const SHOPS = ['shop1','shop2','shop3'];
+const shopOf = v => SHOPS.includes(v) ? v : 'shop2';
 
 let _sql = null;
 function db() {
@@ -116,12 +118,21 @@ const DEFAULT_SETTINGS = {
   shopName: 'AK Mobile Repairing, Accessories & Janseva Kendra',
   tagline: 'एक ही जगह, हर समस्या का समाधान।',
   phone: '', whatsapp: '', address: '', timing: 'Subah 10 baje – Raat 9 baje (Roz)',
-  upiId: '', adminPasswordHash: '', counters: { repair: 0, invoice: 0, application: 0, order: 0 }
+  upiId: '', adminPasswordHash: '', counters: { repair: 0, invoice: 0, application: 0, order: 0, printing: 0 },
+  printFormat: '80',
+  shops: {
+    shop1: { name: 'Shop 1 — Janseva / CSC / Banking', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' },
+    shop2: { name: 'Shop 2 — Mobile Repairing, Sales & Accessories', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' },
+    shop3: { name: 'Shop 3 — Custom Printing, Gifts & Advertising', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' }
+  }
 };
 async function getSettings() {
   const all = await getAll('ak_settings');
   const s = all.find(d => d.id === 'main');
-  return Object.assign({}, DEFAULT_SETTINGS, s || {}, { counters: Object.assign({}, DEFAULT_SETTINGS.counters, (s || {}).counters || {}) });
+  const merged = Object.assign({}, DEFAULT_SETTINGS, s || {}, { counters: Object.assign({}, DEFAULT_SETTINGS.counters, (s || {}).counters || {}) });
+  merged.shops = {};
+  for (const k of SHOPS) merged.shops[k] = Object.assign({}, DEFAULT_SETTINGS.shops[k], ((s || {}).shops || {})[k] || {});
+  return merged;
 }
 async function saveSettings(s) { return put('ak_settings', s); }
 async function nextNumber(kind, prefix) {
@@ -129,6 +140,17 @@ async function nextNumber(kind, prefix) {
   s.counters[kind] = (s.counters[kind] || 0) + 1;
   await saveSettings(s);
   return prefix + '-' + new Date().getFullYear() + '-' + String(s.counters[kind]).padStart(5, '0');
+}
+async function nextInvoiceNo(shop) {
+  const s = await getSettings();
+  const key = 'invoice_' + shop;
+  s.counters[key] = (s.counters[key] || 0) + 1;
+  await saveSettings(s);
+  const tag = { shop1: 'S1', shop2: 'S2', shop3: 'S3' }[shop] || 'S2';
+  return 'AK-' + tag + '-' + new Date().getFullYear() + '-' + String(s.counters[key]).padStart(5, '0');
+}
+async function recordPayment(p) {
+  await put('ak_payments', Object.assign({ id: uid('pay_'), createdAt: nowISO(), date: todayIST() }, p));
 }
 function publicSettings(s) {
   const { adminPasswordHash, counters, ...rest } = s;
@@ -306,16 +328,26 @@ module.exports = async (req, res) => {
     // ----- admin -----
     if (action === 'adminData') {
       if (needAdmin()) return;
-      const [s, products, repairs, updates, customers, invoices, services, applications, expenses, orders] = await Promise.all([
+      const [s, products, repairs, updates, customers, invoices, services, applications, expenses, orders, payments, printing] = await Promise.all([
         getSettings(), getAll('ak_products'), getAll('ak_repairs'), getAll('ak_repair_updates'), getAll('ak_customers'),
-        getAll('ak_invoices'), getAll('ak_janseva_services'), getAll('ak_applications'), getAll('ak_expenses'), getAll('ak_orders')]);
-      return send(200, { ok: true, settings: publicSettings(s), products, repairs, updates, customers, invoices, services, applications, expenses, orders, statuses: REPAIR_STATUSES, today: todayIST() });
+        getAll('ak_invoices'), getAll('ak_janseva_services'), getAll('ak_applications'), getAll('ak_expenses'), getAll('ak_orders'),
+        getAll('ak_payments'), getAll('ak_printing')]);
+      return send(200, { ok: true, settings: publicSettings(s), products, repairs, updates, customers, invoices, services, applications, expenses, orders, payments, printing, statuses: REPAIR_STATUSES, today: todayIST() });
     }
     if (action === 'saveSettings') {
       if (needAdmin()) return;
       const s = await getSettings();
       for (const k of ['shopName','tagline','phone','whatsapp','address','timing','upiId']) {
         if (body[k] !== undefined) s[k] = clean(body[k], 300);
+      }
+      if (['A4','A5','80','58'].includes(body.printFormat)) s.printFormat = body.printFormat;
+      if (body.shops && typeof body.shops === 'object') {
+        for (const k of SHOPS) {
+          const sh = body.shops[k]; if (!sh) continue;
+          s.shops[k] = { name: clean(sh.name, 120) || s.shops[k].name,
+            gstin: clean(sh.gstin, 20).toUpperCase(), gstEnabled: !!sh.gstEnabled,
+            state: clean(sh.state, 60) || s.shops[k].state };
+        }
       }
       await saveSettings(s);
       return send(200, { ok: true, settings: publicSettings(s) });
@@ -338,7 +370,7 @@ module.exports = async (req, res) => {
       const doc = { id: clean(p.id, 60) || uid('prd_'), name: clean(p.name, 120), category: clean(p.category, 60) || 'Accessories',
         price: num(p.price), mrp: num(p.mrp), cost: num(p.cost), stock: Math.max(0, parseInt(p.stock) || 0),
         condition: clean(p.condition, 30) || 'New', warranty: clean(p.warranty, 80), description: clean(p.description, 600),
-        image: clean(p.image, 500), active: p.active !== false, demo: !!p.demo, createdAt: p.createdAt || nowISO() };
+        image: clean(p.image, 500), active: p.active !== false, demo: !!p.demo, shop: shopOf(p.shop), hsn: clean(p.hsn, 12), gstRate: Math.max(0, Math.min(40, num(p.gstRate))), createdAt: p.createdAt || nowISO() };
       if (!doc.name) return send(400, { ok: false, error: 'Product ka naam zaroori hai' });
       await put('ak_products', doc);
       return send(200, { ok: true, product: doc });
@@ -386,43 +418,90 @@ module.exports = async (req, res) => {
 
     if (action === 'createInvoice') {
       if (needAdmin()) return;
+      const shop = shopOf(body.shop);
+      const clientTxnId = clean(body.clientTxnId, 80);
+      if (clientTxnId) {
+        const existing = (await getAll('ak_invoices')).find(x => x.clientTxnId === clientTxnId);
+        if (existing) return send(200, { ok: true, invoice: existing, duplicate: true });
+      }
       const items = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
       if (!items.length) return send(400, { ok: false, error: 'Bill me kam se kam ek item jodein' });
+      const settings = await getSettings();
+      const shopCfg = settings.shops[shop] || {};
+      const gstOn = body.gst !== undefined ? !!body.gst : !!shopCfg.gstEnabled;
+      const gstType = body.gstType === 'inter' ? 'inter' : 'intra'; // intra = CGST+SGST, inter = IGST
+      const priceIncludesGst = body.priceIncludesGst !== false;
       const products = await getAll('ak_products');
-      const lines = []; let subtotal = 0;
+      const lines = []; let gross = 0;
       for (const it of items) {
         const qty = Math.max(1, parseInt(it.qty) || 1);
         let line;
         if (it.productId) {
-          const p = products.find(x => x.id === it.productId);
-          if (!p) continue;
-          if ((parseInt(p.stock) || 0) < qty) return send(400, { ok: false, error: p.name + ' ka stock kam hai (' + p.stock + ' bacha hai)' });
-          line = { productId: p.id, name: p.name, price: num(it.price != null ? it.price : p.price), qty };
+          const pr = products.find(x => x.id === it.productId);
+          if (!pr) continue;
+          if ((parseInt(pr.stock) || 0) < qty) return send(400, { ok: false, error: pr.name + ' ka stock kam hai (' + pr.stock + ' bacha hai)' });
+          line = { productId: pr.id, name: pr.name, price: num(it.price != null ? it.price : pr.price), qty,
+            hsn: clean(it.hsn != null ? it.hsn : pr.hsn, 12), gstRate: gstOn ? Math.max(0, Math.min(40, num(it.gstRate != null ? it.gstRate : pr.gstRate))) : 0 };
         } else {
-          line = { productId: '', name: clean(it.name, 120), price: num(it.price), qty };
+          line = { productId: '', name: clean(it.name, 120), price: num(it.price), qty,
+            hsn: clean(it.hsn, 12), gstRate: gstOn ? Math.max(0, Math.min(40, num(it.gstRate))) : 0 };
           if (!line.name) continue;
         }
-        line.amount = line.price * qty;
-        subtotal += line.amount;
+        line.amount = Math.round(line.price * qty * 100) / 100;
+        gross += line.amount;
         lines.push(line);
       }
       if (!lines.length) return send(400, { ok: false, error: 'Sahi item jodein' });
-      const discount = Math.min(subtotal, Math.max(0, num(body.discount)));
-      const total = subtotal - discount;
-      const paid = Math.max(0, num(body.paid));
-      const invoiceNo = await nextNumber('invoice', 'INV');
-      const inv = { id: uid('inv_'), invoiceNo, name: clean(body.name, 80) || 'Walk-in Customer', mobile: clean(body.mobile, 15),
-        items: lines, subtotal, discount, total, paid, due: Math.max(0, total - paid),
-        paymentMode: clean(body.paymentMode, 20) || 'Cash', type: clean(body.type, 30) || 'Sale',
-        note: clean(body.note, 300), demo: false, date: todayIST(), createdAt: nowISO() };
-      // stock ghatao (sirf product wale item)
+      const discount = Math.min(gross, Math.max(0, num(body.discount)));
+      const discRatio = gross > 0 ? (gross - discount) / gross : 1;
+      let taxableTotal = 0, taxTotal = 0, cgstTotal = 0, sgstTotal = 0, igstTotal = 0;
+      for (const line of lines) {
+        const net = line.amount * discRatio;
+        let taxable, tax;
+        if (!gstOn || !line.gstRate) { taxable = net; tax = 0; }
+        else if (priceIncludesGst) { taxable = net / (1 + line.gstRate / 100); tax = net - taxable; }
+        else { taxable = net; tax = net * line.gstRate / 100; }
+        line.taxable = Math.round(taxable * 100) / 100;
+        line.tax = Math.round(tax * 100) / 100;
+        line.cgst = gstType === 'intra' ? Math.round(line.tax / 2 * 100) / 100 : 0;
+        line.sgst = gstType === 'intra' ? Math.round((line.tax - line.cgst) * 100) / 100 : 0;
+        line.igst = gstType === 'inter' ? line.tax : 0;
+        line.lineTotal = Math.round((line.taxable + line.tax) * 100) / 100;
+        taxableTotal += line.taxable; taxTotal += line.tax;
+        cgstTotal += line.cgst; sgstTotal += line.sgst; igstTotal += line.igst;
+      }
+      const r2 = v => Math.round(v * 100) / 100;
+      const total = r2(taxableTotal + taxTotal);
+      // split payment: payments [{mode, amount}] ya purana paid+paymentMode
+      let payments = [];
+      if (Array.isArray(body.payments)) {
+        payments = body.payments.slice(0, 6)
+          .map(x => ({ mode: clean(x.mode, 20) || 'Cash', amount: Math.max(0, num(x.amount)) }))
+          .filter(x => x.amount > 0);
+      }
+      if (!payments.length && num(body.paid) > 0) payments = [{ mode: clean(body.paymentMode, 20) || 'Cash', amount: num(body.paid) }];
+      const paid = r2(payments.reduce((a, x) => a + x.amount, 0));
+      const invoiceNo = await nextInvoiceNo(shop);
+      const inv = { id: uid('inv_'), invoiceNo, shop, shopName: shopCfg.name || '',
+        name: clean(body.name, 80) || 'Walk-in Customer', mobile: clean(body.mobile, 15),
+        buyerGstin: clean(body.buyerGstin, 20).toUpperCase(),
+        items: lines, subtotal: r2(gross), discount: r2(discount),
+        taxable: r2(taxableTotal), taxTotal: r2(taxTotal), cgst: r2(cgstTotal), sgst: r2(sgstTotal), igst: r2(igstTotal),
+        gst: gstOn, gstType: gstOn ? gstType : '', sellerGstin: gstOn ? (shopCfg.gstin || '') : '',
+        total, paid, due: Math.max(0, r2(total - paid)), payments,
+        paymentMode: payments.length > 1 ? 'Split' : (payments[0] ? payments[0].mode : 'Due'),
+        type: clean(body.type, 30) || 'Sale', note: clean(body.note, 300),
+        clientTxnId, offline: !!body.offline, demo: false, date: todayIST(), createdAt: nowISO() };
       for (const line of lines) {
         if (!line.productId) continue;
-        const p = products.find(x => x.id === line.productId);
-        p.stock = Math.max(0, (parseInt(p.stock) || 0) - line.qty);
-        await put('ak_products', p);
+        const pr = products.find(x => x.id === line.productId);
+        pr.stock = Math.max(0, (parseInt(pr.stock) || 0) - line.qty);
+        await put('ak_products', pr);
       }
       await put('ak_invoices', inv);
+      for (const pay of payments) {
+        await recordPayment({ shop, invoiceId: inv.id, invoiceNo: inv.invoiceNo, name: inv.name, mobile: inv.mobile, mode: pay.mode, amount: pay.amount, kind: 'Bill Payment' });
+      }
       if (inv.mobile) await upsertCustomer(inv.name, inv.mobile);
       return send(200, { ok: true, invoice: inv });
     }
@@ -431,11 +510,36 @@ module.exports = async (req, res) => {
       const all = await getAll('ak_invoices');
       const inv = all.find(x => x.id === body.id);
       if (!inv) return send(404, { ok: false, error: 'Bill nahi mila' });
-      inv.paid = num(inv.paid) + Math.max(0, num(body.amount));
-      inv.due = Math.max(0, num(inv.total) - inv.paid);
+      const amt = Math.max(0, num(body.amount));
+      const mode = clean(body.mode, 20) || 'Cash';
+      inv.paid = Math.round((num(inv.paid) + amt) * 100) / 100;
+      inv.due = Math.max(0, Math.round((num(inv.total) - inv.paid) * 100) / 100);
+      inv.payments = (inv.payments || []).concat([{ mode, amount: amt }]);
       await put('ak_invoices', inv);
+      if (amt > 0) await recordPayment({ shop: inv.shop || 'shop2', invoiceId: inv.id, invoiceNo: inv.invoiceNo, name: inv.name, mobile: inv.mobile, mode, amount: amt, kind: 'Khata Jama' });
       return send(200, { ok: true, invoice: inv });
     }
+    if (action === 'savePrinting') {
+      if (needAdmin()) return;
+      const o = body.order || {};
+      let doc;
+      if (o.id) {
+        const all = await getAll('ak_printing');
+        doc = all.find(x => x.id === o.id);
+        if (!doc) return send(404, { ok: false, error: 'Printing order nahi mila' });
+      } else {
+        doc = { id: uid('prn_'), orderNo: await nextNumber('printing', 'PRN'), shop: 'shop3', demo: false, createdAt: nowISO() };
+      }
+      Object.assign(doc, { name: clean(o.name, 80), mobile: clean(o.mobile, 15),
+        itemType: clean(o.itemType, 60) || 'Custom Printing', detail: clean(o.detail, 500),
+        qty: Math.max(1, parseInt(o.qty) || 1), total: num(o.total), advance: num(o.advance), paid: num(o.paid),
+        status: clean(o.status, 40) || 'Order Mila', deliveryDate: clean(o.deliveryDate, 20), note: clean(o.note, 300), updatedAt: nowISO() });
+      if (!doc.name || !doc.mobile) return send(400, { ok: false, error: 'Naam aur mobile zaroori hai' });
+      await put('ak_printing', doc);
+      await upsertCustomer(doc.name, doc.mobile);
+      return send(200, { ok: true, order: doc });
+    }
+    if (action === 'deletePrinting') { if (needAdmin()) return; await remove('ak_printing', clean(body.id, 60)); return send(200, { ok: true }); }
     if (action === 'deleteInvoice') { if (needAdmin()) return; await remove('ak_invoices', clean(body.id, 60)); return send(200, { ok: true }); }
 
     if (action === 'saveCustomer') {
@@ -484,7 +588,7 @@ module.exports = async (req, res) => {
       if (needAdmin()) return;
       const e = body.expense || {};
       const doc = { id: clean(e.id, 60) || uid('exp_'), title: clean(e.title, 120), category: clean(e.category, 60) || 'Other',
-        amount: num(e.amount), date: clean(e.date, 10) || todayIST(), note: clean(e.note, 300), createdAt: e.createdAt || nowISO() };
+        amount: num(e.amount), date: clean(e.date, 10) || todayIST(), note: clean(e.note, 300), shop: shopOf(e.shop), createdAt: e.createdAt || nowISO() };
       if (!doc.title || doc.amount <= 0) return send(400, { ok: false, error: 'Kharch ka naam aur rakam zaroori hai' });
       await put('ak_expenses', doc);
       return send(200, { ok: true, expense: doc });
