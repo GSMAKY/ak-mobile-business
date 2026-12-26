@@ -120,6 +120,7 @@ const DEFAULT_SETTINGS = {
   phone: '', whatsapp: '', address: '', timing: 'Subah 10 baje – Raat 9 baje (Roz)',
   upiId: '', adminPasswordHash: '', counters: { repair: 0, invoice: 0, application: 0, order: 0, printing: 0 },
   printFormat: '80',
+  offers: '',
   shops: {
     shop1: { name: 'Shop 1 — Janseva / CSC / Banking', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' },
     shop2: { name: 'Shop 2 — Mobile Repairing, Sales & Accessories', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' },
@@ -339,6 +340,9 @@ module.exports = async (req, res) => {
       const s = await getSettings();
       for (const k of ['shopName','tagline','phone','whatsapp','address','timing','upiId']) {
         if (body[k] !== undefined) s[k] = clean(body[k], 300);
+      }
+      if (body.offers !== undefined) {
+        s.offers = String(body.offers).split('\n').map(x => clean(x, 160)).filter(Boolean).slice(0, 20).join('\n');
       }
       if (['A4','A5','80','58'].includes(body.printFormat)) s.printFormat = body.printFormat;
       if (body.shops && typeof body.shops === 'object') {
