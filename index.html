@@ -135,6 +135,9 @@ footer a{color:#ffd400}
 .bill h2{text-align:center}.bill .c{text-align:center}
 .bill table{width:100%;border-collapse:collapse;margin:12px 0}
 .bill th,.bill td{border:1px solid #999;padding:7px;background:#fff;color:#000;font-size:13.5px}
+.shop-sel{width:100%;margin:0 0 14px;background:#0e2c63;color:#fff;border:1.5px solid #2b55a3;font-weight:800}
+.offline-bar{background:#fff4c2;border:1px solid #e8cf6a;color:#7a5b00;border-radius:11px;padding:11px 15px;margin-bottom:16px;font-weight:700;display:none}
+.offline-bar.show{display:block}
 </style>
 </head>
 <body>
@@ -361,14 +364,23 @@ footer a{color:#ffd400}
 
   <div id="adminShell" class="admin-shell hidden">
     <aside class="sidebar">
-      <h3>AK Mobile</h3><div class="sub">Admin Dashboard</div>
+      <h3>AK Business ERP</h3><div class="sub">Super Admin — Teen Dukaan</div>
+      <select id="shopSel" class="shop-sel" onchange="setShop(this.value)">
+        <option value="all">🏬 Sab Dukaan (Consolidated)</option>
+        <option value="shop1">Shop 1 — Janseva / CSC</option>
+        <option value="shop2">Shop 2 — Mobile</option>
+        <option value="shop3">Shop 3 — Printing / Gifts</option>
+      </select>
       <button data-tab="dash" class="on" onclick="adminTab('dash')">📊 Dashboard</button>
       <button data-tab="repairs" onclick="adminTab('repairs')">🔧 Repairs / Job Cards</button>
       <button data-tab="pos" onclick="adminTab('pos')">🧾 POS Billing</button>
       <button data-tab="products" onclick="adminTab('products')">📦 Products / Stock</button>
       <button data-tab="orders" onclick="adminTab('orders')">🛒 Online Orders</button>
       <button data-tab="janseva" onclick="adminTab('janseva')">🏛️ Janseva</button>
+      <button data-tab="printing" onclick="adminTab('printing')">🖨️ Printing (Shop 3)</button>
       <button data-tab="customers" onclick="adminTab('customers')">👥 Customers</button>
+      <button data-tab="khata" onclick="adminTab('khata')">📒 Khata / Due Ledger</button>
+      <button data-tab="gst" onclick="adminTab('gst')">🧾 GST Reports</button>
       <button data-tab="expenses" onclick="adminTab('expenses')">💸 Expenses</button>
       <button data-tab="reports" onclick="adminTab('reports')">📈 Reports</button>
       <button data-tab="settings" onclick="adminTab('settings')">⚙️ Settings</button>
@@ -382,7 +394,10 @@ footer a{color:#ffd400}
       <div id="tab-products" class="hidden"></div>
       <div id="tab-orders" class="hidden"></div>
       <div id="tab-janseva" class="hidden"></div>
+      <div id="tab-printing" class="hidden"></div>
       <div id="tab-customers" class="hidden"></div>
+      <div id="tab-khata" class="hidden"></div>
+      <div id="tab-gst" class="hidden"></div>
       <div id="tab-expenses" class="hidden"></div>
       <div id="tab-reports" class="hidden"></div>
       <div id="tab-settings" class="hidden"></div>
@@ -401,6 +416,11 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rs=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 let LANG='hi', PUB={settings:{},products:[],services:[]}, CART={}, CAT='All';
+let SHOP=localStorage.getItem('ak_shop')||'all';
+const SHOP_NAMES={shop1:'Shop 1 — Janseva/CSC',shop2:'Shop 2 — Mobile',shop3:'Shop 3 — Printing/Gifts'};
+const shopName=id=>(ADMIN&&ADMIN.settings.shops&&ADMIN.settings.shops[id]&&ADMIN.settings.shops[id].name)||SHOP_NAMES[id]||id;
+const inShop=x=>SHOP==='all'||(x.shop||'shop2')===SHOP;
+function setShop(v){SHOP=v;localStorage.setItem('ak_shop',v);if(ADMIN)renderAllAdmin();}
 let ADMIN=null, TOKEN=localStorage.getItem('ak_admin_token')||'';
 
 async function api(body,admin){
@@ -567,16 +587,21 @@ $('#loginForm').addEventListener('submit',async e=>{
   }catch(err){showMsg('#loginMsg','❌ '+err.message,false);}
 });
 function adminLogout(){TOKEN='';localStorage.removeItem('ak_admin_token');ADMIN=null;showAdmin();}
+function renderAllAdmin(){
+  const sel=$('#shopSel');if(sel)sel.value=SHOP;
+  renderDash();renderRepairs();renderPOS();renderAdminProducts();renderOrders();renderJansevaAdmin();
+  renderPrinting();renderCustomers();renderKhata();renderGST();renderExpenses();renderReports();renderSettings();
+  updateOfflineBar();
+}
 async function loadAdmin(){
   ADMIN=await api({action:'adminData'},true);
   $('#adminLogin').classList.add('hidden');$('#adminShell').classList.remove('hidden');
-  renderDash();renderRepairs();renderPOS();renderAdminProducts();renderOrders();renderJansevaAdmin();renderCustomers();renderExpenses();renderReports();renderSettings();
+  renderAllAdmin();syncOfflineQueue();
 }
-async function refreshAdmin(){ADMIN=await api({action:'adminData'},true);
-  renderDash();renderRepairs();renderPOS();renderAdminProducts();renderOrders();renderJansevaAdmin();renderCustomers();renderExpenses();renderReports();renderSettings();}
+async function refreshAdmin(){ADMIN=await api({action:'adminData'},true);renderAllAdmin();}
 function adminTab(t){
   $$('.sidebar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-  ['dash','repairs','pos','products','orders','janseva','customers','expenses','reports','settings'].forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!==t));
+  ['dash','repairs','pos','products','orders','janseva','printing','customers','khata','gst','expenses','reports','settings'].forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!==t));
 }
 const istDate=iso=>iso?new Date(iso).toLocaleDateString('hi-IN',{day:'numeric',month:'short'}):'';
 function repairTotal(r){return (Number(r.partsCost)||0)+(Number(r.labour)||0)||Number(r.estimate)||0;}
@@ -585,19 +610,28 @@ function statusBadge(s){return `<span class="badge ${s==='Ready for Pickup'||s==
 
 function renderDash(){
   const t=ADMIN.today;
-  const todaySales=ADMIN.invoices.filter(i=>i.date===t).reduce((a,i)=>a+Number(i.total||0),0);
+  const todaySales=ADMIN.invoices.filter(i=>i.date===t&&inShop(i)).reduce((a,i)=>a+Number(i.total||0),0);
   const active=ADMIN.repairs.filter(r=>!['Delivered','Cancelled'].includes(r.status));
   const newOrders=ADMIN.orders.filter(o=>o.status==='New Order').length;
-  const stockItems=ADMIN.products.reduce((a,p)=>a+(Number(p.stock)||0),0);
-  const low=ADMIN.products.filter(p=>(Number(p.stock)||0)<=5&&p.active!==false);
-  const due=ADMIN.invoices.reduce((a,i)=>a+Number(i.due||0),0)+active.reduce((a,r)=>a+repairBalance(r),0);
+  const stockItems=ADMIN.products.filter(inShop).reduce((a,p)=>a+(Number(p.stock)||0),0);
+  const low=ADMIN.products.filter(p=>inShop(p)&&(Number(p.stock)||0)<=5&&p.active!==false);
+  const due=ADMIN.invoices.filter(inShop).reduce((a,i)=>a+Number(i.due||0),0)+(SHOP==='all'||SHOP==='shop2'?active.reduce((a,r)=>a+repairBalance(r),0):0);
   const janToday=ADMIN.applications.filter(a=>(a.createdAt||'').slice(0,10)===t||a.status==='Enquiry').length;
-  const expToday=ADMIN.expenses.filter(e=>e.date===t).reduce((a,e)=>a+Number(e.amount||0),0);
+  const expToday=ADMIN.expenses.filter(e=>e.date===t&&inShop(e)).reduce((a,e)=>a+Number(e.amount||0),0);
   // last 7 days sales bars
   const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);return d.toISOString().slice(0,10);});
-  const vals=days.map(d=>ADMIN.invoices.filter(i=>i.date===d).reduce((a,i)=>a+Number(i.total||0),0));
+  const vals=days.map(d=>ADMIN.invoices.filter(i=>i.date===d&&inShop(i)).reduce((a,i)=>a+Number(i.total||0),0));
   const max=Math.max(1,...vals);
-  $('#tab-dash').innerHTML=`<h2>📊 Dashboard — ${esc(ADMIN.settings.shopName||'AK Mobile')}</h2>
+  const shopCards=['shop1','shop2','shop3'].map(k=>{
+    const sales=ADMIN.invoices.filter(i=>i.date===t&&(i.shop||'shop2')===k).reduce((a,i)=>a+Number(i.total||0),0);
+    const dueS=ADMIN.invoices.filter(i=>(i.shop||'shop2')===k).reduce((a,i)=>a+Number(i.due||0),0);
+    const expS=ADMIN.expenses.filter(e=>e.date===t&&(e.shop||'shop2')===k).reduce((a,e)=>a+Number(e.amount||0),0);
+    return `<div class="card"><h3 style="color:var(--navy)">${esc(shopName(k))}</h3>
+      <p style="margin-top:8px">Aaj ki bikri: <b>${rs(sales)}</b><br>Khata baki: <b>${rs(dueS)}</b><br>Aaj ka kharch: <b>${rs(expS)}</b></p>
+      <button class="icon-btn" style="margin-top:10px" onclick="setShop('${k}')">Is dukaan ka hisab dekhein</button></div>`;
+  }).join('');
+  $('#tab-dash').innerHTML=`<h2>📊 Dashboard — ${SHOP==='all'?'Sab Dukaan (Super Admin)':esc(shopName(SHOP))}</h2>
+  ${SHOP==='all'?`<div class="grid g3" style="margin-bottom:20px">${shopCards}</div>`:''}
   <div class="stat-grid">
     <div class="stat"><div class="v">${rs(todaySales)}</div><div class="l">Aaj ki Bikri (POS)</div></div>
     <div class="stat r"><div class="v">${active.length}</div><div class="l">Active Repairs</div></div>
@@ -694,121 +728,292 @@ async function deleteItem(action,id){
   if(!confirm('Pakka delete karein? Ye wapas nahi aayega.'))return;
   try{await api({action,id},true);closeModal('adminModal');await refreshAdmin();}catch(e){alert(e.message);}
 }
-function billHTML(title,rows,totalLines,footer){
-  const s=ADMIN?ADMIN.settings:PUB.settings;
-  return `<div class="bill"><h2>${esc(s.shopName||'AK Mobile')}</h2>
-  <p class="c">${esc(s.address||'')}${s.phone?' • '+esc(s.phone):''}</p>
-  <h3 class="c" style="margin-top:8px">${title}</h3>
-  <table>${rows}</table>
-  ${totalLines}
-  <p style="font-size:12.5px;margin-top:14px">${footer||''}</p>
-  <p style="text-align:right;margin-top:26px">Dastakhat: ______________</p></div>`;
+// ---------- print engine: print dabte hi direct print page khulta hai ----------
+const PRINT_FORMATS={'A4':{w:'190mm',page:'A4',font:'13px',mono:false},'A5':{w:'135mm',page:'A5',font:'12px',mono:false},'80':{w:'72mm',page:'80mm auto',font:'12px',mono:true},'58':{w:'50mm',page:'58mm auto',font:'11px',mono:true}};
+function defaultPrintFormat(){return (ADMIN&&ADMIN.settings.printFormat)||'80';}
+function openPrint(title,bodyHTML,format){
+  format=PRINT_FORMATS[format]?format:defaultPrintFormat();
+  const f=PRINT_FORMATS[format];
+  const doc=`<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>
+    @page{size:${f.page};margin:${f.mono?'2mm':'10mm'}}
+    body{font-family:${f.mono?"'Courier New',monospace":"Arial,'Noto Sans Devanagari',sans-serif"};color:#000;width:${f.w};margin:0 auto;font-size:${f.font};line-height:1.45}
+    h2{text-align:center;margin:2px 0;font-size:${f.mono?'16px':'21px'}} h3{text-align:center;margin:6px 0}
+    .c{text-align:center}.r{text-align:right}.b{font-weight:bold}
+    table{width:100%;border-collapse:collapse;margin:8px 0}
+    th,td{border:${f.mono?'0':'1px solid #999'};border-bottom:1px ${f.mono?'dashed':'solid'} #999;padding:${f.mono?'3px 2px':'6px'};text-align:left;vertical-align:top}
+    .tot td{border:0;padding:3px 2px}
+    .qr{text-align:center;margin:10px 0}.qr img{width:${f.mono?'110px':'130px'};height:auto}
+    .noprint{text-align:center;margin:16px 0}
+    .noprint button{padding:12px 26px;font-size:16px;font-weight:bold;background:#0b3d91;color:#fff;border:0;border-radius:10px;cursor:pointer}
+    @media print{.noprint{display:none}}
+  </style></head><body>${bodyHTML}
+  <div class="noprint"><button onclick="window.print()">🖨️ Print Karein (${format==='80'||format==='58'?format+'mm Thermal':format})</button></div>
+  <script>window.addEventListener('load',function(){setTimeout(function(){window.print();},350);});<\/script>
+  </body></html>`;
+  const w=window.open('','_blank');
+  if(w){w.document.open();w.document.write(doc);w.document.close();}
+  else{$('#printArea').innerHTML=bodyHTML;window.print();}
 }
-function printHTML(html){$('#printArea').innerHTML=html;window.print();}
-function printJobCard(id){
+function printHead(shopId){
+  const s=ADMIN?ADMIN.settings:PUB.settings;
+  const shopCfg=(s.shops&&shopId&&s.shops[shopId])||{};
+  return `<h2>${esc(shopCfg.name||s.shopName||'AK Mobile')}</h2>
+  <p class="c">${esc(s.address||'')}${s.phone?' • '+esc(s.phone):''}</p>
+  ${shopCfg.gstin?`<p class="c">GSTIN: ${esc(shopCfg.gstin)}</p>`:''}`;
+}
+function upiQR(amount,note){
+  const s=ADMIN?ADMIN.settings:PUB.settings;
+  if(!s.upiId||!(amount>0))return '';
+  const upi='upi://pay?pa='+encodeURIComponent(s.upiId)+'&pn='+encodeURIComponent(s.shopName||'AK Mobile')+'&am='+Number(amount).toFixed(2)+'&cu=INR&tn='+encodeURIComponent(note||'Payment');
+  return `<div class="qr"><img alt="UPI QR" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upi)}"><br>UPI se ${rs(amount)} dein<br><small>${esc(s.upiId)}</small></div>`;
+}
+function invoicePrintHTML(i){
+  const thermal=['80','58'].includes(defaultPrintFormat());
+  const rows=i.items.map(l=>thermal
+    ?`<tr><td>${esc(l.name)}${l.hsn?'<br><small>HSN '+esc(l.hsn)+'</small>':''}<br><small>${l.qty} × ${rs(l.price)}${l.gstRate?' • GST '+l.gstRate+'%':''}</small></td><td class="r">${rs(l.lineTotal!=null?l.lineTotal:l.amount)}</td></tr>`
+    :`<tr><td>${esc(l.name)}</td><td>${esc(l.hsn||'-')}</td><td>${l.qty}</td><td class="r">${rs(l.price)}</td><td class="r">${rs(l.taxable!=null?l.taxable:l.amount)}</td><td class="r">${l.gstRate?l.gstRate+'%<br>'+rs(l.tax||0):'-'}</td><td class="r">${rs(l.lineTotal!=null?l.lineTotal:l.amount)}</td></tr>`).join('');
+  const payRows=(i.payments&&i.payments.length?i.payments:[{mode:i.paymentMode,amount:i.paid}])
+    .filter(x=>x.amount>0).map(x=>`<tr><td>Mila (${esc(x.mode)})</td><td class="r">${rs(x.amount)}</td></tr>`).join('');
+  return `${printHead(i.shop||'shop2')}
+  <h3>${i.gst?'TAX INVOICE':'BILL / INVOICE'} — ${esc(i.invoiceNo)}</h3>
+  <p>Customer: <b>${esc(i.name)}</b>${i.mobile?' ('+esc(i.mobile)+')':''}<br>
+  Tareekh: ${esc(i.date||'')}${i.buyerGstin?'<br>Buyer GSTIN: '+esc(i.buyerGstin):''}${i.offline?'<br><b>Offline bill — sync pending</b>':''}</p>
+  <table>${thermal?'<tr><th>Item</th><th class="r">Rakam</th></tr>':'<tr><th>Item</th><th>HSN/SAC</th><th>Qty</th><th class="r">Daam</th><th class="r">Taxable</th><th class="r">GST</th><th class="r">Kul</th></tr>'}${rows}</table>
+  <table class="tot">
+    ${i.discount?`<tr><td>Discount</td><td class="r">− ${rs(i.discount)}</td></tr>`:''}
+    ${i.gst?`<tr><td>Taxable Value</td><td class="r">${rs(i.taxable)}</td></tr>
+    ${i.cgst?`<tr><td>CGST</td><td class="r">${rs(i.cgst)}</td></tr><tr><td>SGST</td><td class="r">${rs(i.sgst)}</td></tr>`:''}
+    ${i.igst?`<tr><td>IGST</td><td class="r">${rs(i.igst)}</td></tr>`:''}`:''}
+    <tr><td class="b">Kul Dena</td><td class="r b">${rs(i.total)}</td></tr>
+    ${payRows}
+    <tr><td class="b">Baki</td><td class="r b">${rs(i.due)}</td></tr>
+  </table>
+  ${upiQR(i.due>0?i.due:i.total,'Bill '+i.invoiceNo)}
+  <p><small>Dhanyavaad! Warranty ki jankari product ke saath di gayi hai. ${i.gst?'Ye tax invoice hai.':'Ye aam bill hai, GST tax invoice nahi.'}</small></p>
+  <p class="r" style="margin-top:22px">Dastakhat: ______________</p>`;
+}
+function printInvoice(id,format){
+  const i=ADMIN.invoices.find(x=>x.id===id);if(!i)return;
+  openPrint('Bill '+i.invoiceNo,invoicePrintHTML(i),format);
+}
+function printJobCard(id,format){
   const r=ADMIN.repairs.find(x=>x.id===id);if(!r)return;
-  printHTML(billHTML('REPAIR JOB CARD — '+esc(r.repairId),`
-    <tr><th>Customer</th><td>${esc(r.name)} (${esc(r.mobile)})</td><th>Tareekh</th><td>${new Date(r.createdAt).toLocaleDateString('hi-IN')}</td></tr>
-    <tr><th>Phone</th><td>${esc(r.brand)} ${esc(r.model)}</td><th>Status</th><td>${esc(r.status)}</td></tr>
-    <tr><th>Problem</th><td colspan="3">${esc(r.problemType)} — ${esc(r.problem||'')}</td></tr>
-    <tr><th>Phone ki Halat</th><td colspan="3">${esc(r.condition||'-')}</td></tr>
-    <tr><th>Parts</th><td>${esc(r.partsUsed||'-')}</td><th>Warranty</th><td>${r.warrantyDays?r.warrantyDays+' din':'-'}</td></tr>`,
-    `<p>Parts: ${rs(r.partsCost)} • Labour: ${rs(r.labour)} • <b>Kul: ${rs(repairTotal(r))}</b><br>
-     Advance: ${rs(r.advance)} • Mila: ${rs(r.paid)} • <b>Baki Dena: ${rs(repairBalance(r))}</b></p>`,
-    'Status ghar baithe website par Repair ID + mobile number se dekhein. Phone lete samay ye job card zaroor layein.'));
+  openPrint('Job Card '+r.repairId,`${printHead('shop2')}
+  <h3>REPAIR JOB CARD — ${esc(r.repairId)}</h3>
+  <table>
+    <tr><th>Customer</th><td>${esc(r.name)} (${esc(r.mobile)})</td></tr>
+    <tr><th>Tareekh</th><td>${new Date(r.createdAt).toLocaleDateString('hi-IN')}</td></tr>
+    <tr><th>Phone</th><td>${esc(r.brand)} ${esc(r.model)}</td></tr>
+    <tr><th>Status</th><td>${esc(r.status)}</td></tr>
+    <tr><th>Problem</th><td>${esc(r.problemType)} — ${esc(r.problem||'')}</td></tr>
+    <tr><th>Phone ki Halat</th><td>${esc(r.condition||'-')}</td></tr>
+    <tr><th>Parts</th><td>${esc(r.partsUsed||'-')}</td></tr>
+    <tr><th>Warranty</th><td>${r.warrantyDays?r.warrantyDays+' din':'-'}</td></tr>
+  </table>
+  <table class="tot">
+    <tr><td>Parts</td><td class="r">${rs(r.partsCost)}</td></tr>
+    <tr><td>Labour</td><td class="r">${rs(r.labour)}</td></tr>
+    <tr><td class="b">Kul</td><td class="r b">${rs(repairTotal(r))}</td></tr>
+    <tr><td>Advance + Mila</td><td class="r">${rs(Number(r.advance||0)+Number(r.paid||0))}</td></tr>
+    <tr><td class="b">Baki Dena</td><td class="r b">${rs(repairBalance(r))}</td></tr>
+  </table>
+  ${upiQR(repairBalance(r),'Repair '+r.repairId)}
+  <p><small>Status ghar baithe website par Repair ID + mobile number se dekhein. Phone lete samay ye job card zaroor layein.</small></p>
+  <p class="r" style="margin-top:22px">Dastakhat: ______________</p>`,format);
+}
+function printReceipt(id,format){
+  const a=ADMIN.applications.find(x=>x.id===id);if(!a)return;
+  const total=Number(a.govtFee||0)+Number(a.serviceCharge||0),due=Math.max(0,total-Number(a.received||0));
+  openPrint('Janseva Receipt '+a.appId,`${printHead('shop1')}
+  <h3>JANSEVA RECEIPT — ${esc(a.appId)}</h3>
+  <table>
+    <tr><th>Customer</th><td>${esc(a.name)} (${esc(a.mobile)})</td></tr>
+    <tr><th>Tareekh</th><td>${new Date(a.createdAt).toLocaleDateString('hi-IN')}</td></tr>
+    <tr><th>Seva</th><td>${esc(a.service)}</td></tr>
+    <tr><th>Status</th><td>${esc(a.status)}</td></tr>
+  </table>
+  <table class="tot">
+    <tr><td>Sarkari Shulk</td><td class="r">${rs(a.govtFee)}</td></tr>
+    <tr><td>Seva Shulk</td><td class="r">${rs(a.serviceCharge)}</td></tr>
+    <tr><td class="b">Kul</td><td class="r b">${rs(total)}</td></tr>
+    <tr><td>Mila</td><td class="r">${rs(a.received)}</td></tr>
+    <tr><td class="b">Baki</td><td class="r b">${rs(due)}</td></tr>
+  </table>
+  ${upiQR(due,'Janseva '+a.appId)}
+  <p><small>Ye receipt sirf dukaan ki seva ka record hai, sarkari raseed alag se di jayegi jahan lagu ho.</small></p>
+  <p class="r" style="margin-top:22px">Dastakhat: ______________</p>`,format);
 }
 
-// POS
+// POS + offline billing queue
 let POS=[];
+function offlineQueue(){try{return JSON.parse(localStorage.getItem('ak_offline_bills')||'[]');}catch(e){return[];}}
+function saveOfflineQueue(q){localStorage.setItem('ak_offline_bills',JSON.stringify(q));updateOfflineBar();}
+function updateOfflineBar(){
+  const q=offlineQueue();let bar=$('#offlineBar');
+  if(!bar){const main=$('.admin-main');if(!main)return;bar=document.createElement('div');bar.id='offlineBar';bar.className='offline-bar';main.prepend(bar);}
+  if(q.length){bar.className='offline-bar show';
+    bar.innerHTML='📴 Offline bill sync baki hai: <b>'+q.length+'</b> bill. Internet aane par apne aap sync honge. <button class="icon-btn" onclick="syncOfflineQueue()">Abhi Sync Karein</button>';
+  }else bar.className='offline-bar';
+}
+async function syncOfflineQueue(){
+  if(!TOKEN||!navigator.onLine)return;
+  let q=offlineQueue();if(!q.length){updateOfflineBar();return;}
+  const left=[];
+  for(const bill of q){
+    try{await api(bill,true);}catch(e){left.push(bill);}
+  }
+  saveOfflineQueue(left);
+  if(left.length<q.length&&ADMIN){await refreshAdmin();adminTab('pos');}
+}
+window.addEventListener('online',()=>syncOfflineQueue());
+function posShop(){return SHOP==='all'?'shop2':SHOP;}
 function renderPOS(){
-  $('#tab-pos').innerHTML=`<h2>🧾 POS Billing</h2>
+  const shop=posShop();
+  const cfg=(ADMIN.settings.shops&&ADMIN.settings.shops[shop])||{};
+  $('#tab-pos').innerHTML=`<h2>🧾 POS Billing — ${esc(shopName(shop))}</h2>
   <div class="pos-grid">
     <div class="card"><h3 style="color:var(--navy)">Product Chunein</h3>
-      <input placeholder="🔍 Product khojein..." oninput="renderPOSProducts(this.value)" style="margin:12px 0">
+      <div class="frow"><div><label>Dukaan</label><select id="posShop" onchange="setShop(this.value)">
+        ${['shop1','shop2','shop3'].map(k=>`<option value="${k}" ${shop===k?'selected':''}>${esc(shopName(k))}</option>`).join('')}
+      </select></div>
+      <div><label>Print Format</label><select id="posPrintFmt">
+        ${[['80','80mm Thermal'],['58','58mm Thermal'],['A5','A5'],['A4','A4']].map(([v,l])=>`<option value="${v}" ${defaultPrintFormat()===v?'selected':''}>${l}</option>`).join('')}
+      </select></div></div>
+      <input placeholder="🔍 Product khojein / barcode number likhkar Enter..." oninput="renderPOSProducts(this.value)" style="margin:12px 0">
       <div id="posProducts"></div>
-      <h4 style="margin:16px 0 8px;color:var(--navy)">Haath se Item Jodein (service/labour)</h4>
+      <h4 style="margin:16px 0 8px;color:var(--navy)">Haath se Item Jodein (service/labour/printing)</h4>
       <div class="frow"><input id="posManualName" placeholder="Item ka naam"><input id="posManualPrice" type="number" min="0" placeholder="Daam ₹"></div>
+      <div class="frow"><input id="posManualHsn" placeholder="HSN/SAC (GST ho to)"><input id="posManualGst" type="number" min="0" max="40" placeholder="GST % (0/5/12/18/28)"></div>
       <button class="btn btn-g btn-sm" style="margin-top:10px" onclick="posAddManual()">+ Item Jodein</button>
     </div>
     <div class="card"><h3 style="color:var(--navy)">Bill</h3>
       <div id="posBill" style="margin-top:12px"></div>
       <div class="frow"><div><label>Customer Naam</label><input id="posName"></div>
-      <div><label>Mobile</label><input id="posMobile"></div></div>
+      <div><label>Mobile (khata ke liye)</label><input id="posMobile"></div></div>
+      <label>Buyer GSTIN (B2B bill ho to)</label><input id="posBuyerGstin" placeholder="Khali = aam graahak (B2C)">
       <div class="frow"><div><label>Discount (₹)</label><input id="posDiscount" type="number" min="0" value="0" oninput="renderPOSBill()"></div>
-      <div><label>Payment</label><select id="posMode"><option>Cash</option><option>UPI</option><option>Card</option></select></div></div>
-      <label>Mila Hua Paisa (₹)</label><input id="posPaid" type="number" min="0" placeholder="Khali chhodein to pura mila mana jayega">
+      <div><label>GST Bill?</label><select id="posGst" onchange="renderPOSBill()">
+        <option value="0" ${cfg.gstEnabled?'':'selected'}>Nahi — aam bill</option>
+        <option value="1" ${cfg.gstEnabled?'selected':''}>Haan — GST bill${cfg.gstin?' ('+esc(cfg.gstin)+')':' (GSTIN Settings me dalein)'}</option>
+      </select></div></div>
+      <div class="frow"><div><label>GST Prakar</label><select id="posGstType" onchange="renderPOSBill()">
+        <option value="intra">Rajya ke andar — CGST + SGST</option>
+        <option value="inter">Dusre rajya — IGST</option>
+      </select></div>
+      <div><label>Daam me GST?</label><select id="posPriceIncl" onchange="renderPOSBill()">
+        <option value="1">Daam me GST shamil hai</option>
+        <option value="0">Daam ke upar GST lagega</option>
+      </select></div></div>
+      <h4 style="margin:14px 0 4px;color:var(--navy)">Payment (split bhi chalega)</h4>
+      <div class="frow"><div><label>Cash (₹)</label><input id="payCash" type="number" min="0" placeholder="0"></div>
+      <div><label>UPI (₹)</label><input id="payUpi" type="number" min="0" placeholder="0"></div></div>
+      <div class="frow"><div><label>Card (₹)</label><input id="payCard" type="number" min="0" placeholder="0"></div>
+      <div><label>Bank (₹)</label><input id="payBank" type="number" min="0" placeholder="0"></div></div>
+      <p style="font-size:13px;color:var(--mut)">Teeno khali chhodein to pura paisa Cash mila mana jayega. Kam dalein to baki khata (due) me jayega.</p>
       <div class="msg" id="posMsg"></div>
-      <button class="btn btn-r" style="width:100%;margin-top:14px" onclick="createBill()">Bill Banayein + Print</button>
+      <button class="btn btn-r" style="width:100%;margin-top:14px" onclick="createBill()">🧾 Bill Banayein + Print</button>
     </div>
   </div>
-  <h3 style="color:var(--navy);margin:26px 0 12px">Pichhle Bills</h3>
-  <div class="tbl-wrap"><table><tr><th>Bill No</th><th>Customer</th><th>Kul</th><th>Mila</th><th>Baki</th><th>Payment</th><th>Action</th></tr>
-  ${ADMIN.invoices.slice().reverse().slice(0,50).map(i=>`<tr><td><b>${esc(i.invoiceNo)}</b><br><small>${esc(i.date||'')}</small></td>
-    <td>${esc(i.name)}<br><small>${esc(i.mobile||'')}</small></td><td>${rs(i.total)}</td><td>${rs(i.paid)}</td>
-    <td>${i.due>0?'<b style="color:var(--red)">'+rs(i.due)+'</b>':'—'}</td><td>${esc(i.paymentMode)}</td>
+  <h3 style="color:var(--navy);margin:26px 0 12px">Pichhle Bills ${SHOP==='all'?'(sab dukaan)':'— '+esc(shopName(SHOP))}</h3>
+  <div class="tbl-wrap"><table><tr><th>Bill No</th><th>Dukaan</th><th>Customer</th><th>Kul</th><th>GST</th><th>Mila</th><th>Baki</th><th>Action</th></tr>
+  ${ADMIN.invoices.filter(inShop).slice().reverse().slice(0,50).map(i=>`<tr><td><b>${esc(i.invoiceNo)}</b><br><small>${esc(i.date||'')}${i.offline?' • Offline':''}</small></td>
+    <td><small>${esc(shopName(i.shop||'shop2'))}</small></td>
+    <td>${esc(i.name)}<br><small>${esc(i.mobile||'')}</small></td><td>${rs(i.total)}</td>
+    <td>${i.gst?rs(i.taxTotal):'—'}</td><td>${rs(i.paid)}</td>
+    <td>${i.due>0?'<b style="color:var(--red)">'+rs(i.due)+'</b>':'—'}</td>
     <td><button class="icon-btn" onclick="printInvoice('${i.id}')">🖨️ Print</button>
-    ${i.due>0?`<button class="icon-btn" onclick="payDue('${i.id}',${i.due})">💰 Baki Mila</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">Abhi koi bill nahi bana.</td></tr>'}
+    ${i.due>0?`<button class="icon-btn" onclick="payDue('${i.id}',${i.due})">💰 Baki Mila</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8">Abhi koi bill nahi bana.</td></tr>'}
   </table></div>`;
-  renderPOSProducts('');renderPOSBill();
+  renderPOSProducts('');renderPOSBill();updateOfflineBar();
 }
 function renderPOSProducts(q){
   q=(q||'').toLowerCase();
-  $('#posProducts').innerHTML=ADMIN.products.filter(p=>p.name.toLowerCase().includes(q)).slice(0,30).map(p=>`
+  $('#posProducts').innerHTML=ADMIN.products.filter(p=>(p.shop||'shop2')===posShop()&&p.name.toLowerCase().includes(q)).slice(0,30).map(p=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
-      <span>${esc(p.name)}<br><small>${rs(p.price)} • Stock ${p.stock}</small></span>
+      <span>${esc(p.name)}<br><small>${rs(p.price)} • Stock ${p.stock}${p.gstRate?' • GST '+p.gstRate+'%':''}${p.hsn?' • HSN '+esc(p.hsn):''}</small></span>
       <button class="icon-btn" ${(p.stock||0)>0?`onclick="posAdd('${p.id}')"`:'disabled'}>+ Jodein</button>
-    </div>`).join('')||'<p style="color:var(--mut)">Product nahi mila. Pehle Products me jodein.</p>';
+    </div>`).join('')||'<p style="color:var(--mut)">Is dukaan ka product nahi mila. Products me jodein ya haath se item jodein.</p>';
 }
 function posAdd(id){
   const p=ADMIN.products.find(x=>x.id===id);
   const line=POS.find(l=>l.productId===id);
-  if(line)line.qty++;else POS.push({productId:id,name:p.name,price:p.price,qty:1});
+  if(line)line.qty++;else POS.push({productId:id,name:p.name,price:p.price,qty:1,hsn:p.hsn||'',gstRate:Number(p.gstRate)||0});
   renderPOSBill();
 }
 function posAddManual(){
   const name=$('#posManualName').value.trim(),price=Number($('#posManualPrice').value)||0;
   if(!name||price<=0)return alert('Item ka naam aur daam dalein');
-  POS.push({productId:'',name,price,qty:1});
-  $('#posManualName').value='';$('#posManualPrice').value='';renderPOSBill();
+  POS.push({productId:'',name,price,qty:1,hsn:$('#posManualHsn').value.trim(),gstRate:Number($('#posManualGst').value)||0});
+  $('#posManualName').value='';$('#posManualPrice').value='';$('#posManualHsn').value='';$('#posManualGst').value='';renderPOSBill();
 }
 function posQty(i,d){POS[i].qty+=d;if(POS[i].qty<1)POS.splice(i,1);renderPOSBill();}
+function posCalc(){
+  const gstOn=$('#posGst')&&$('#posGst').value==='1';
+  const incl=!$('#posPriceIncl')||$('#posPriceIncl').value==='1';
+  const gross=POS.reduce((a,l)=>a+l.price*l.qty,0);
+  const disc=Math.min(gross,Number($('#posDiscount')?.value)||0);
+  const ratio=gross>0?(gross-disc)/gross:1;
+  let taxable=0,tax=0;
+  POS.forEach(l=>{
+    const net=l.price*l.qty*ratio,rate=gstOn?(Number(l.gstRate)||0):0;
+    if(!rate){taxable+=net;}
+    else if(incl){const t=net/(1+rate/100);taxable+=t;tax+=net-t;}
+    else{taxable+=net;tax+=net*rate/100;}
+  });
+  return {gross,disc,taxable,tax,total:taxable+tax,gstOn};
+}
 function renderPOSBill(){
-  const sub=POS.reduce((a,l)=>a+l.price*l.qty,0);
-  const disc=Math.min(sub,Number($('#posDiscount')?.value)||0);
+  const c=posCalc();
+  const inter=$('#posGstType')&&$('#posGstType').value==='inter';
   $('#posBill').innerHTML=POS.length?`<div class="tbl-wrap"><table><tr><th>Item</th><th>Qty</th><th>Rakam</th></tr>
-    ${POS.map((l,i)=>`<tr><td>${esc(l.name)}<br><small>${rs(l.price)}</small></td>
+    ${POS.map((l,i)=>`<tr><td>${esc(l.name)}<br><small>${rs(l.price)}${l.hsn?' • HSN '+esc(l.hsn):''}${c.gstOn&&l.gstRate?' • GST '+l.gstRate+'%':''}</small></td>
       <td><button class="icon-btn" onclick="posQty(${i},-1)">−</button> ${l.qty} <button class="icon-btn" onclick="posQty(${i},1)">+</button></td>
       <td>${rs(l.price*l.qty)}</td></tr>`).join('')}
-    <tr><td colspan="2">Subtotal</td><td>${rs(sub)}</td></tr>
-    ${disc?`<tr><td colspan="2">Discount</td><td>− ${rs(disc)}</td></tr>`:''}
-    <tr><td colspan="2"><b>Kul Dena Hai</b></td><td><b>${rs(sub-disc)}</b></td></tr></table></div>`
+    <tr><td colspan="2">Subtotal</td><td>${rs(c.gross)}</td></tr>
+    ${c.disc?`<tr><td colspan="2">Discount</td><td>− ${rs(c.disc)}</td></tr>`:''}
+    ${c.gstOn?`<tr><td colspan="2">Taxable Value</td><td>${rs(Math.round(c.taxable))}</td></tr>
+    ${inter?`<tr><td colspan="2">IGST</td><td>${rs(Math.round(c.tax))}</td></tr>`
+      :`<tr><td colspan="2">CGST + SGST</td><td>${rs(Math.round(c.tax/2))} + ${rs(Math.round(c.tax-c.tax/2))}</td></tr>`}`:''}
+    <tr><td colspan="2"><b>Kul Dena Hai</b></td><td><b>${rs(Math.round(c.total))}</b></td></tr></table></div>`
     :'<p style="color:var(--mut)">Bill khali hai — left se product jodein.</p>';
 }
 async function createBill(){
   if(!POS.length)return showMsg('#posMsg','❌ Bill me item jodein',false);
-  const sub=POS.reduce((a,l)=>a+l.price*l.qty,0),disc=Math.min(sub,Number($('#posDiscount').value)||0);
-  const paidVal=$('#posPaid').value===''?sub-disc:Number($('#posPaid').value);
+  const c=posCalc(),fmt=$('#posPrintFmt').value;
+  let payments=[['Cash','#payCash'],['UPI','#payUpi'],['Card','#payCard'],['Bank','#payBank']]
+    .map(([mode,id])=>({mode,amount:Number($(id).value)||0})).filter(x=>x.amount>0);
+  if(!payments.length)payments=[{mode:'Cash',amount:Math.round(c.total)}];
+  const payload={action:'createInvoice',shop:posShop(),items:POS,name:$('#posName').value,mobile:$('#posMobile').value,
+    buyerGstin:$('#posBuyerGstin').value.trim(),discount:c.disc,payments,
+    gst:c.gstOn,gstType:$('#posGstType').value,priceIncludesGst:$('#posPriceIncl').value==='1',
+    clientTxnId:'txn_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
   try{
-    const d=await api({action:'createInvoice',items:POS,name:$('#posName').value,mobile:$('#posMobile').value,
-      discount:disc,paid:paidVal,paymentMode:$('#posMode').value},true);
+    const d=await api(payload,true);
     POS=[];await refreshAdmin();adminTab('pos');
-    printInvoice(d.invoice.id);
-  }catch(e){showMsg('#posMsg','❌ '+e.message,false);}
-}
-function printInvoice(id){
-  const i=ADMIN.invoices.find(x=>x.id===id);if(!i)return;
-  printHTML(billHTML('BILL / INVOICE — '+esc(i.invoiceNo),`
-    <tr><th>Customer</th><td>${esc(i.name)} ${i.mobile?'('+esc(i.mobile)+')':''}</td><th>Tareekh</th><td>${esc(i.date||'')}</td></tr>
-    <tr><th>Item</th><th>Daam</th><th>Qty</th><th>Rakam</th></tr>
-    ${i.items.map(l=>`<tr><td>${esc(l.name)}</td><td>${rs(l.price)}</td><td>${l.qty}</td><td>${rs(l.amount)}</td></tr>`).join('')}`,
-    `<p>Subtotal: ${rs(i.subtotal)}${i.discount?' • Discount: −'+rs(i.discount):''}<br>
-     <b>Kul: ${rs(i.total)}</b> • Mila (${esc(i.paymentMode)}): ${rs(i.paid)} • <b>Baki: ${rs(i.due)}</b></p>`,
-    'Dhanyavaad! Warranty ki jankari product ke saath di gayi hai.'));
+    printInvoice(d.invoice.id,fmt);
+  }catch(e){
+    // offline: bill local queue me save, print abhi, sync baad me
+    const q=offlineQueue();q.push(Object.assign({},payload,{offline:true}));saveOfflineQueue(q);
+    const paid=payments.reduce((a,x)=>a+x.amount,0);
+    const localInv={invoiceNo:'OFFLINE-'+payload.clientTxnId.slice(4,10).toUpperCase(),shop:payload.shop,
+      name:payload.name||'Walk-in Customer',mobile:payload.mobile,buyerGstin:payload.buyerGstin,
+      date:new Date().toISOString().slice(0,10),offline:true,gst:c.gstOn,
+      items:POS.map(l=>({name:l.name,hsn:l.hsn,qty:l.qty,price:l.price,gstRate:c.gstOn?l.gstRate:0,
+        taxable:Math.round(l.price*l.qty),tax:0,lineTotal:l.price*l.qty})),
+      discount:c.disc,taxable:Math.round(c.taxable),taxTotal:Math.round(c.tax),
+      cgst:payload.gstType==='intra'?Math.round(c.tax/2):0,sgst:payload.gstType==='intra'?Math.round(c.tax-c.tax/2):0,
+      igst:payload.gstType==='inter'?Math.round(c.tax):0,
+      total:Math.round(c.total),paid,due:Math.max(0,Math.round(c.total)-paid),payments,paymentMode:payments.length>1?'Split':payments[0].mode};
+    POS=[];renderPOS();
+    showMsg('#posMsg','📴 Internet nahi hai — bill offline save ho gaya, net aate hi sync hoga. Print nikal raha hai.',true);
+    openPrint('Offline Bill',invoicePrintHTML(localInv),fmt);
+  }
 }
 async function payDue(id,due){
   const amt=prompt('Kitna paisa mila? (Baki: ₹'+due+')',due);
   if(amt===null)return;
-  try{await api({action:'payInvoiceDue',id,amount:Number(amt)||0},true);await refreshAdmin();adminTab('pos');}
+  const mode=prompt('Payment mode likhein: Cash / UPI / Card / Bank','Cash')||'Cash';
+  try{await api({action:'payInvoiceDue',id,amount:Number(amt)||0,mode},true);await refreshAdmin();adminTab('pos');}
   catch(e){alert(e.message);}
 }
 
@@ -818,7 +1023,7 @@ function renderAdminProducts(){
   <div class="toolbar"><input placeholder="🔍 Product khojein" oninput="filterTable(this,'prodTable')">
   <button class="btn btn-y btn-sm" onclick="openProductForm()">+ Naya Product</button></div>
   <div class="tbl-wrap"><table id="prodTable"><tr><th>Product</th><th>Category</th><th>Daam</th><th>MRP</th><th>Stock</th><th>Website</th><th>Action</th></tr>
-  ${ADMIN.products.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.demo?' <span class="badge yellow">DEMO</span>':''}</td>
+  ${ADMIN.products.filter(inShop).map(p=>`<tr><td><b>${esc(p.name)}</b>${p.demo?' <span class="badge yellow">DEMO</span>':''}<br><small>${esc(shopName(p.shop||'shop2'))}${p.hsn?' • HSN '+esc(p.hsn):''}${p.gstRate?' • GST '+p.gstRate+'%':''}</small></td>
     <td>${esc(p.category)}</td><td>${rs(p.price)}</td><td>${rs(p.mrp)}</td>
     <td><button class="icon-btn" onclick="adjustStock('${p.id}',-1)">−</button> <b style="${(p.stock||0)<=5?'color:var(--red)':''}">${p.stock}</b> <button class="icon-btn" onclick="adjustStock('${p.id}',1)">+</button></td>
     <td>${p.active!==false?'<span class="badge green">Dikh raha hai</span>':'<span class="badge red">Chhupa hai</span>'}</td>
@@ -844,6 +1049,11 @@ function openProductForm(id){
     <div><label>Stock</label><input name="stock" type="number" min="0" value="${p.stock||0}"></div></div>
     <div class="frow"><div><label>Warranty</label><input name="warranty" value="${esc(p.warranty||'')}" placeholder="jaise 6 mahine"></div>
     <div><label>Photo URL (chahein to)</label><input name="image" value="${esc(p.image||'')}"></div></div>
+    <div class="frow"><div><label>Dukaan</label><select name="shop">
+      ${['shop1','shop2','shop3'].map(k=>`<option value="${k}" ${(p.shop||(SHOP==='all'?'shop2':SHOP))===k?'selected':''}>${esc(shopName(k))}</option>`).join('')}
+    </select></div>
+    <div><label>HSN/SAC Code</label><input name="hsn" value="${esc(p.hsn||'')}" placeholder="GST bill ke liye"></div></div>
+    <label>GST Rate % (0 / 5 / 12 / 18 / 28)</label><input name="gstRate" type="number" min="0" max="40" value="${p.gstRate||0}">
     <label>Jankari</label><textarea name="description" rows="2">${esc(p.description||'')}</textarea>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" style="width:auto" ${p.active!==false?'checked':''}> Website par dikhayein</label>
     <div class="msg" id="prodMsg"></div>
@@ -929,15 +1139,6 @@ function openApplicationForm(id){
     catch(err){showMsg('#appMsg','❌ '+err.message,false);}
   });
 }
-function printReceipt(id){
-  const a=ADMIN.applications.find(x=>x.id===id);if(!a)return;
-  printHTML(billHTML('JANSEVA RECEIPT — '+esc(a.appId),`
-    <tr><th>Customer</th><td>${esc(a.name)} (${esc(a.mobile)})</td><th>Tareekh</th><td>${new Date(a.createdAt).toLocaleDateString('hi-IN')}</td></tr>
-    <tr><th>Seva</th><td>${esc(a.service)}</td><th>Status</th><td>${esc(a.status)}</td></tr>`,
-    `<p>Sarkari Shulk: ${rs(a.govtFee)} • Seva Shulk: ${rs(a.serviceCharge)} • <b>Kul: ${rs(Number(a.govtFee)+Number(a.serviceCharge))}</b><br>
-     Mila: ${rs(a.received)} • <b>Baki: ${rs(Math.max(0,Number(a.govtFee)+Number(a.serviceCharge)-Number(a.received)))}</b></p>`,
-    'Ye receipt sirf dukaan ki seva ka record hai, sarkari raseed alag se di jayegi jahan lagu ho.'));
-}
 function openServiceForm(id){
   const s=id?ADMIN.services.find(x=>x.id===id):{};
   $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">${id?'Seva Edit':'Nayi Seva'}</h3>
@@ -999,13 +1200,16 @@ function openCustomerForm(id){
 
 // expenses
 function renderExpenses(){
-  const total=ADMIN.expenses.reduce((a,e)=>a+Number(e.amount||0),0);
+  const total=ADMIN.expenses.filter(inShop).reduce((a,e)=>a+Number(e.amount||0),0);
   $('#tab-expenses').innerHTML=`<h2>💸 Expenses (Kharch)</h2>
   <div class="card" style="max-width:640px;margin-bottom:20px">
     <form id="expForm">
       <div class="frow"><div><label>Kharch ka Naam *</label><input name="title" required placeholder="jaise dukaan kiraya, parts kharid"></div>
       <div><label>Rakam (₹) *</label><input name="amount" type="number" min="1" required></div></div>
-      <div class="frow"><div><label>Category</label><select name="category">
+      <div class="frow"><div><label>Dukaan</label><select name="shop">
+        ${['shop1','shop2','shop3'].map(k=>`<option value="${k}" ${(SHOP==='all'?'shop2':SHOP)===k?'selected':''}>${esc(shopName(k))}</option>`).join('')}
+      </select></div>
+      <div><label>Category</label><select name="category">
         ${['Kiraya','Parts Kharid','Bijli','Internet/Recharge','Aana-Jana','Staff','Other'].map(c=>`<option>${c}</option>`).join('')}</select></div>
       <div><label>Tareekh</label><input name="date" type="date" value="${ADMIN.today}"></div></div>
       <div class="msg" id="expMsg"></div>
@@ -1014,7 +1218,7 @@ function renderExpenses(){
   </div>
   <p style="margin-bottom:12px"><b>Kul Kharch (sab samay): ${rs(total)}</b></p>
   <div class="tbl-wrap"><table><tr><th>Tareekh</th><th>Kharch</th><th>Category</th><th>Rakam</th><th>Action</th></tr>
-  ${ADMIN.expenses.slice().reverse().map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td>${esc(e.category)}</td>
+  ${ADMIN.expenses.filter(inShop).slice().reverse().map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.title)}<br><small>${esc(shopName(e.shop||'shop2'))}</small></td><td>${esc(e.category)}</td>
     <td>${rs(e.amount)}</td><td><button class="icon-btn red" onclick="deleteItem('deleteExpense','${e.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">Koi kharch darj nahi hai.</td></tr>'}
   </table></div>`;
   $('#expForm').addEventListener('submit',async e=>{
@@ -1029,16 +1233,16 @@ function renderExpenses(){
 function renderReports(){
   const t=ADMIN.today, month=t.slice(0,7);
   const sum=(arr,f)=>arr.reduce((a,x)=>a+f(x),0);
-  const invM=ADMIN.invoices.filter(i=>(i.date||'').startsWith(month));
+  const invM=ADMIN.invoices.filter(i=>(i.date||'').startsWith(month)&&inShop(i));
   const repDone=ADMIN.repairs.filter(r=>['Ready for Pickup','Delivered'].includes(r.status));
   const janM=ADMIN.applications.filter(a=>(a.createdAt||'').startsWith(month));
-  const expM=ADMIN.expenses.filter(e=>(e.date||'').startsWith(month));
+  const expM=ADMIN.expenses.filter(e=>(e.date||'').startsWith(month)&&inShop(e));
   const sales=sum(invM,i=>Number(i.total||0));
   const repairInc=sum(repDone,r=>Number(r.advance||0)+Number(r.paid||0));
   const janInc=sum(janM,a=>Number(a.serviceCharge||0));
   const exp=sum(expM,e=>Number(e.amount||0));
-  const modes={};ADMIN.invoices.forEach(i=>modes[i.paymentMode]=(modes[i.paymentMode]||0)+Number(i.paid||0));
-  $('#tab-reports').innerHTML=`<h2>📈 Reports — Is Mahine (${month})</h2>
+  const modes={};ADMIN.invoices.filter(inShop).forEach(i=>{(i.payments&&i.payments.length?i.payments:[{mode:i.paymentMode,amount:i.paid}]).forEach(x=>modes[x.mode]=(modes[x.mode]||0)+Number(x.amount||0));});
+  $('#tab-reports').innerHTML=`<h2>📈 Reports — Is Mahine (${month}) ${SHOP==='all'?'(Sab Dukaan)':'— '+esc(shopName(SHOP))}</h2>
   <div class="stat-grid">
     <div class="stat"><div class="v">${rs(sales)}</div><div class="l">POS Bikri</div></div>
     <div class="stat g"><div class="v">${rs(repairInc)}</div><div class="l">Repair se Mila (advance+paid)</div></div>
@@ -1069,6 +1273,191 @@ function downloadCSV(kind){
   a.download='ak-mobile-'+kind+'.csv';a.click();
 }
 
+// printing (Shop 3)
+function printBalance(o){return Math.max(0,Number(o.total||0)-Number(o.advance||0)-Number(o.paid||0));}
+function renderPrinting(){
+  const list=(ADMIN.printing||[]).slice().reverse();
+  $('#tab-printing').innerHTML=`<h2>🖨️ Custom Printing — ${esc(shopName('shop3'))}</h2>
+  <p style="color:var(--mut);margin-bottom:14px">T-Shirt, mug, gift, banner, photo print ke order. Bill POS se Shop 3 chun kar banayein.</p>
+  <div class="toolbar"><input placeholder="🔍 Naam / mobile / order no" oninput="filterTable(this,'printTable')">
+  <button class="btn btn-y btn-sm" onclick="openPrintingForm()">+ Naya Printing Order</button></div>
+  <div class="tbl-wrap"><table id="printTable"><tr><th>Order No</th><th>Customer</th><th>Kaam</th><th>Qty</th><th>Kul</th><th>Baki</th><th>Status</th><th>Action</th></tr>
+  ${list.map(o=>`<tr><td><b>${esc(o.orderNo)}</b><br><small>${istDate(o.createdAt)}${o.deliveryDate?' • Delivery '+esc(o.deliveryDate):''}</small></td>
+    <td>${esc(o.name)}<br><small>${esc(o.mobile)}</small></td><td>${esc(o.itemType)}${o.detail?'<br><small>'+esc(o.detail)+'</small>':''}</td>
+    <td>${o.qty}</td><td>${rs(o.total)}</td><td><b>${rs(printBalance(o))}</b></td><td>${statusBadge(o.status)}</td>
+    <td><button class="icon-btn" onclick="openPrintingForm('${o.id}')">✏️ Kholein</button>
+    <button class="icon-btn" onclick="printPrintingReceipt('${o.id}')">🖨️ Receipt</button></td></tr>`).join('')||'<tr><td colspan="8">Koi printing order nahi hai.</td></tr>'}
+  </table></div>`;
+}
+function openPrintingForm(id){
+  const o=id?(ADMIN.printing||[]).find(x=>x.id===id):{};
+  $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">${id?'Printing Order — '+esc(o.orderNo):'Naya Printing Order'}</h3>
+  <form id="printForm">
+    <div class="frow"><div><label>Customer Naam *</label><input name="name" required value="${esc(o.name||'')}"></div>
+    <div><label>Mobile *</label><input name="mobile" required value="${esc(o.mobile||'')}"></div></div>
+    <div class="frow"><div><label>Kaam ka Prakar</label><select name="itemType">
+      ${['T-Shirt Printing','Mug Printing','Photo Print','Banner / Flex','Visiting Card','Gift Item','Sticker','Other'].map(t=>`<option ${o.itemType===t?'selected':''}>${t}</option>`).join('')}
+    </select></div>
+    <div><label>Status</label><select name="status">
+      ${['Order Mila','Design Taiyaar','Printing Chal Rahi Hai','Ready hai','De Diya','Cancel'].map(t=>`<option ${o.status===t?'selected':''}>${t}</option>`).join('')}
+    </select></div></div>
+    <label>Detail (size, rang, likhna kya hai)</label><textarea name="detail" rows="2">${esc(o.detail||'')}</textarea>
+    <div class="frow"><div><label>Quantity</label><input name="qty" type="number" min="1" value="${o.qty||1}"></div>
+    <div><label>Delivery Tareekh</label><input name="deliveryDate" type="date" value="${esc(o.deliveryDate||'')}"></div></div>
+    <div class="frow"><div><label>Kul Rakam (₹)</label><input name="total" type="number" min="0" value="${o.total||0}"></div>
+    <div><label>Advance Mila (₹)</label><input name="advance" type="number" min="0" value="${o.advance||0}"></div></div>
+    <label>Baad me Mila (₹)</label><input name="paid" type="number" min="0" value="${o.paid||0}">
+    <div class="msg" id="printMsg"></div>
+    <button class="btn btn-b" style="width:100%;margin-top:12px" type="submit">Save Karein</button>
+    ${id?`<button type="button" class="icon-btn red" style="margin-top:10px" onclick="deleteItem('deletePrinting','${id}')">Delete</button>`:''}
+  </form>`;
+  openModal('adminModal');
+  $('#printForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const f=Object.fromEntries(new FormData(e.target).entries());
+    try{await api({action:'savePrinting',order:{...f,id:id||undefined}},true);
+      closeModal('adminModal');await refreshAdmin();adminTab('printing');}
+    catch(err){showMsg('#printMsg','❌ '+err.message,false);}
+  });
+}
+function printPrintingReceipt(id,format){
+  const o=(ADMIN.printing||[]).find(x=>x.id===id);if(!o)return;
+  openPrint('Printing Receipt '+o.orderNo,`${printHead('shop3')}
+  <h3>PRINTING ORDER RECEIPT — ${esc(o.orderNo)}</h3>
+  <table>
+    <tr><th>Customer</th><td>${esc(o.name)} (${esc(o.mobile)})</td></tr>
+    <tr><th>Kaam</th><td>${esc(o.itemType)} × ${o.qty}</td></tr>
+    <tr><th>Detail</th><td>${esc(o.detail||'-')}</td></tr>
+    <tr><th>Status</th><td>${esc(o.status)}</td></tr>
+    ${o.deliveryDate?`<tr><th>Delivery</th><td>${esc(o.deliveryDate)}</td></tr>`:''}
+  </table>
+  <table class="tot">
+    <tr><td class="b">Kul</td><td class="r b">${rs(o.total)}</td></tr>
+    <tr><td>Advance + Mila</td><td class="r">${rs(Number(o.advance||0)+Number(o.paid||0))}</td></tr>
+    <tr><td class="b">Baki</td><td class="r b">${rs(printBalance(o))}</td></tr>
+  </table>
+  ${upiQR(printBalance(o),'Printing '+o.orderNo)}
+  <p><small>Order lete samay ye receipt zaroor layein. Design final hone ke baad badlav nahi hoga.</small></p>
+  <p class="r" style="margin-top:22px">Dastakhat: ______________</p>`,format);
+}
+
+// khata / due ledger
+function renderKhata(){
+  const byMobile={};
+  ADMIN.invoices.filter(i=>inShop(i)&&i.mobile).forEach(i=>{
+    const k=i.mobile;byMobile[k]=byMobile[k]||{name:i.name,mobile:k,bills:0,total:0,paid:0,due:0};
+    byMobile[k].bills++;byMobile[k].total+=Number(i.total||0);byMobile[k].paid+=Number(i.paid||0);byMobile[k].due+=Number(i.due||0);
+  });
+  const rows=Object.values(byMobile).sort((a,b)=>b.due-a.due);
+  const totalDue=rows.reduce((a,r)=>a+r.due,0);
+  $('#tab-khata').innerHTML=`<h2>📒 Khata — Graahak Due Ledger ${SHOP==='all'?'(Sab Dukaan)':'— '+esc(shopName(SHOP))}</h2>
+  <div class="stat-grid"><div class="stat r"><div class="v">${rs(totalDue)}</div><div class="l">Kul Khata Baki Lena Hai</div></div>
+  <div class="stat"><div class="v">${rows.filter(r=>r.due>0).length}</div><div class="l">Due Wale Graahak</div></div></div>
+  <div class="toolbar"><input placeholder="🔍 Naam / mobile khojein" oninput="filterTable(this,'khataTable')"></div>
+  <div class="tbl-wrap"><table id="khataTable"><tr><th>Graahak</th><th>Bill</th><th>Kul Kharid</th><th>Jama</th><th>Baki</th><th>Action</th></tr>
+  ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.mobile)}</small></td><td>${r.bills}</td>
+    <td>${rs(r.total)}</td><td>${rs(r.paid)}</td>
+    <td>${r.due>0?'<b style="color:var(--red)">'+rs(r.due)+'</b>':'<span class="badge green">Saaf</span>'}</td>
+    <td><button class="icon-btn" onclick="openKhataDetail('${esc(r.mobile)}')">📒 Khata Kholein</button></td></tr>`).join('')||'<tr><td colspan="6">Mobile number wale bill nahi hain. POS bill me mobile dalne se khata banta hai.</td></tr>'}
+  </table></div>`;
+}
+function openKhataDetail(mobile){
+  const bills=ADMIN.invoices.filter(i=>i.mobile===mobile).slice().reverse();
+  const pays=(ADMIN.payments||[]).filter(p=>p.mobile===mobile).slice().reverse();
+  const due=bills.reduce((a,i)=>a+Number(i.due||0),0);
+  $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">📒 Khata — ${esc(bills[0]?bills[0].name:'')} (${esc(mobile)})</h3>
+  <p style="margin:8px 0"><b>Kul Baki: ${rs(due)}</b></p>
+  <h4 style="color:var(--navy);margin:14px 0 8px">Bills</h4>
+  <div class="tbl-wrap"><table><tr><th>Bill</th><th>Dukaan</th><th>Kul</th><th>Jama</th><th>Baki</th><th></th></tr>
+  ${bills.map(i=>`<tr><td><b>${esc(i.invoiceNo)}</b><br><small>${esc(i.date||'')}</small></td><td><small>${esc(shopName(i.shop||'shop2'))}</small></td>
+    <td>${rs(i.total)}</td><td>${rs(i.paid)}</td><td><b>${rs(i.due)}</b></td>
+    <td><button class="icon-btn" onclick="printInvoice('${i.id}')">🖨️</button>
+    ${i.due>0?`<button class="icon-btn" onclick="closeModal('adminModal');payDue('${i.id}',${i.due})">💰 Jama</button>`:''}</td></tr>`).join('')}
+  </table></div>
+  <h4 style="color:var(--navy);margin:16px 0 8px">Jama History</h4>
+  ${pays.length?pays.map(p=>`<p style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(p.date||'')} — ${esc(p.kind||'Payment')} • ${esc(p.invoiceNo||'')} • ${esc(p.mode)}: <b>${rs(p.amount)}</b></p>`).join(''):'<p style="color:var(--mut)">Jama record nahi hai (purane bill).</p>'}
+  <button class="btn btn-g btn-sm" style="margin-top:14px" onclick="printKhata('${esc(mobile)}')">🖨️ Khata Statement Print</button>`;
+  openModal('adminModal');
+}
+function printKhata(mobile,format){
+  const bills=ADMIN.invoices.filter(i=>i.mobile===mobile);
+  const due=bills.reduce((a,i)=>a+Number(i.due||0),0);
+  openPrint('Khata Statement',`${printHead(SHOP==='all'?'shop2':SHOP)}
+  <h3>KHATA STATEMENT</h3>
+  <p>Graahak: <b>${esc(bills[0]?bills[0].name:'')}</b> (${esc(mobile)})<br>Tareekh: ${new Date().toLocaleDateString('hi-IN')}</p>
+  <table><tr><th>Bill</th><th>Tareekh</th><th class="r">Kul</th><th class="r">Jama</th><th class="r">Baki</th></tr>
+  ${bills.map(i=>`<tr><td>${esc(i.invoiceNo)}</td><td>${esc(i.date||'')}</td><td class="r">${rs(i.total)}</td><td class="r">${rs(i.paid)}</td><td class="r">${rs(i.due)}</td></tr>`).join('')}
+  </table>
+  <table class="tot"><tr><td class="b">Kul Baki Dena Hai</td><td class="r b">${rs(due)}</td></tr></table>
+  ${upiQR(due,'Khata payment')}
+  <p class="r" style="margin-top:22px">Dastakhat: ______________</p>`,format);
+}
+
+// GST reports (GSTR-1 / GSTR-3B summary — data se, filing nahi)
+let GST_MONTH='';
+function gstInvoices(){
+  const month=GST_MONTH||ADMIN.today.slice(0,7);
+  return ADMIN.invoices.filter(i=>i.gst&&(i.date||'').startsWith(month)&&inShop(i));
+}
+function renderGST(){
+  const month=GST_MONTH||ADMIN.today.slice(0,7);GST_MONTH=month;
+  const invs=gstInvoices();
+  const sum=(arr,f)=>arr.reduce((a,x)=>a+Number(f(x)||0),0);
+  const b2b=invs.filter(i=>i.buyerGstin),b2c=invs.filter(i=>!i.buyerGstin);
+  const byRate={};
+  invs.forEach(i=>(i.items||[]).forEach(l=>{
+    const r=l.gstRate||0;byRate[r]=byRate[r]||{taxable:0,cgst:0,sgst:0,igst:0,tax:0};
+    byRate[r].taxable+=Number(l.taxable||0);byRate[r].cgst+=Number(l.cgst||0);
+    byRate[r].sgst+=Number(l.sgst||0);byRate[r].igst+=Number(l.igst||0);byRate[r].tax+=Number(l.tax||0);
+  }));
+  $('#tab-gst').innerHTML=`<h2>🧾 GST Reports — ${SHOP==='all'?'Sab Dukaan':esc(shopName(SHOP))}</h2>
+  <div class="toolbar"><label style="margin:0">Mahina</label>
+    <input type="month" value="${month}" onchange="GST_MONTH=this.value;renderGST()">
+    <button class="btn btn-g btn-sm" onclick="exportGST('csv')">⬇️ GSTR-1 Data CSV</button>
+    <button class="btn btn-g btn-sm" onclick="exportGST('json')">⬇️ GSTR-1 Data JSON</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><div class="v">${invs.length}</div><div class="l">GST Bill (is mahine)</div></div>
+    <div class="stat"><div class="v">${rs(sum(invs,i=>i.taxable))}</div><div class="l">Taxable Value (Outward)</div></div>
+    <div class="stat y"><div class="v">${rs(sum(invs,i=>i.cgst)+sum(invs,i=>i.sgst))}</div><div class="l">CGST + SGST</div></div>
+    <div class="stat r"><div class="v">${rs(sum(invs,i=>i.igst))}</div><div class="l">IGST</div></div>
+    <div class="stat g"><div class="v">${rs(sum(invs,i=>i.taxTotal))}</div><div class="l">Kul GST (Tax Liability, ITC se pehle)</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+    <div class="card"><h3 style="color:var(--navy)">GSTR-1 Summary</h3>
+      <p style="padding:7px 0;border-bottom:1px solid var(--line)">B2B (Buyer GSTIN wale): <b>${b2b.length} bill</b> • Taxable ${rs(sum(b2b,i=>i.taxable))} • Tax ${rs(sum(b2b,i=>i.taxTotal))}</p>
+      <p style="padding:7px 0;border-bottom:1px solid var(--line)">B2C (aam graahak): <b>${b2c.length} bill</b> • Taxable ${rs(sum(b2c,i=>i.taxable))} • Tax ${rs(sum(b2c,i=>i.taxTotal))}</p>
+      ${Object.entries(byRate).map(([r,v])=>`<p style="padding:7px 0;border-bottom:1px solid var(--line)">GST ${r}%: Taxable ${rs(Math.round(v.taxable))} • CGST ${rs(Math.round(v.cgst))} • SGST ${rs(Math.round(v.sgst))} • IGST ${rs(Math.round(v.igst))}</p>`).join('')||'<p style="color:var(--mut)">Is mahine GST bill nahi hai. POS me GST bill chalu karein, Settings me dukaan ka GSTIN dalein.</p>'}
+    </div>
+    <div class="card"><h3 style="color:var(--navy)">GSTR-3B Summary</h3>
+      <p style="padding:7px 0;border-bottom:1px solid var(--line)">Outward Taxable Supplies: <b>${rs(sum(invs,i=>i.taxable))}</b></p>
+      <p style="padding:7px 0;border-bottom:1px solid var(--line)">CGST: <b>${rs(sum(invs,i=>i.cgst))}</b> • SGST: <b>${rs(sum(invs,i=>i.sgst))}</b> • IGST: <b>${rs(sum(invs,i=>i.igst))}</b></p>
+      <p style="padding:7px 0">ITC (Input Tax Credit): <b>is system me kharid ke GST bill darj nahi hote</b>, isliye ITC yahan nahi dikhega — CA / GST portal par GSTR-2B se milan karke bharein.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3 style="color:var(--navy)">⚠️ Sachi Jankari</h3>
+    <p style="color:var(--mut);font-size:14px;margin-top:8px">Ye report sirf aapke bill data ka summary hai — <b>GST return file nahi hua hai</b>. GSTR-1/GSTR-3B asal me GST portal (gst.gov.in) par ya CA ke dwara file hota hai. E-Invoice (IRN) aur E-Way Bill ke liye adhikrit sarkari portal/API chahiye — ye system nakli IRN/QR nahi banata. GST har dukaan par anivarya nahi hai; registration ho tabhi GST bill banayein.</p>
+  </div>`;
+}
+function exportGST(kind){
+  const invs=gstInvoices();
+  if(!invs.length)return alert('Is mahine GST bill nahi hai');
+  let content,name,type;
+  if(kind==='json'){
+    content=JSON.stringify({month:GST_MONTH,shop:SHOP,note:'GSTR-1 taiyaari data — return file nahi hai',
+      b2b:invs.filter(i=>i.buyerGstin),b2c:invs.filter(i=>!i.buyerGstin)},null,2);
+    name='gstr1-data-'+GST_MONTH+'.json';type='application/json';
+  }else{
+    const head='Invoice No,Date,Shop,Customer,Buyer GSTIN,Type,Taxable,CGST,SGST,IGST,Total Tax,Invoice Value';
+    const lines=invs.map(i=>[i.invoiceNo,i.date,shopName(i.shop||'shop2'),'"'+String(i.name).replace(/"/g,'""')+'"',
+      i.buyerGstin||'',i.buyerGstin?'B2B':'B2C',i.taxable,i.cgst,i.sgst,i.igst,i.taxTotal,i.total].join(','));
+    content='\ufeff'+[head].concat(lines).join('\n');
+    name='gstr1-data-'+GST_MONTH+'.csv';type='text/csv';
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+}
+
 // settings
 function renderSettings(){
   const s=ADMIN.settings;
@@ -1083,8 +1472,26 @@ function renderSettings(){
       <label>Pata</label><textarea name="address" rows="2">${esc(s.address||'')}</textarea>
       <div class="frow"><div><label>Khulne ka Samay</label><input name="timing" value="${esc(s.timing||'')}"></div>
       <div><label>UPI ID (chahein to)</label><input name="upiId" value="${esc(s.upiId||'')}"></div></div>
+      <label>Default Print Format (print dabte hi ye size khulega)</label>
+      <select name="printFormat">
+        ${[['80','80mm Thermal'],['58','58mm Thermal'],['A5','A5'],['A4','A4']].map(([v,l])=>`<option value="${v}" ${s.printFormat===v?'selected':''}>${l}</option>`).join('')}
+      </select>
       <div class="msg" id="setMsg"></div>
       <button class="btn btn-b" style="margin-top:14px" type="submit">Save Karein</button>
+    </form>
+  </div>
+  <div class="card" style="max-width:680px;margin-bottom:20px">
+    <h3 style="color:var(--navy)">🏬 Teen Dukaan + GST Setting</h3>
+    <p style="color:var(--mut);font-size:13.5px;margin:8px 0">Har dukaan ka naam, GSTIN aur GST bill chalu/band alag rakhein. GST registration na ho to GST band rakhein — aam bill banega.</p>
+    <form id="shopsForm">
+      ${['shop1','shop2','shop3'].map(k=>{const sh=(s.shops&&s.shops[k])||{};return `
+      <h4 style="color:var(--navy);margin:16px 0 4px">${esc(SHOP_NAMES[k])}</h4>
+      <label>Dukaan ka Naam (bill par)</label><input name="${k}_name" value="${esc(sh.name||SHOP_NAMES[k])}">
+      <div class="frow"><div><label>GSTIN</label><input name="${k}_gstin" value="${esc(sh.gstin||'')}" placeholder="09XXXXX0000X1Z5"></div>
+      <div><label>Rajya</label><input name="${k}_state" value="${esc(sh.state||'Uttar Pradesh')}"></div></div>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="${k}_gst" style="width:auto" ${sh.gstEnabled?'checked':''}> Is dukaan par GST bill chalu rakhein</label>`;}).join('')}
+      <div class="msg" id="shopsMsg"></div>
+      <button class="btn btn-b" style="margin-top:14px" type="submit">Dukaan Setting Save Karein</button>
     </form>
   </div>
   <div class="card" style="max-width:680px;margin-bottom:20px">
@@ -1108,6 +1515,14 @@ function renderSettings(){
     const f=Object.fromEntries(new FormData(e.target).entries());
     try{await api({action:'saveSettings',...f},true);showMsg('#setMsg','✅ Save ho gaya — website par dikhne lagega',true);await refreshAdmin();adminTab('settings');loadPublic();}
     catch(err){showMsg('#setMsg','❌ '+err.message,false);}
+  });
+  $('#shopsForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const f=Object.fromEntries(new FormData(e.target).entries());
+    const shops={};
+    ['shop1','shop2','shop3'].forEach(k=>{shops[k]={name:f[k+'_name'],gstin:f[k+'_gstin'],state:f[k+'_state'],gstEnabled:!!f[k+'_gst']};});
+    try{await api({action:'saveSettings',shops},true);showMsg('#shopsMsg','✅ Save ho gaya',true);await refreshAdmin();adminTab('settings');}
+    catch(err){showMsg('#shopsMsg','❌ '+err.message,false);}
   });
   $('#pwForm').addEventListener('submit',async e=>{
     e.preventDefault();
