@@ -5,7 +5,8 @@
 const crypto = require('crypto');
 const fs = require('fs');
 
-const LOCAL = process.env.LOCAL_TEST === '1';
+// Local test mode is never active in production, so its test fallbacks cannot weaken the live site.
+const LOCAL = process.env.LOCAL_TEST === '1' && process.env.NODE_ENV !== 'production';
 const LOCAL_FILE = process.env.LOCAL_FILE || '/tmp/ak-mobile-local.json';
 const TABLES = ['ak_settings','ak_products','ak_repairs','ak_repair_updates','ak_customers','ak_invoices','ak_janseva_services','ak_applications','ak_expenses','ak_orders','ak_payments','ak_printing'];
 const SHOPS = ['shop1','shop2','shop3'];
@@ -105,22 +106,54 @@ function verifyToken(t) {
   } catch (e) { return false; }
 }
 const attempts = new Map();
-const loginFails = new Map(); // key -> {n, until}
+const loginFails = new Map(); // key -> {n, until, t}
+// Time-window lockout only: 5 wrong tries lock that IP for 15 minutes, then the
+// counter resets by itself. Old failures also expire, so the owner can never
+// be locked out permanently.
 function loginLocked(key) {
   const a = loginFails.get(key);
   return a && a.until > Date.now();
 }
 function recordLoginFail(key) {
-  const a = loginFails.get(key) || { n: 0, until: 0 };
+  const now = Date.now();
+  let a = loginFails.get(key);
+  if (!a || now - a.t > 15 * 60 * 1000) a = { n: 0, until: 0, t: now };
   a.n++;
-  if (a.n >= 5) { a.until = Date.now() + 15 * 60 * 1000; a.n = 0; }
+  if (a.n >= 5) { a.until = now + 15 * 60 * 1000; a.n = 0; a.t = now; }
   loginFails.set(key, a);
+  if (loginFails.size > 5000) for (const [k, v] of loginFails) if (v.until < now && now - v.t > 15 * 60 * 1000) loginFails.delete(k);
 }
-function rateLimited(key) {
-  const a = attempts.get(key) || { n: 0, t: Date.now() };
-  if (Date.now() - a.t > 10 * 60 * 1000) { a.n = 0; a.t = Date.now(); }
+function rateLimitedN(key, max, windowMs) {
+  const now = Date.now();
+  const a = attempts.get(key) || { n: 0, t: now };
+  if (now - a.t > windowMs) { a.n = 0; a.t = now; }
   a.n++; attempts.set(key, a);
-  return a.n > 20;
+  if (attempts.size > 5000) for (const [k, v] of attempts) if (now - v.t > windowMs) attempts.delete(k);
+  return a.n > max;
+}
+function rateLimited(key) { return rateLimitedN(key, 20, 10 * 60 * 1000); }
+function clientIp(req) {
+  return clean(String((req.headers && req.headers['x-forwarded-for']) || '').split(',')[0], 60) || 'unknown';
+}
+// Honeypot: real customers never see or fill the hidden "website" field.
+function honeypotFilled(body) { return clean(body && body.website, 200) !== ''; }
+// GSTIN: 15-character pattern (2-digit state code + PAN + entity + Z + check char).
+const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const normGstin = v => clean(v, 30).replace(/\s+/g, '').toUpperCase();
+const isValidGstin = v => GSTIN_RE.test(normGstin(v));
+// Bills are created one at a time inside this process, so a double-click /
+// retry with the same clientTxnId, or two bills racing for the last stock,
+// cannot both slip through the check-then-save gap.
+let billingChain = Promise.resolve();
+function withBillingLock(fn) {
+  const run = billingChain.then(fn, fn);
+  billingChain = run.then(() => {}, () => {});
+  return run;
+}
+function safeEqual(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
 }
 
 const REPAIR_STATUSES = ['Received','Under Inspection','Waiting for Parts','Repair in Progress','Repaired','Quality Check','Ready for Pickup','Delivered','Cancelled'];
@@ -172,6 +205,22 @@ async function recordPayment(p) {
 function publicSettings(s) {
   const { adminPasswordHash, counters, ...rest } = s;
   return Object.assign(rest, { setupDone: !!adminPasswordHash });
+}
+// Public responses use a whitelist, so cost/purchase price, margin, HSN, GST
+// rate and any future internal field can never leak to visitors. The admin
+// API still returns the full product record, including cost.
+function publicProduct(p) {
+  const image = clean(p.image, 500);
+  return { id: p.id, name: p.name, category: p.category, price: num(p.price), mrp: num(p.mrp),
+    stock: Math.max(0, parseInt(p.stock) || 0), condition: p.condition || '', warranty: p.warranty || '',
+    description: p.description || '',
+    image: /^(https?:\/\/|\/|data:image\/)/i.test(image) ? image : '',
+    active: p.active !== false, demo: !!p.demo };
+}
+function publicService(s) {
+  return { id: s.id, name: s.name, description: s.description || '',
+    govtFee: num(s.govtFee), serviceCharge: num(s.serviceCharge),
+    active: s.active !== false, demo: !!s.demo };
 }
 async function upsertCustomer(name, mobile) {
   mobile = clean(mobile, 15); name = clean(name, 80);
@@ -230,6 +279,114 @@ async function clearDemo() {
   }
 }
 
+// ---------- billing (POS invoice) ----------
+async function handleCreateInvoice(body, send) {
+  const shop = shopOf(body.shop);
+  const clientTxnId = clean(body.clientTxnId, 80);
+  if (clientTxnId) {
+    const existing = (await getAll('ak_invoices')).find(x => x.clientTxnId === clientTxnId);
+    if (existing) return send(200, { ok: true, invoice: existing, duplicate: true });
+  }
+  const items = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
+  if (!items.length) return send(400, { ok: false, error: 'Bill me kam se kam ek item jodein' });
+  const settings = await getSettings();
+  const shopCfg = settings.shops[shop] || {};
+  const buyerGstin = normGstin(body.buyerGstin);
+  if (buyerGstin && !isValidGstin(buyerGstin)) return send(400, { ok: false, error: 'खरीदार का GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।' });
+  // No valid shop GSTIN = no tax invoice: GST stays off and a plain bill is made.
+  const gstOn = (body.gst !== undefined ? !!body.gst : !!shopCfg.gstEnabled) && isValidGstin(shopCfg.gstin);
+  const gstType = body.gstType === 'inter' ? 'inter' : 'intra'; // intra = CGST+SGST, inter = IGST
+  const priceIncludesGst = body.priceIncludesGst !== false;
+  const products = await getAll('ak_products');
+  // Stock check on the total qty per product (same product may be on
+  // several lines, e.g. two phones with different IMEI numbers).
+  const wanted = {};
+  for (const it of items) {
+    if (!it.productId) continue;
+    const pr = products.find(x => x.id === it.productId);
+    if (!pr) return send(400, { ok: false, error: 'बिल का एक उत्पाद नहीं मिला — बिल फिर से बनाएँ।' });
+    wanted[pr.id] = (wanted[pr.id] || 0) + Math.max(1, parseInt(it.qty) || 1);
+  }
+  for (const pid of Object.keys(wanted)) {
+    const pr = products.find(x => x.id === pid);
+    const stock = Math.max(0, parseInt(pr.stock) || 0);
+    if (wanted[pid] > stock) return send(400, { ok: false, error: 'स्टॉक कम है — ' + pr.name + ' केवल ' + stock + ' उपलब्ध है, बिल में ' + wanted[pid] + ' माँगा गया है। मात्रा घटाकर फिर कोशिश करें।' });
+  }
+  const lines = []; let gross = 0;
+  for (const it of items) {
+    const qty = Math.max(1, parseInt(it.qty) || 1);
+    let line;
+    if (it.productId) {
+      const pr = products.find(x => x.id === it.productId);
+      if (!pr) continue;
+      line = { productId: pr.id, name: pr.name, price: num(it.price != null ? it.price : pr.price), qty,
+        imei: clean(it.imei || it.serial, 30), cost: num(pr.cost),
+        hsn: clean(it.hsn != null ? it.hsn : pr.hsn, 12), gstRate: gstOn ? Math.max(0, Math.min(40, num(it.gstRate != null ? it.gstRate : pr.gstRate))) : 0 };
+    } else {
+      line = { productId: '', name: clean(it.name, 120), price: num(it.price), qty,
+        imei: clean(it.imei || it.serial, 30), cost: Math.max(0, num(it.cost)),
+        hsn: clean(it.hsn, 12), gstRate: gstOn ? Math.max(0, Math.min(40, num(it.gstRate))) : 0 };
+      if (!line.name) continue;
+    }
+    line.amount = Math.round(line.price * qty * 100) / 100;
+    gross += line.amount;
+    lines.push(line);
+  }
+  if (!lines.length) return send(400, { ok: false, error: 'Sahi item jodein' });
+  const discount = Math.min(gross, Math.max(0, num(body.discount)));
+  const discRatio = gross > 0 ? (gross - discount) / gross : 1;
+  let taxableTotal = 0, taxTotal = 0, cgstTotal = 0, sgstTotal = 0, igstTotal = 0;
+  for (const line of lines) {
+    const net = line.amount * discRatio;
+    let taxable, tax;
+    if (!gstOn || !line.gstRate) { taxable = net; tax = 0; }
+    else if (priceIncludesGst) { taxable = net / (1 + line.gstRate / 100); tax = net - taxable; }
+    else { taxable = net; tax = net * line.gstRate / 100; }
+    line.taxable = Math.round(taxable * 100) / 100;
+    line.tax = Math.round(tax * 100) / 100;
+    line.cgst = gstType === 'intra' ? Math.round(line.tax / 2 * 100) / 100 : 0;
+    line.sgst = gstType === 'intra' ? Math.round((line.tax - line.cgst) * 100) / 100 : 0;
+    line.igst = gstType === 'inter' ? line.tax : 0;
+    line.lineTotal = Math.round((line.taxable + line.tax) * 100) / 100;
+    taxableTotal += line.taxable; taxTotal += line.tax;
+    cgstTotal += line.cgst; sgstTotal += line.sgst; igstTotal += line.igst;
+  }
+  const r2 = v => Math.round(v * 100) / 100;
+  const total = r2(taxableTotal + taxTotal);
+  // split payment: payments [{mode, amount}] ya purana paid+paymentMode
+  let payments = [];
+  if (Array.isArray(body.payments)) {
+    payments = body.payments.slice(0, 6)
+      .map(x => ({ mode: clean(x.mode, 20) || 'Cash', amount: Math.max(0, num(x.amount)) }))
+      .filter(x => x.amount > 0);
+  }
+  if (!payments.length && num(body.paid) > 0) payments = [{ mode: clean(body.paymentMode, 20) || 'Cash', amount: num(body.paid) }];
+  const paid = r2(payments.reduce((a, x) => a + x.amount, 0));
+  const invoiceNo = await nextInvoiceNo(shop);
+  const inv = { id: uid('inv_'), invoiceNo, shop, shopName: shopCfg.name || '',
+    name: clean(body.name, 80) || 'Walk-in Customer', mobile: clean(body.mobile, 15),
+    buyerGstin,
+    items: lines, subtotal: r2(gross), discount: r2(discount),
+    taxable: r2(taxableTotal), taxTotal: r2(taxTotal), cgst: r2(cgstTotal), sgst: r2(sgstTotal), igst: r2(igstTotal),
+    gst: gstOn, gstType: gstOn ? gstType : '', sellerGstin: gstOn ? normGstin(shopCfg.gstin) : '',
+    total, paid, due: Math.max(0, r2(total - paid)), payments,
+    paymentMode: payments.length > 1 ? 'Split' : (payments[0] ? payments[0].mode : 'Due'),
+    type: clean(body.type, 30) || 'Sale', note: clean(body.note, 300),
+    clientTxnId, offline: !!body.offline, demo: false, date: todayIST(), createdAt: nowISO() };
+  for (const line of lines) {
+    if (!line.productId) continue;
+    const pr = products.find(x => x.id === line.productId);
+    pr.stock = Math.max(0, (parseInt(pr.stock) || 0) - line.qty);
+    await put('ak_products', pr);
+  }
+  await put('ak_invoices', inv);
+  for (const pay of payments) {
+    await recordPayment({ shop, invoiceId: inv.id, invoiceNo: inv.invoiceNo, name: inv.name, mobile: inv.mobile, mode: pay.mode, amount: pay.amount, kind: 'Bill Payment' });
+  }
+  if (inv.mobile) await upsertCustomer(inv.name, inv.mobile);
+  return send(200, { ok: true, invoice: inv });
+}
+
 // ---------- handler ----------
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -253,14 +410,16 @@ module.exports = async (req, res) => {
     if (action === 'publicData') {
       const [s, products, services] = await Promise.all([getSettings(), getAll('ak_products'), getAll('ak_janseva_services')]);
       return send(200, { ok: true, settings: publicSettings(s),
-        products: products.filter(p => p.active !== false),
-        services: services.filter(x => x.active !== false) });
+        products: products.filter(p => p.active !== false).map(publicProduct),
+        services: services.filter(x => x.active !== false).map(publicService) });
     }
     if (action === 'bookRepair') {
+      if (honeypotFilled(body)) return send(400, { ok: false, error: 'आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।' });
+      if (rateLimitedN('pub:' + clientIp(req), 20, 10 * 60 * 1000)) return send(429, { ok: false, error: 'बहुत ज़्यादा अनुरोध आए हैं। कृपया कुछ देर बाद कोशिश करें।' });
       const name = clean(body.name, 80), mobile = clean(body.mobile, 15);
       if (!name || mobile.replace(/\D/g, '').length < 10) return send(400, { ok: false, error: 'Naam aur sahi mobile number zaroori hai' });
       if (!(body.consent === true || body.consent === 'yes' || body.consent === 'on')) return send(400, { ok: false, error: 'Jaanch/testing ki sahmati zaroori hai' });
-      if (rateLimited('book:' + mobile)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      if (rateLimitedN('book:' + mobile, 5, 10 * 60 * 1000)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const repairId = await nextNumber('repair', 'REP');
       const r = { id: uid('rep_'), repairId, name, mobile, brand: clean(body.brand, 40), model: clean(body.model, 60),
         problemType: clean(body.problemType, 60), problem: clean(body.problem, 500),
@@ -279,7 +438,7 @@ module.exports = async (req, res) => {
     }
     if (action === 'trackRepair') {
       const repairId = clean(body.repairId, 30).toUpperCase(), mobile = clean(body.mobile, 15).replace(/\D/g, '').slice(-10);
-      if (rateLimited('track:' + repairId)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      if (rateLimitedN('trackip:' + clientIp(req), 30, 10 * 60 * 1000) || rateLimited('track:' + clientIp(req) + ':' + repairId)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const repairs = await getAll('ak_repairs');
       const r = repairs.find(x => String(x.repairId).toUpperCase() === repairId && String(x.mobile).replace(/\D/g, '').slice(-10) === mobile);
       if (!r) return send(404, { ok: false, error: 'Repair ID ya mobile number galat hai' });
@@ -292,9 +451,11 @@ module.exports = async (req, res) => {
         balance: Math.max(0, total - num(r.advance) - num(r.paid)), createdAt: r.createdAt }, updates, statuses: REPAIR_STATUSES });
     }
     if (action === 'jansevaEnquiry') {
+      if (honeypotFilled(body)) return send(400, { ok: false, error: 'आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।' });
+      if (rateLimitedN('pub:' + clientIp(req), 20, 10 * 60 * 1000)) return send(429, { ok: false, error: 'बहुत ज़्यादा अनुरोध आए हैं। कृपया कुछ देर बाद कोशिश करें।' });
       const name = clean(body.name, 80), mobile = clean(body.mobile, 15);
       if (!name || mobile.replace(/\D/g, '').length < 10) return send(400, { ok: false, error: 'Naam aur sahi mobile number zaroori hai' });
-      if (rateLimited('jan:' + mobile)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      if (rateLimitedN('jan:' + mobile, 5, 10 * 60 * 1000)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const appId = await nextNumber('application', 'JAN');
       const a = { id: uid('app_'), appId, name, mobile, service: clean(body.service, 120), note: clean(body.note, 500),
         status: 'Enquiry', govtFee: 0, serviceCharge: 0, received: 0, source: 'Website', demo: false, createdAt: nowISO(), updatedAt: nowISO() };
@@ -304,7 +465,7 @@ module.exports = async (req, res) => {
     }
     if (action === 'trackApplication') {
       const appId = clean(body.appId, 30).toUpperCase(), mobile = clean(body.mobile, 15).replace(/\D/g, '').slice(-10);
-      if (rateLimited('jantrack:' + appId)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      if (rateLimitedN('trackip:' + clientIp(req), 30, 10 * 60 * 1000) || rateLimited('jantrack:' + clientIp(req) + ':' + appId)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const apps = await getAll('ak_applications');
       const a = apps.find(x => String(x.appId).toUpperCase() === appId && String(x.mobile).replace(/\D/g, '').slice(-10) === mobile);
       if (!a) return send(404, { ok: false, error: 'Application ID ya mobile number galat hai' });
@@ -312,10 +473,12 @@ module.exports = async (req, res) => {
         govtFee: num(a.govtFee), serviceCharge: num(a.serviceCharge), received: num(a.received), createdAt: a.createdAt } });
     }
     if (action === 'placeOrder') {
+      if (honeypotFilled(body)) return send(400, { ok: false, error: 'आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।' });
+      if (rateLimitedN('pub:' + clientIp(req), 20, 10 * 60 * 1000)) return send(429, { ok: false, error: 'बहुत ज़्यादा अनुरोध आए हैं। कृपया कुछ देर बाद कोशिश करें।' });
       const name = clean(body.name, 80), mobile = clean(body.mobile, 15);
       const items = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
       if (!name || mobile.replace(/\D/g, '').length < 10 || !items.length) return send(400, { ok: false, error: 'Naam, mobile aur kam se kam ek product zaroori hai' });
-      if (rateLimited('ord:' + mobile)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      if (rateLimitedN('ord:' + mobile, 5, 10 * 60 * 1000)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const products = await getAll('ak_products');
       const lines = []; let total = 0;
       for (const it of items) {
@@ -340,11 +503,18 @@ module.exports = async (req, res) => {
       return send(200, { ok: true, setupDone: !!s.adminPasswordHash });
     }
     if (action === 'setupAdmin') {
-      if (rateLimited('setup')) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      const ip = clientIp(req);
+      if (loginLocked('setup:' + ip)) return send(429, { ok: false, error: 'Too many wrong setup codes. Please try again after 15 minutes.' });
+      if (rateLimited('setup:' + ip)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      if (!process.env.SETUP_CODE && !LOCAL) return send(503, { ok: false, error: 'Setup is disabled: SETUP_CODE is not configured on the server.' });
+      if (!secret()) return send(503, { ok: false, error: 'Setup is disabled: AUTH_SECRET is not configured on the server.' });
+      const code = clean(body.setupCode, 30);
+      if (process.env.SETUP_CODE && !safeEqual(code, process.env.SETUP_CODE)) {
+        recordLoginFail('setup:' + ip);
+        return send(401, { ok: false, error: 'Setup code galat hai' });
+      }
       const s = await getSettings();
       if (s.adminPasswordHash) return send(400, { ok: false, error: 'Admin pehle se set hai. Login karein.' });
-      const code = clean(body.setupCode, 30);
-      if (process.env.SETUP_CODE && code !== process.env.SETUP_CODE) return send(401, { ok: false, error: 'Setup code galat hai' });
       const pw = String(body.password || '');
       if (pw.length < 8) return send(400, { ok: false, error: 'Password kam se kam 8 akshar ka rakhein' });
       s.adminPasswordHash = hashPw(pw);
@@ -353,9 +523,10 @@ module.exports = async (req, res) => {
       return send(200, { ok: true, token: signToken(), message: 'Admin set ho gaya. Demo data dala hai, Settings se hata sakte hain.' });
     }
     if (action === 'login') {
-      const ip = clean((req.headers['x-forwarded-for'] || '').split(',')[0], 60) || 'unknown';
+      const ip = clientIp(req);
       if (loginLocked('login:' + ip)) return send(429, { ok: false, error: '5 baar galat password — 15 minute baad try karein' });
-      if (rateLimited('login')) return send(429, { ok: false, error: 'Bahut zyada try — 10 minute baad karein' });
+      if (rateLimited('login:' + ip)) return send(429, { ok: false, error: 'Bahut zyada try — 10 minute baad karein' });
+      if (!secret()) return send(503, { ok: false, error: 'Admin login is disabled: AUTH_SECRET is not configured on the server.' });
       const s = await getSettings();
       if (!s.adminPasswordHash) return send(400, { ok: false, error: 'Pehle admin setup karein' });
       if (!verifyPw(String(body.password || ''), s.adminPasswordHash)) {
@@ -388,8 +559,10 @@ module.exports = async (req, res) => {
       if (body.shops && typeof body.shops === 'object') {
         for (const k of SHOPS) {
           const sh = body.shops[k]; if (!sh) continue;
+          const gstin = normGstin(sh.gstin);
+          if (gstin && !isValidGstin(gstin)) return send(400, { ok: false, error: 'GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।' });
           s.shops[k] = { name: clean(sh.name, 120) || s.shops[k].name,
-            gstin: clean(sh.gstin, 20).toUpperCase(), gstEnabled: !!sh.gstEnabled,
+            gstin, gstEnabled: !!sh.gstEnabled && isValidGstin(gstin),
             state: clean(sh.state, 60) || s.shops[k].state };
         }
       }
@@ -467,92 +640,7 @@ module.exports = async (req, res) => {
 
     if (action === 'createInvoice') {
       if (needAdmin()) return;
-      const shop = shopOf(body.shop);
-      const clientTxnId = clean(body.clientTxnId, 80);
-      if (clientTxnId) {
-        const existing = (await getAll('ak_invoices')).find(x => x.clientTxnId === clientTxnId);
-        if (existing) return send(200, { ok: true, invoice: existing, duplicate: true });
-      }
-      const items = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
-      if (!items.length) return send(400, { ok: false, error: 'Bill me kam se kam ek item jodein' });
-      const settings = await getSettings();
-      const shopCfg = settings.shops[shop] || {};
-      const gstOn = body.gst !== undefined ? !!body.gst : !!shopCfg.gstEnabled;
-      const gstType = body.gstType === 'inter' ? 'inter' : 'intra'; // intra = CGST+SGST, inter = IGST
-      const priceIncludesGst = body.priceIncludesGst !== false;
-      const products = await getAll('ak_products');
-      const lines = []; let gross = 0;
-      for (const it of items) {
-        const qty = Math.max(1, parseInt(it.qty) || 1);
-        let line;
-        if (it.productId) {
-          const pr = products.find(x => x.id === it.productId);
-          if (!pr) continue;
-          if ((parseInt(pr.stock) || 0) < qty) return send(400, { ok: false, error: pr.name + ' ka stock kam hai (' + pr.stock + ' bacha hai)' });
-          line = { productId: pr.id, name: pr.name, price: num(it.price != null ? it.price : pr.price), qty,
-            hsn: clean(it.hsn != null ? it.hsn : pr.hsn, 12), gstRate: gstOn ? Math.max(0, Math.min(40, num(it.gstRate != null ? it.gstRate : pr.gstRate))) : 0 };
-        } else {
-          line = { productId: '', name: clean(it.name, 120), price: num(it.price), qty,
-            hsn: clean(it.hsn, 12), gstRate: gstOn ? Math.max(0, Math.min(40, num(it.gstRate))) : 0 };
-          if (!line.name) continue;
-        }
-        line.amount = Math.round(line.price * qty * 100) / 100;
-        gross += line.amount;
-        lines.push(line);
-      }
-      if (!lines.length) return send(400, { ok: false, error: 'Sahi item jodein' });
-      const discount = Math.min(gross, Math.max(0, num(body.discount)));
-      const discRatio = gross > 0 ? (gross - discount) / gross : 1;
-      let taxableTotal = 0, taxTotal = 0, cgstTotal = 0, sgstTotal = 0, igstTotal = 0;
-      for (const line of lines) {
-        const net = line.amount * discRatio;
-        let taxable, tax;
-        if (!gstOn || !line.gstRate) { taxable = net; tax = 0; }
-        else if (priceIncludesGst) { taxable = net / (1 + line.gstRate / 100); tax = net - taxable; }
-        else { taxable = net; tax = net * line.gstRate / 100; }
-        line.taxable = Math.round(taxable * 100) / 100;
-        line.tax = Math.round(tax * 100) / 100;
-        line.cgst = gstType === 'intra' ? Math.round(line.tax / 2 * 100) / 100 : 0;
-        line.sgst = gstType === 'intra' ? Math.round((line.tax - line.cgst) * 100) / 100 : 0;
-        line.igst = gstType === 'inter' ? line.tax : 0;
-        line.lineTotal = Math.round((line.taxable + line.tax) * 100) / 100;
-        taxableTotal += line.taxable; taxTotal += line.tax;
-        cgstTotal += line.cgst; sgstTotal += line.sgst; igstTotal += line.igst;
-      }
-      const r2 = v => Math.round(v * 100) / 100;
-      const total = r2(taxableTotal + taxTotal);
-      // split payment: payments [{mode, amount}] ya purana paid+paymentMode
-      let payments = [];
-      if (Array.isArray(body.payments)) {
-        payments = body.payments.slice(0, 6)
-          .map(x => ({ mode: clean(x.mode, 20) || 'Cash', amount: Math.max(0, num(x.amount)) }))
-          .filter(x => x.amount > 0);
-      }
-      if (!payments.length && num(body.paid) > 0) payments = [{ mode: clean(body.paymentMode, 20) || 'Cash', amount: num(body.paid) }];
-      const paid = r2(payments.reduce((a, x) => a + x.amount, 0));
-      const invoiceNo = await nextInvoiceNo(shop);
-      const inv = { id: uid('inv_'), invoiceNo, shop, shopName: shopCfg.name || '',
-        name: clean(body.name, 80) || 'Walk-in Customer', mobile: clean(body.mobile, 15),
-        buyerGstin: clean(body.buyerGstin, 20).toUpperCase(),
-        items: lines, subtotal: r2(gross), discount: r2(discount),
-        taxable: r2(taxableTotal), taxTotal: r2(taxTotal), cgst: r2(cgstTotal), sgst: r2(sgstTotal), igst: r2(igstTotal),
-        gst: gstOn, gstType: gstOn ? gstType : '', sellerGstin: gstOn ? (shopCfg.gstin || '') : '',
-        total, paid, due: Math.max(0, r2(total - paid)), payments,
-        paymentMode: payments.length > 1 ? 'Split' : (payments[0] ? payments[0].mode : 'Due'),
-        type: clean(body.type, 30) || 'Sale', note: clean(body.note, 300),
-        clientTxnId, offline: !!body.offline, demo: false, date: todayIST(), createdAt: nowISO() };
-      for (const line of lines) {
-        if (!line.productId) continue;
-        const pr = products.find(x => x.id === line.productId);
-        pr.stock = Math.max(0, (parseInt(pr.stock) || 0) - line.qty);
-        await put('ak_products', pr);
-      }
-      await put('ak_invoices', inv);
-      for (const pay of payments) {
-        await recordPayment({ shop, invoiceId: inv.id, invoiceNo: inv.invoiceNo, name: inv.name, mobile: inv.mobile, mode: pay.mode, amount: pay.amount, kind: 'Bill Payment' });
-      }
-      if (inv.mobile) await upsertCustomer(inv.name, inv.mobile);
-      return send(200, { ok: true, invoice: inv });
+      return withBillingLock(() => handleCreateInvoice(body, send));
     }
     if (action === 'payInvoiceDue') {
       if (needAdmin()) return;
