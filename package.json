@@ -1,1 +1,14 @@
-{"name":"ak-mobile-business","private":true,"version":"1.0.0","engines":{"node":">=18"},"dependencies":{"@neondatabase/serverless":"^1.0.0"}}
+{
+  "name": "ak-mobile-business",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/api.test.js"
+  }
+}

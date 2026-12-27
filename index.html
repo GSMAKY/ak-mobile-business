@@ -168,6 +168,25 @@ footer a{color:#ffd400}
 .bar-col span{font-size:11.5px;color:var(--mut);display:block;margin-top:6px}
 .pos-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
 @media(max-width:900px){.admin-shell{grid-template-columns:1fr}.sidebar{display:flex;flex-wrap:wrap;gap:4px}.sidebar h3,.sidebar .sub{width:100%}.sidebar button{width:auto}.pos-grid{grid-template-columns:1fr}}
+.admin-topbar{display:none}
+.drawer-backdrop{display:none}
+.drawer-close{display:none!important}
+.pager{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:var(--mut)}
+.pager .btn[disabled]{opacity:.45;cursor:not-allowed}
+.qr svg{max-width:180px;height:auto;background:#fff}
+@media(max-width:900px){
+  .admin-shell{grid-template-columns:1fr}
+  .admin-topbar{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:12px 16px;font-weight:800;position:sticky;top:0;z-index:65}
+  .drawer-btn{background:rgba(255,255,255,.14);border:0;color:#fff;width:42px;height:42px;border-radius:10px;font-size:20px;cursor:pointer}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:min(280px,84vw);z-index:70;overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;box-shadow:6px 0 24px rgba(0,0,0,.35);display:block}
+  .sidebar h3,.sidebar .sub{width:auto}
+  .sidebar button{width:100%}
+  #adminShell.drawer-open .sidebar{transform:translateX(0)}
+  .drawer-backdrop{position:fixed;inset:0;background:rgba(7,31,77,.55);z-index:68}
+  #adminShell.drawer-open .drawer-backdrop{display:block}
+  .drawer-close{display:block!important;width:auto!important;margin-left:auto;font-size:17px!important}
+  .admin-main{padding:16px}
+}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%;padding:10px}}
 #printArea{display:none}
 @media print{#printArea{display:block}}
@@ -398,8 +417,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
       <form id="bookForm">
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <div class="frow">
-          <div><label for="f1">आपका नाम *</label><input id="f1" name="name" required maxlength="80"</div>
-          <div><label for="f2">मोबाइल नंबर *</label><input id="f2" name="mobile" required inputmode="tel" maxlength="15" placeholder="10 अंक"</div>
+          <div><label for="f1">आपका नाम *</label><input id="f1" name="name" required maxlength="80"></div>
+          <div><label for="f2">मोबाइल नंबर *</label><input id="f2" name="mobile" required inputmode="tel" maxlength="15" placeholder="10 अंक"></div>
         </div>
         <label>समस्या का प्रकार</label>
         <select name="problemType">
@@ -412,26 +431,26 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
         <details class="more-fields">
           <summary><span data-hi="और जानकारी जोड़ें (वैकल्पिक)" data-en="Add more details (optional)">और जानकारी जोड़ें (वैकल्पिक)</span></summary>
         <div class="frow">
-          <div><label for="f3">मोबाइल कंपनी</label><input id="f3" name="brand" placeholder="जैसे Redmi, Samsung, Vivo" maxlength="40"</div>
-          <div><label for="f4">मॉडल</label><input id="f4" name="model" placeholder="जैसे Note 12" maxlength="60"</div>
+          <div><label for="f3">मोबाइल कंपनी</label><input id="f3" name="brand" placeholder="जैसे Redmi, Samsung, Vivo" maxlength="40"></div>
+          <div><label for="f4">मॉडल</label><input id="f4" name="model" placeholder="जैसे Note 12" maxlength="60"></div>
         </div>
         <div class="frow">
-          <div><label for="f5">IMEI / Serial No. (वैकल्पिक)</label><input id="f5" name="imei" maxlength="20" inputmode="numeric" placeholder="सिर्फ रिकॉर्ड के लिए"<p style="color:var(--mut);font-size:12.5px;margin-top:4px" data-hi="IMEI सिर्फ़ आपके फ़ोन की पहचान और जॉब कार्ड रिकॉर्ड के लिए है, ताकि डिलीवरी पर वही फ़ोन मिले। स्टेटस में सिर्फ़ अंतिम 4 अंक दिखते हैं। रिकॉर्ड दुकान के हिसाब के लिए रखा जाता है; हटवाना हो तो दुकान पर कहें। देना ज़रूरी नहीं है।" data-en="IMEI is only to identify your phone on the job card so the same phone is returned. Status shows only the last 4 digits. It is kept with the shop record; ask the shop to remove it anytime. It is optional.">IMEI सिर्फ़ आपके फ़ोन की पहचान और जॉब कार्ड रिकॉर्ड के लिए है, ताकि डिलीवरी पर वही फ़ोन मिले। स्टेटस में सिर्फ़ अंतिम 4 अंक दिखते हैं। रिकॉर्ड दुकान के हिसाब के लिए रखा जाता है; हटवाना हो तो दुकान पर कहें। देना ज़रूरी नहीं है।</p></div>
-          <div><label for="f6">फोन का रंग</label><input id="f6" name="color" maxlength="30" placeholder="जैसे काला, नीला"</div>
+          <div><label for="f5">IMEI / Serial No. (वैकल्पिक)</label><input id="f5" name="imei" maxlength="20" inputmode="numeric" placeholder="सिर्फ रिकॉर्ड के लिए"><p style="color:var(--mut);font-size:12.5px;margin-top:4px" data-hi="IMEI सिर्फ़ आपके फ़ोन की पहचान और जॉब कार्ड रिकॉर्ड के लिए है, ताकि डिलीवरी पर वही फ़ोन मिले। स्टेटस में सिर्फ़ अंतिम 4 अंक दिखते हैं। रिकॉर्ड दुकान के हिसाब के लिए रखा जाता है; हटवाना हो तो दुकान पर कहें। देना ज़रूरी नहीं है।" data-en="IMEI is only to identify your phone on the job card so the same phone is returned. Status shows only the last 4 digits. It is kept with the shop record; ask the shop to remove it anytime. It is optional.">IMEI सिर्फ़ आपके फ़ोन की पहचान और जॉब कार्ड रिकॉर्ड के लिए है, ताकि डिलीवरी पर वही फ़ोन मिले। स्टेटस में सिर्फ़ अंतिम 4 अंक दिखते हैं। रिकॉर्ड दुकान के हिसाब के लिए रखा जाता है; हटवाना हो तो दुकान पर कहें। देना ज़रूरी नहीं है।</p></div>
+          <div><label for="f6">फोन का रंग</label><input id="f6" name="color" maxlength="30" placeholder="जैसे काला, नीला"></div>
         </div>
         <div class="frow">
           <div><label>फोन की हालत</label>
             <select name="condition"><option value="">चुनें</option><option value="Screen theek hai">स्क्रीन ठीक है</option><option value="Screen par scratch/crack">स्क्रीन पर खरोंच/दरार</option><option value="Body damage hai">बॉडी खराब है</option><option value="Phone band hai / on nahi hota">फ़ोन बंद है / चालू नहीं होता</option><option value="Paani gira tha">पानी गिरा था</option></select></div>
-          <div><label for="f7">पहले से कोई खराबी?</label><input id="f7" name="existingDamage" maxlength="200" placeholder="जैसे पीछे का कवर टूटा है"</div>
+          <div><label for="f7">पहले से कोई खराबी?</label><input id="f7" name="existingDamage" maxlength="200" placeholder="जैसे पीछे का कवर टूटा है"></div>
         </div>
         <div class="frow">
-          <div><label for="f8">साथ में क्या दे रहे हैं?</label><input id="f8" name="accessoriesReceived" maxlength="120" placeholder="जैसे सिर्फ फोन / चार्जर भी"</div>
-          <div><label for="f9">कब तक चाहिए? (अनुमानित)</label><input id="f9" type="date" name="expectedDelivery"</div>
+          <div><label for="f8">साथ में क्या दे रहे हैं?</label><input id="f8" name="accessoriesReceived" maxlength="120" placeholder="जैसे सिर्फ फोन / चार्जर भी"></div>
+          <div><label for="f9">कब तक चाहिए? (अनुमानित)</label><input id="f9" type="date" name="expectedDelivery"></div>
         </div>
         <div class="frow">
           <div><label>फोन कैसे देंगे?</label>
             <select name="mode"><option value="shop">दुकान पर जमा करेंगे</option><option value="pickup">घर से पिकअप</option></select></div>
-          <div><label for="f10">पसंदीदा तारीख</label><input id="f10" type="date" name="preferredDate"</div>
+          <div><label for="f10">पसंदीदा तारीख</label><input id="f10" type="date" name="preferredDate"></div>
         </div>
         </details>
         <label style="display:flex;gap:9px;align-items:flex-start;font-weight:600"><input type="checkbox" name="consent" value="yes" required style="width:auto;margin-top:4px">
@@ -467,8 +486,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   <div class="card" style="max-width:640px">
     <form id="trackForm">
       <div class="frow">
-        <div><label for="f11">Repair ID *</label><input id="f11" name="repairId" required placeholder="REP-2026-00001"</div>
-        <div><label for="f12">मोबाइल नंबर *</label><input id="f12" name="mobile" required inputmode="tel" maxlength="15"</div>
+        <div><label for="f11">Repair ID *</label><input id="f11" name="repairId" required placeholder="REP-2026-00001"></div>
+        <div><label for="f12">मोबाइल नंबर *</label><input id="f12" name="mobile" required inputmode="tel" maxlength="15"></div>
       </div>
       <div class="msg" id="trackMsg" role="status" aria-live="polite"></div>
       <button class="btn btn-b" style="width:100%;margin-top:14px" type="submit">स्टेटस देखें</button>
@@ -501,8 +520,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
     <form id="janForm">
       <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <div class="frow">
-        <div><label for="f13">आपका नाम *</label><input id="f13" name="name" required maxlength="80"</div>
-        <div><label for="f14">मोबाइल नंबर *</label><input id="f14" name="mobile" required inputmode="tel" maxlength="15"</div>
+        <div><label for="f13">आपका नाम *</label><input id="f13" name="name" required maxlength="80"></div>
+        <div><label for="f14">मोबाइल नंबर *</label><input id="f14" name="mobile" required inputmode="tel" maxlength="15"></div>
       </div>
       <label>कौन सी सेवा चाहिए?</label>
       <select name="service" id="janServiceSelect"></select>
@@ -517,8 +536,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
     <p style="color:var(--mut);font-size:14px">पूछताछ पर मिला Application ID (जैसे JAN-2026-00001) और मोबाइल नंबर डालें।</p>
     <form id="janTrackForm">
       <div class="frow">
-        <div><label for="f15">Application ID *</label><input id="f15" name="appId" required placeholder="JAN-2026-00001"</div>
-        <div><label for="f16">मोबाइल नंबर *</label><input id="f16" name="mobile" required inputmode="tel" maxlength="15"</div>
+        <div><label for="f15">Application ID *</label><input id="f15" name="appId" required placeholder="JAN-2026-00001"></div>
+        <div><label for="f16">मोबाइल नंबर *</label><input id="f16" name="mobile" required inputmode="tel" maxlength="15"></div>
       </div>
       <div class="msg" id="janTrackMsg" role="status" aria-live="polite"></div>
       <button class="btn btn-b" style="width:100%;margin-top:14px" type="submit">स्टेटस देखें</button>
@@ -620,10 +639,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   <form id="orderForm">
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
     <div class="frow">
-      <div><label for="f17">आपका नाम *</label><input id="f17" name="name" required maxlength="80"</div>
-      <div><label for="f18">मोबाइल नंबर *</label><input id="f18" name="mobile" required inputmode="tel" maxlength="15"</div>
+      <div><label for="f17">आपका नाम *</label><input id="f17" name="name" required maxlength="80"></div>
+      <div><label for="f18">मोबाइल नंबर *</label><input id="f18" name="mobile" required inputmode="tel" maxlength="15"></div>
     </div>
-    <label for="f19">नोट (वैकल्पिक)</label><input id="f19" name="note" maxlength="300" placeholder="जैसे शाम को दुकान से ले लूंगा"
+    <label for="f19">नोट (वैकल्पिक)</label><input id="f19" name="note" maxlength="300" placeholder="जैसे शाम को दुकान से ले लूंगा">
     <div class="msg" id="orderMsg" role="status" aria-live="polite"></div>
     <button class="btn btn-y" style="width:100%;margin-top:14px" type="submit">ऑर्डर भेजें</button>
     <p style="font-size:13px;color:var(--mut);margin-top:10px">ऑर्डर के बाद दुकान से कॉल करके कन्फर्म किया जाएगा। पेमेंट कन्फर्म होने के बाद ही होगा — अभी कोई पैसा नहीं देना है।</p>
@@ -638,15 +657,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
       <h2 style="color:var(--navy)">🔐 Admin Dashboard</h2>
       <p style="color:var(--mut);font-size:14px;margin:6px 0 10px" id="loginHint">पासवर्ड डालकर लॉगिन करें।</p>
       <div class="lang-switch on-light" role="group" aria-label="Language / भाषा" style="margin-bottom:12px"><button type="button" data-set-lang="hi" onclick="setLang('hi')" aria-pressed="true">हिंदी</button><button type="button" data-set-lang="en" onclick="setLang('en')" aria-pressed="false">English</button></div>
+      <div class="msg" id="adminCheckMsg" role="status" aria-live="polite"></div>
+      <button type="button" class="btn btn-g btn-sm hidden" id="adminRetryBtn" onclick="showAdmin()" style="margin:4px 0 10px">दोबारा कोशिश करें</button>
       <form id="setupForm" class="hidden">
-        <label for="f20">सेटअप कोड (जो आपको दिया गया है)</label><input id="f20" name="setupCode" required
-        <label for="f21">अपना नया पासवर्ड बनाएँ (कम से कम 8 अक्षर)</label><input id="f21" name="password" type="password" required minlength="8" autocomplete="new-password"
-        <label for="f22">पासवर्ड फिर से डालें</label><input id="f22" name="password2" type="password" required minlength="8" autocomplete="new-password"
+        <label for="f20">सेटअप कोड (जो आपको दिया गया है)</label><input id="f20" name="setupCode" required>
+        <label for="f21">अपना नया पासवर्ड बनाएँ (कम से कम 8 अक्षर)</label><input id="f21" name="password" type="password" required minlength="8" autocomplete="new-password">
+        <label for="f22">पासवर्ड फिर से डालें</label><input id="f22" name="password2" type="password" required minlength="8" autocomplete="new-password">
         <div class="msg" id="setupMsg"></div>
         <button class="btn btn-b" style="width:100%;margin-top:14px" type="submit">एडमिन सेटअप करें</button>
       </form>
-      <form id="loginForm" class="hidden">
-        <label for="f23">Password</label><input id="f23" name="password" type="password" required
+      <form id="loginForm">
+        <label for="f23">पासवर्ड</label><input id="f23" name="password" type="password" required>
         <div class="msg" id="loginMsg"></div>
         <button class="btn btn-b" style="width:100%;margin-top:14px" type="submit">लॉगिन करें</button>
       </form>
@@ -655,7 +676,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   </div>
 
   <div id="adminShell" class="admin-shell hidden">
-    <aside class="sidebar">
+    <div class="admin-topbar">
+      <button type="button" class="drawer-btn" id="drawerBtn" aria-label="मेनू खोलें" aria-expanded="false" aria-controls="adminSidebar" onclick="toggleDrawer()">☰</button>
+      <span>AK Business ERP</span>
+    </div>
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+    <aside class="sidebar" id="adminSidebar">
+      <button type="button" class="drawer-close" aria-label="मेनू बंद करें" onclick="closeDrawer()">✕</button>
       <h3>AK Business ERP</h3><div class="sub">Super Admin — तीन दुकानें</div>
       <div class="lang-switch on-light" role="group" aria-label="Language / भाषा" style="margin:8px 0"><button type="button" data-set-lang="hi" onclick="setLang('hi')" aria-pressed="true">हिंदी</button><button type="button" data-set-lang="en" onclick="setLang('en')" aria-pressed="false">English</button></div>
       <select id="shopSel" class="shop-sel" onchange="setShop(this.value)">
@@ -754,12 +781,14 @@ function t(key,vars){
 // Bill/print hamesha English (openPrint me printEnText se pakka hota hai)
 const I18N_PAIRS=[["रिपेयर वारंटी (पार्ट के अनुसार)", "Repair Warranty (as per part)"], ["डिस्प्ले, बैटरी, चार्जिंग पार्ट, स्पीकर/माइक — हर पार्ट की वारंटी अवधि जॉब कार्ड/बिल पर अलग लिखी जाती है, वही अंतिम है", "Display, battery, charging part, speaker/mic — the warranty period of every part is written separately on the job card/bill, and that is final"], ["वारंटी सिर्फ़ लगाए गए पार्ट और उसी काम पर है; गिरने, पानी, दबने या नई खराबी पर नहीं", "Warranty covers only the fitted part and that same work; not drops, water, pressure or a new fault"], ["बिल/जॉब कार्ड पर वारंटी न लिखी हो तो वारंटी नहीं मानी जाएगी — डिलीवरी पर ज़रूर लिखवाएँ", "If warranty is not written on the bill/job card, no warranty applies — please get it written at delivery"], ["सॉफ़्टवेयर काम पर वारंटी नहीं होती, क्योंकि खराबी उपयोग से फिर आ सकती है", "Software work carries no warranty, as the fault can return with use"], ["ग़लत मॉडल का सामान या पहले से ख़राब सामान बिल के साथ दुकान पर दिखाएँ — जाँच के बाद एक्सचेंज या रिफ़ंड होगा", "Show wrong-model or already-faulty goods at the shop with the bill — exchange or refund after checking"], ["रिटर्न की समय-सीमा बिल पर लिखी होती है; उसी के भीतर आएँ", "The return time limit is written on the bill; please come within it"], ["इस्तेमाल किया हुआ, टूटा हुआ या पैकिंग खुला सामान (ख़राबी के अलावा) वापस नहीं होता", "Used, broken or opened-packing goods are not taken back (except for a fault)"], ["ऑर्डर कन्फ़र्म होने से पहले कभी भी रद्द कर सकते हैं — कॉल करके बता दें, कोई पैसा नहीं लगेगा", "You can cancel anytime before the order is confirmed — just call and tell us, no charge"]].concat([["एक ही जगह, हर समस्या का समाधान", "One place, every solution"], ["मोबाइल रिपेयरिंग पर मुफ़्त जाँच", "Free checking on mobile repairing"], ["कवर + टेम्पर्ड ग्लास कॉम्बो पर खास छूट", "Special discount on cover + tempered glass combo"], ["बैटरी / डिस्प्ले बदलवाने पर वारंटी के साथ काम", "Battery / display replacement with warranty"], ["जनसेवा: ऑनलाइन फॉर्म, PAN, बिल भुगतान — एक ही जगह", "Janseva: online forms, PAN, bill payment — one place"], ["चार्जर, केबल, ईयरफोन पर ऑफर — दुकान पर पूछें", "Offers on chargers, cables, earphones — ask at the shop"], ["सभी ब्रांड की रिपेयरिंग — तेज़ सेवा, उचित मूल्य", "Repairing for all brands — fast service, fair price"], ["ऑर्डर के बाद दुकान से कॉल करके कन्फर्म किया जाएगा। पेमेंट कन्फर्म होने के बाद ही होगा — अभी कोई पैसा नहीं देना है।", "After ordering, the shop will call to confirm. Payment is only after confirmation — nothing to pay now."], ["ऑर्डर मिल गया। दुकान से कॉल करके कन्फर्म किया जाएगा। भुगतान कन्फर्म के बाद ही होगा।", "Order received. The shop will call to confirm. Payment is only after confirmation."], ["पूछताछ मिल गई। दुकान से संपर्क किया जाएगा।", "Enquiry received. The shop will contact you."], ["सर्वर से जवाब नहीं मिला", "No response from server"], ["कुछ गलत हुआ", "Something went wrong"], ["पक्का हटाएँ? यह वापस नहीं आएगा।", "Delete for sure? This cannot be undone."], ["डेमो डेटा हटा दें? असली डेटा नहीं हटेगा।", "Remove demo data? Real data will not be deleted."], ["पासवर्ड डालकर लॉगिन करें।", "Enter password to log in."], ["सेटअप कोड (जो आपको दिया गया है)", "Setup code (given to you)"], ["अपना नया पासवर्ड बनाएँ (कम से कम 8 अक्षर)", "Create your new password (at least 8 characters)"], ["पासवर्ड फिर से डालें", "Enter password again"], ["एडमिन सेटअप करें", "Set Up Admin"], ["लॉगिन करें", "Log In"], ["वेबसाइट पर वापस", "Back to Website"], ["सभी विभाग (एक ही दुकान)", "All Shops (Consolidated)"], ["सभी विभाग", "All Sections"], ["तीन विभाग", "Three Sections"], ["हमारी तीन सेवाएँ", "Our Three Services"], ["स्टॉक समाप्त", "Out of Stock"], ["स्टॉक में है", "In Stock"], ["कार्ट में डालें", "Add to Cart"], ["ऑर्डर कन्फर्म करें", "Confirm Order"], ["ऑर्डर करें", "Place Order"], ["ऑर्डर भेजें", "Send Order"], ["खाली करें", "Clear"], ["आपका नाम", "Your Name"], ["मोबाइल नंबर", "Mobile Number"], ["नोट (वैकल्पिक)", "Note (optional)"], ["जैसे शाम को दुकान से ले लूंगा", "e.g. I will collect from the shop in the evening"], ["रिपेयर बुक करें", "Book Repair"], ["रिपेयर स्टेटस देखें", "Track Repair Status"], ["स्टेटस देखें", "Track Status"], ["हमारे बारे में", "About Us"], ["सवाल-जवाब", "FAQ"], ["संपर्क करें", "Contact Us"], ["कैटलॉग देखें", "View Catalog"], ["कॉल करें", "Call Now"], ["उचित मूल्य", "Fair Price"], ["तेज़ सेवा", "Fast Service"], ["डिजिटल जॉब कार्ड", "Digital Job Card"], ["जनसेवा केंद्र सेवाएँ", "Janseva Kendra Services"], ["जनसेवा सेवाएँ", "Janseva Services"], ["मोबाइल एक्सेसरीज", "Mobile Accessories"], ["मोबाइल रिपेयरिंग", "Mobile Repairing"], ["एक्सेसरीज़ एवं जनसेवा केंद्र", "Accessories & Janseva Kendra"], ["एवं जनसेवा केंद्र", "& Janseva Kendra"], ["ग्राहक का नाम", "Customer Name"], ["ग्राहक संपादित करें", "Edit Customer"], ["नया ग्राहक", "New Customer"], ["उत्पाद का नाम", "Product Name"], ["उत्पाद जोड़ें", "Add Product"], ["उत्पाद संपादित करें", "Edit Product"], ["नया उत्पाद", "New Product"], ["उत्पाद खोजें", "Search Products"], ["उत्पाद चुनें", "Select Product"], ["खर्च का नाम", "Expense Name"], ["खर्च जोड़ें", "Add Expense"], ["आज का खर्च", "Today's Expenses"], ["आज की बिक्री", "Today's Sales"], ["कुल बिक्री", "Total Sales"], ["कुल खर्च", "Total Expenses"], ["कुल बकाया", "Total Due"], ["कुल देना", "Total Payable"], ["कुल रकम", "Total Amount"], ["बकाया देना", "Balance Due"], ["अग्रिम + मिला", "Advance + Received"], ["अग्रिम मिला", "Advance Received"], ["सरकारी शुल्क", "Government Fee"], ["सेवा शुल्क", "Service Charge"], ["खाता विवरण", "Account Statement"], ["खाता खोलें", "Open Account"], ["खाता भुगतान", "Account Payment"], ["जमा इतिहास", "Payment History"], ["अनुमानित खर्च", "Estimated Cost"], ["अनुमानित डिलीवरी", "Estimated Delivery"], ["अनुमानित बचत", "Estimated Savings"], ["अनुमानित मुनाफ़ा / बचत", "Estimated Profit / Savings"], ["कुल खाता बकाया लेना है", "Total Account Due to Collect"], ["रिपेयर बकाया", "Repair Due"], ["जनसेवा बकाया", "Janseva Due"], ["प्रिंटिंग बकाया", "Printing Due"], ["बिल बकाया", "Bill Due"], ["खरीद दाम से हिसाब", "Calculated from Purchase Price"], ["खुलने का समय", "Opening Hours"], ["डिलीवरी तारीख़", "Delivery Date"], ["फ़ोन की हालत", "Phone Condition"], ["ग्राहक की मंजूरी बाकी है", "Customer approval pending"], ["ग्राहक ने मंजूरी दे दी", "Customer approved"], ["सहेज हो गया", "Saved"], ["पासवर्ड बदल गया", "Password changed"], ["हो गया", "Done"], ["नहीं है", "is not"], ["नहीं मिला", "not found"], ["नहीं आया", "has not arrived"], ["कोई उत्पाद नहीं है।", "No products yet."], ["कोई ग्राहक नहीं है।", "No customers yet."], ["कोई खर्च दर्ज नहीं है।", "No expenses recorded."], ["कोई आवेदन नहीं है।", "No applications yet."], ["कोई रिपेयर नहीं है।", "No repairs yet."], ["कोई प्रिंटिंग ऑर्डर नहीं है।", "No printing orders yet."], ["कोई फ़ोन तैयार नहीं है।", "No phone is ready yet."], ["डेटा नहीं है।", "No data."], ["अभी कोई बिल नहीं बना।", "No bill made yet."], ["अभी कोई ऑनलाइन ऑर्डर नहीं आया।", "No online order yet."], ["अभी कोई प्रोडक्ट नहीं है। दुकान पर कॉल करके पूछें।", "No products yet. Call the shop to ask."], ["इस महीने GST बिल नहीं है", "No GST bill this month"], ["नाम / मोबाइल खोजें", "Search name / mobile"], ["सहेजें", "Save"], ["हटाएँ", "Delete"], ["बदलें", "Change"], ["जोड़ें", "Add"], ["खोजें", "Search"], ["देखें", "View"], ["भेजें", "Send"], ["डालें", "Enter"], ["चुनें", "Select"], ["खोलें", "Open"], ["बनाएँ", "Create"], ["लिखें", "Write"], ["पूछें", "Ask"], ["बताएं", "Tell"], ["भरें", "Fill"], ["डैशबोर्ड", "Dashboard"], ["रिपेयर / जॉब कार्ड", "Repairs / Job Cards"], ["बिलिंग", "Billing"], ["उत्पाद / स्टॉक", "Products / Stock"], ["ऑनलाइन ऑर्डर", "Online Orders"], ["प्रिंटिंग", "Printing"], ["ग्राहक सूची", "Customers"], ["रिपोर्ट", "Reports"], ["सेटिंग्स", "Settings"], ["वेबसाइट", "Website"], ["लॉगआउट", "Logout"], ["मुखपृष्ठ", "Home"], ["दुकान", "Shop"], ["संपर्क", "Contact"], ["सभी", "All"], ["स्थिति", "Status"], ["कार्य", "Action"], ["खरीद दाम", "Purchase Price"], ["बिक्री दाम", "Selling Price"], ["दाम", "Price"], ["मात्रा", "Qty"], ["वस्तु", "Item"], ["विवरण", "Description"], ["पता", "Address"], ["फ़ोन", "Phone"], ["ईमेल", "Email"], ["पासवर्ड", "Password"], ["लॉगिन", "Login"], ["सेटअप", "Setup"], ["डेमो", "Demo"], ["डेटा", "Data"], ["चार्जर और केबल", "Chargers & Cables"], ["ईयरफोन और हेडफोन", "Earphones & Headphones"], ["मोबाइल कवर", "Mobile Covers"], ["टेम्पर्ड ग्लास", "Tempered Glass"], ["स्मार्ट वॉच", "Smart Watches"], ["ब्लूटूथ स्पीकर", "Bluetooth Speakers"], ["गैजेट्स", "Gadgets"], ["नए स्मार्टफोन", "New Smartphones"], ["इस्तेमाल किए फोन", "Used Phones"], ["एक्सेसरीज", "Accessories"], ["एक्सेसरीज़", "Accessories"], ["सेवाएँ", "Services"], ["सेवा", "Service"], ["रिपेयरिंग", "Repairing"], ["रिपेयर", "Repair"], ["जनसेवा", "Janseva"], ["ग्राहक", "Customer"], ["ग्राहक", "Customers"], ["बिल", "Bill"], ["खर्च", "Expense"], ["कुल", "Total"], ["स्टेटस", "Status"], ["नाम", "Name"], ["बकाया", "Due"], ["शुल्क", "Fee"], ["मिला", "Received"], ["ऑर्डर", "Order"], ["सरकारी", "Government"], ["ऑनलाइन", "Online"], ["प्रिंट", "Print"], ["नंबर", "Number"], ["नया", "New"], ["नई", "New"], ["नए", "New"], ["उत्पाद", "Product"], ["उत्पाद", "Products"], ["फोन", "Phone"], ["कॉल", "Call"], ["आवेदन", "Application"], ["अनुमानित", "Estimated"], ["जमा", "Deposit"], ["जाँच", "Checking"], ["वारंटी", "Warranty"], ["भुगतान", "Payment"], ["पेमेंट", "Payment"], ["बुकिंग", "Booking"], ["मंजूरी", "Approval"], ["सहायता", "Assistance"], ["पार्ट्स", "Parts"], ["दुकानें", "Shops"], ["तारीख़", "Date"], ["तारीख", "Date"], ["केंद्र", "Centre"], ["जॉब", "Job"], ["रिकॉर्ड", "Record"], ["घर", "Home"], ["फॉर्म", "Form"], ["फ़ॉर्म", "Form"], ["स्क्रीन", "Screen"], ["चार्जर", "Charger"], ["कवर", "Cover"], ["क्षेत्र", "Area"], ["चालू", "On"], ["खाली", "Empty"], ["देना", "Payable"], ["बाकी", "Pending"], ["बिक्री", "Sales"], ["अग्रिम", "Advance"], ["दस्तख़त", "Signature"], ["सिंक", "Sync"], ["महीने", "Months"], ["महीना", "Month"], ["समाधान", "Solution"], ["सवाल", "Questions"], ["ईयरफोन", "Earphones"], ["कैटलॉग", "Catalog"], ["डिजिटल", "Digital"], ["तीन", "Three"], ["सिस्टम", "System"], ["ग्लास", "Glass"], ["बिजली", "Electricity"], ["समस्या", "Problem"], ["जानकारी", "Information"], ["जगह", "Place"], ["काम", "Work"], ["पूछताछ", "Enquiry"], ["कार्ड", "Card"], ["सहेज", "Saved"], ["बुक", "Book"], ["कन्फर्म", "Confirm"], ["खराब", "Faulty"], ["खराबी", "Fault"], ["बैठे", "from home"], ["आधार", "Aadhaar"], ["रसीद", "Receipt"], ["सही", "Correct"], ["अधिकृत", "Authorised"], ["नोट", "Note"], ["पैसा", "Money"], ["फ़ोटो", "Photo"], ["फोटो", "Photo"], ["ऑफ़र", "Offer"], ["ऑफर", "Offer"], ["भरोसा", "Trust"], ["ट्रैकिंग", "Tracking"], ["ब्लूटूथ", "Bluetooth"], ["स्मार्ट", "Smart"], ["वॉच", "Watch"], ["पावर", "Power"], ["बैंक", "Bank"], ["मिलेगा", "will be received"], ["कंपनी", "Company"], ["काला", "Black"], ["नीला", "Blue"], ["पीछे", "Back"], ["टूटा", "Broken"], ["सहमत", "Agree"], ["पसंदीदा", "Preferred"], ["जैक", "Jack"], ["पोर्ट", "Port"], ["बदलना", "Replacement"], ["स्पीकर", "Speaker"], ["माइक", "Mic"], ["फ्लैश", "Flash"], ["अनुमान", "Estimate"], ["सुरक्षा", "Safety"], ["पसंद", "Choice"], ["कौन", "Which"], ["बताना", "to tell"], ["रंग", "Colour"], ["हालत", "Condition"], ["ठीक", "OK"], ["बॉडी", "Body"], ["पानी", "Water"], ["पक्का", "Confirmed"], ["निजी", "Private"], ["ज़रूरत", "Need"], ["प्रोडक्ट", "Product"], ["क्यों", "Why"], ["बार", "Time"], ["फिर", "Again"], ["वापस", "Back"], ["बदल", "Change"], ["खुलने", "Opening"], ["डालकर", "by entering"], ["तैयार", "Ready"], ["असली", "Real"], ["हटा", "Remove"], ["दिन", "Days"], ["ऑफ़लाइन", "Offline"], ["राज्य", "State"], ["संपादित", "Edit"], ["आकार", "Size"], ["वाले", "with"], ["वाली", "with"], ["उचित", "Fair"], ["मूल्य", "Price"], ["तेज़", "Fast"], ["बिजनेस", "Business"], ["एके", "AK"], ["ब्रांड", "Brand"], ["चार्जिंग", "Charging"], ["मदरबोर्ड", "Motherboard"], ["सॉफ्टवेयर", "Software"], ["लेवल", "Level"], ["केबले", "Cable"], ["केबल", "Cable"], ["पिकअप", "Pickup"], ["संबंधी", "related"], ["अन्य", "Other"], ["वैकल्पिक", "Optional"], ["खरोंच", "Scratch"], ["दरार", "Crack"], ["गिरा", "Fell"], ["साफ", "Clear"], ["साफ़", "Clear"], ["कुछ", "Some"], ["हमें", "Us"], ["पूरा", "Full"], ["कहाँ", "Where"], ["आप", "You"], ["अपने", "Your"], ["दोनों", "Both"], ["लागू", "Applicable"], ["एक्सचेंज", "Exchange"], ["गलत", "Wrong"], ["इस्तेमाल", "Used"], ["सामान", "Goods"], ["सीमा", "Limit"], ["आधिकारिक", "Official"], ["कोड", "Code"], ["दिया", "Given"], ["अपना", "Your"], ["अक्षर", "Characters"], ["एडमिन", "Admin"], ["बही", "Ledger"], ["डिज़ाइन", "Design"], ["किराया", "Rent"], ["सुधार", "Correction"], ["फ़ोटोकॉपी", "Photocopy"], ["सर्वर", "Server"], ["समाप्त", "Finished"], ["रद्द", "Cancelled"], ["लेना", "Receivable"], ["पिछले", "Previous"], ["डिलीवरी", "Delivery"], ["दिखेगा", "will show"], ["दबाते", "on pressing"], ["चालान", "Invoice"], ["लेते", "while collecting"], ["ज़रूर", "must"], ["लाएँ", "bring"], ["इंटरनेट", "Internet"], ["हाथ", "Manual"], ["खाते", "Account"], ["खरीदार", "Buyer"], ["तरीका", "Method"], ["दिख", "Show"], ["चाहें", "want"], ["दिखाएँ", "Show"], ["यहाँ", "Here"], ["दर्ज", "Recorded"], ["बचत", "Savings"], ["सारांश", "Summary"], ["पंजीकरण", "Registration"], ["डिफ़ॉल्ट", "Default"], ["पंक्ति", "Line"], ["खाता", "Account"], ["समय", "Time"], ["बजे", "o'clock"], ["सुबह", "Morning"], ["रात", "Night"], ["रोज़", "Daily"], ["रास्ता", "Directions"], ["जानने", "to know"], ["नीतियाँ", "Policies"], ["आम", "Common"], ["खरीद", "Purchase"], ["रकम", "Amount"], ["जवाब", "Reply"], ["चाहिए", "needed"], ["मोबाइल", "Mobile"], ["है", "is"], ["हैं", "are"], ["नहीं", "not"], ["के", "of"], ["का", "of"], ["की", "of"], ["से", "from"], ["पर", "on"], ["में", "in"], ["को", "to"], ["और", "and"], ["या", "or"], ["ही", "only"], ["लिए", "for"], ["बाद", "after"], ["पहले", "before"], ["साथ", "with"], ["बिना", "without"], ["तक", "till"], ["भी", "also"], ["तो", "then"], ["यह", "this"], ["इस", "this"], ["एक", "one"], ["हर", "every"], ["जैसे", "e.g."], ["कोई", "any"], ["हो", "be"], ["होगा", "will be"], ["होगी", "will be"], ["होंगे", "will be"], ["गया", "done"], ["गई", "done"], ["गए", "done"], ["करें", "do"], ["करके", "by doing"], ["होने", "happening"], ["होता", "happens"], ["रहा", "ongoing"], ["रही", "ongoing"], ["किया", "done"], ["दी", "given"], ["दे", "give"], ["दें", "give"], ["आपका", "Your"], ["आपकी", "Your"], ["आपके", "Your"], ["आपको", "You"], ["हमारे", "Our"], ["हमारी", "Our"], ["हम", "We"], ["मेरा", "My"], ["मेरी", "My"], ["मेरे", "My"], ["मैं", "I"], ["हूँ", "am"], ["कि", "that"], ["क्या", "What"], ["कब", "When"], ["कैसे", "How"], ["अभी", "Now"], ["आज", "Today"], ["कम", "Less"], ["सिर्फ", "only"], ["सिर्फ़", "only"], ["ऊपर", "above"], ["नीचे", "below"], ["अंदर", "inside"], ["बाहर", "outside"], ["जाएगा", "will go"], ["आया", "came"], ["आए", "came"], ["मिले", "received"], ["मिल", "receive"], ["चलेगा", "will run"], ["बनता", "is made"], ["बनेगा", "will be made"], ["लगाए", "applied"], ["जाता", "goes"], ["जाती", "goes"], ["पड़ेगा", "will have to"], ["सकेंगे", "will be able"], ["करेंगे", "will do"], ["देंगे", "will give"], ["रहे", "stay"], ["था", "was"], ["थी", "was"], ["ने", ""], ["न", "not"], ["एवं", "and"], ["ज़िला", "District"], ["मांगा", "asked"], ["मांगते", "ask"], ["पड़े", "needed"], ["चुनकर", "by selecting"], ["बताया", "told"], ["सहमति", "Consent"], ["बंद", "closed"], ["टेस्टिंग", "testing"], ["डिस्प्ले", "Display"], ["बैटरी", "Battery"], ["टिकट", "Ticket"], ["अंक", "digits"], ["मॉडल", "Model"], ["प्रकार", "Type"], ["वाल", "with"], ["वाला", "with"], ["ये", "these"], ["सी", "which"], ["साथ।", "with."], ["धन्यवाद", "Thank you"], ["स्टॉक", "Stock"], ["बही", "Ledger"], ["मैंदीपुर", "Maindipur"], ["सुरजपुर", "Surajpur"], ["बनिकोडर", "Banikoder"], ["बाराबंकी", "Barabanki"], ["उत्तर प्रदेश", "Uttar Pradesh"], ["पोस्ट", "Post"], ["ब्लॉक", "Block"]]);
 // Full-sentence pairs (Team Language): long sentences translate whole, not word-by-word
-I18N_PAIRS.push(...[["फोन खराब है? ऑनलाइन रिपेयर बुक करें और घर बैठे स्टेटस देखें। चार्जर, कवर, ईयरफोन चाहिए? कैटलॉग देखें। सरकारी फॉर्म या ऑनलाइन सेवा? जनसेवा केंद्र पर पूछताछ भेजें।", "Phone broken? Book a repair online and track the status from home. Need a charger, cover or earphones? See the catalog. Government form or online service? Send a Janseva enquiry."], ["तीनों बिजनेस एक ही दुकान, एक ही सिस्टम में — ग्राहक को अलग-अलग जगह नहीं जाना पड़ेगा।", "All three businesses in one shop, one system — customers do not have to go to different places."], ["सभी ब्रांड की रिपेयरिंग", "Repairing for all brands"], ["सॉफ्टवेयर और IC लेवल काम", "Software and IC-level work"], ["ऑनलाइन ऑर्डर, दुकान से पिकअप", "Online order, pickup from the shop"], ["PAN कार्ड संबंधी सहायता", "PAN card assistance"], ["बिजली बिल, टिकट बुकिंग सहायता", "Electricity bill and ticket booking assistance"], ["प्रिंट, फोटो और डिजिटल सेवाएँ", "Print, photo and digital services"], ["सेवाएँ देखें", "View Services"], ["फॉर्म भरें, आपको एक", "Fill the form and you will get a"], ["मिलेगा। उसी ID और मोबाइल नंबर से स्टेटस देख सकेंगे। आपका पासवर्ड/OTP कभी नहीं मांगा जाएगा।", ". Use that ID and your mobile number to track the status. Your password/OTP will never be asked for."], ["मोबाइल कंपनी", "Mobile Brand"], ["समस्या का प्रकार", "Problem Type"], ["समस्या की जानकारी", "Problem Details"], ["फोन का रंग", "Phone Colour"], ["फ़ोन का रंग", "Phone Colour"], ["फोन की हालत", "Phone Condition"], ["पहले से कोई खराबी?", "Any existing damage?"], ["साथ में क्या दे रहे हैं?", "What are you giving with the phone?"], ["कब तक चाहिए? (अनुमानित)", "When do you need it by? (estimated)"], ["मैं सहमत हूँ कि दुकान मेरे फोन की जाँच/टेस्टिंग करे। मेरा पासवर्ड/OTP कभी नहीं मांगा जाएगा।", "I agree that the shop may check/test my phone. My password/OTP will never be asked for."], ["पहले अनुमानित खर्च बताएं — मेरी मंजूरी के बिना रिपेयर शुरू न करें।", "Tell me the estimated cost first — do not start the repair without my approval."], ["फोन कैसे देंगे?", "How will you give the phone?"], ["दुकान पर जमा करेंगे", "Will drop it at the shop"], ["घर से पिकअप", "Pickup from home"], ["पसंदीदा तारीख", "Preferred Date"], ["आम रिपेयर और अनुमानित खर्च", "Common Repairs and Estimated Cost"], ["जाँच के बाद", "After Checking"], ["* ये सिर्फ अनुमान है। पक्का खर्च फोन की जाँच के बाद बताया जाएगा, आपकी मंजूरी के बिना काम शुरू नहीं होगा।", "* This is only an estimate. The final cost will be told after checking the phone, and work will not start without your approval."], ["आपकी सुरक्षा:", "Your Safety:"], ["हम कभी आपका फोन पासवर्ड, OTP या निजी डेटा नहीं मांगते। टेस्टिंग के लिए ज़रूरत पड़े तो आपकी सहमति से ही होगा।", "We never ask for your phone password, OTP or private data. Testing will be done only with your consent, if needed."], ["Repair ID (जैसे REP-2026-00001) और बुकिंग वाला मोबाइल नंबर डालें।", "Enter the Repair ID (e.g. REP-2026-00001) and the mobile number used for booking."], ["पसंद करें, ऑर्डर भेजें — दुकान से कॉल करके कन्फर्म किया जाएगा। पेमेंट कन्फर्म होने के बाद ही होगा (Cash/UPI, दुकान पर)।", "Choose and send your order — the shop will call to confirm. Payment is only after confirmation (Cash/UPI, at the shop)."], ["सेवा चुनकर पूछताछ भेजें, दुकान से संपर्क किया जाएगा। सरकारी शुल्क और सेवा शुल्क काम शुरू होने से पहले साफ बताया जाएगा।", "Choose a service and send an enquiry; the shop will contact you. The government fee and service charge will be told clearly before the work starts."], ["सेवा के लिए पूछताछ भेजें", "Send an Enquiry for a Service"], ["कौन सी सेवा चाहिए?", "Which service do you need?"], ["कुछ और बताना है?", "Anything else to tell us?"], ["पूछताछ भेजें", "Send Enquiry"], ["जनसेवा आवेदन का स्टेटस देखें", "Track Janseva Application Status"], ["पूछताछ पर मिला Application ID (जैसे JAN-2026-00001) और मोबाइल नंबर डालें।", "Enter the Application ID received on enquiry (e.g. JAN-2026-00001) and your mobile number."], ["हमें क्यों चुनें?", "Why Choose Us?"], ["हर फोन का Repair ID और पूरा रिकॉर्ड, बिल के साथ।", "Every phone gets a Repair ID and a complete record, with the bill."], ["लाइव स्टेटस", "Live Status"], ["घर बैठे देखें फोन कहाँ तक बना, बार-बार कॉल नहीं।", "See from home how far your phone repair has reached — no repeated calls."], ["पहले खर्च, फिर काम", "Cost First, Then Work"], ["जाँच के बाद खर्च बताया जाता है, मंजूरी आपकी।", "The cost is told after checking; the approval is yours."], ["वारंटी के साथ", "With Warranty"], ["लगाए गए पार्ट्स पर वारंटी की जानकारी बिल पर।", "Warranty information for fitted parts is on the bill."], ["हमारी दुकान मैंदीपुर / सुरजपुर / बनिकोडर, ज़िला बाराबंकी क्षेत्र में मोबाइल रिपेयरिंग, मोबाइल एक्सेसरीज और जनसेवा ऑनलाइन सेवाएँ एक ही जगह देती है। हर रिपेयर का डिजिटल जॉब कार्ड बनता है, खर्च जाँच के बाद आपकी मंजूरी से तय होता है, और आप घर बैठे Repair ID से स्टेटस देख सकते हैं।", "Our shop in the Maindipur / Surajpur / Banikoder area, District Barabanki, provides mobile repairing, mobile accessories and Janseva online services in one place. Every repair gets a digital job card, the cost is decided with your approval after checking, and you can track the status from home with the Repair ID."], ["— सुविधा • सेवा • विश्वास। कॉल/WhatsApp:", "— Convenience • Service • Trust. Call/WhatsApp:"], ["आम सवाल-जवाब (FAQ)", "Frequently Asked Questions (FAQ)"], ["ग्राहकों के सबसे आम सवालों के सीधे जवाब।", "Straight answers to customers' most common questions."], ["रिपेयर का खर्च पहले कैसे पता चलेगा?", "How will I know the repair cost in advance?"], ["फोन की जाँच के बाद अनुमानित खर्च बताया जाता है। आपकी मंजूरी के बिना रिपेयर शुरू नहीं होता। बुकिंग फॉर्म में यह विकल्प पहले से चुना रहता है।", "The estimated cost is told after checking the phone. Repair does not start without your approval. This option is already selected in the booking form."], ["मेरा फोन बन गया या नहीं, कैसे जानूं?", "How do I know whether my phone is repaired or not?"], ["बुकिंग पर मिले Repair ID और अपने मोबाइल नंबर से ऊपर \"रिपेयर स्टेटस देखें\" में देखें। जनसेवा आवेदन का स्टेटस भी Application ID से दिखता है।", "Check with the Repair ID received on booking and your mobile number in \"Track Repair Status\" above. Janseva application status is also shown with the Application ID."], ["क्या आपको मेरा फोन पासवर्ड या OTP चाहिए?", "Do you need my phone password or OTP?"], ["कभी नहीं। हम पासवर्ड, OTP या निजी डेटा नहीं मांगते। टेस्टिंग की ज़रूरत पड़े तो आपकी सहमति से ही होगी।", "Never. We do not ask for passwords, OTPs or private data. Testing will be done only with your consent, if needed."], ["एक्सेसरीज का ऑर्डर कैसे होगा, पेमेंट कब?", "How will accessories be ordered, and when is payment due?"], ["कैटलॉग से ऑर्डर भेजें, दुकान से कॉल करके कन्फर्म किया जाएगा। पेमेंट कन्फर्म होने के बाद ही होगा — Cash/UPI दुकान पर। अभी ऑनलाइन पेमेंट गेटवे नहीं है।", "Send the order from the catalog; the shop will call to confirm. Payment is only after confirmation — Cash/UPI at the shop. There is no online payment gateway yet."], ["जनसेवा में सरकारी शुल्क और सेवा शुल्क अलग क्यों?", "Why are the government fee and service charge separate in Janseva?"], ["सरकारी शुल्क सरकार/पोर्टल को जाता है, सेवा शुल्क दुकान की मेहनत का है। दोनों काम शुरू होने से पहले अलग-अलग साफ बताए जाते हैं और रसीद पर भी अलग दिखते हैं।", "The government fee goes to the government/portal; the service charge is for the shop's work. Both are told separately and clearly before the work starts, and are shown separately on the receipt."], ["दुकान कहाँ है और कब खुलती है?", "Where is the shop and when does it open?"], ["मैंदीपुर / सुरजपुर / बनिकोडर, ज़िला बाराबंकी क्षेत्र में। समय: सुबह 10 बजे – रात 9 बजे (रोज़)। सही रास्ता जानने के लिए कॉल करें: 8173993264।", "In the Maindipur / Surajpur / Banikoder area, District Barabanki. Timings: 10 AM – 9 PM (daily). Call for directions: 8173993264."], ["वारंटी, रिटर्न और नीतियाँ", "Warranty, Returns and Policies"], ["लगाए गए पार्ट्स पर वारंटी की जानकारी जॉब कार्ड/बिल पर लिखी जाती है। वारंटी उसी पार्ट/काम पर लागू होती है; गिरने, पानी या नई खराबी पर नहीं।", "Warranty information for fitted parts is written on the job card/bill. The warranty applies to that part/work only; not to drops, water or new faults."], ["रिटर्न / एक्सचेंज", "Returns / Exchange"], ["खराब/गलत प्रोडक्ट बिल के साथ दुकान पर दिखाएं", "Show the faulty/wrong product at the shop with the bill"], ["जाँच के बाद एक्सचेंज/रिफंड दुकान के नियम से", "After checking, exchange/refund will be as per shop rules"], ["इस्तेमाल किया हुआ सामान वापस नहीं होता", "Used goods are not taken back"], ["आपका नाम/मोबाइल सिर्फ बुकिंग, ऑर्डर और सेवा के लिए इस्तेमाल होता है। पासवर्ड/OTP/Aadhaar/PAN नंबर वेबसाइट पर नहीं मांगा/जमा किया जाता। डेटा किसी तीसरे को बेचा नहीं जाता।", "Your name/mobile is used only for booking, orders and services. Passwords/OTPs/Aadhaar/PAN numbers are not asked for or stored on the website. Data is not sold to any third party."], ["अनुमानित खर्च जाँच के बाद बदल सकता है", "The estimated cost may change after checking"], ["मंजूरी के बिना रिपेयर शुरू नहीं होगा", "Repair will not start without approval"], ["जनसेवा सिर्फ अधिकृत सीमा में; यह सरकारी/CSC आधिकारिक पोर्टल नहीं है", "Janseva is only within authorised limits; this is not an official government/CSC portal"], ["ऑर्डर कॉल कन्फर्म के बाद ही पक्का होगा", "The order is confirmed only after the confirmation call"], ["दुकान का पता", "Shop Address"], ["मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर, ज़िला बाराबंकी, उत्तर प्रदेश क्षेत्र — सही रास्ता जानने के लिए कॉल करें।", "Maindipur, Post Surajpur, Block Banikoder, District Barabanki, Uttar Pradesh area — call for directions."], ["सुबह 10 बजे – रात 9 बजे (रोज़)", "10 AM – 9 PM (Daily)"], ["ज़रूरी जानकारी", "Important Information"], ["यह एक निजी दुकान की वेबसाइट है, कोई सरकारी या CSC आधिकारिक पोर्टल नहीं है। जनसेवा सेवाएँ केवल अधिकृत सीमा में ही दी जाती हैं। आपका पासवर्ड/OTP कभी नहीं मांगा जाएगा।", "This is a private shop's website, not an official government or CSC portal. Janseva services are provided only within authorised limits. Your password/OTP will never be asked for."], ["क्या समस्या है, कब से है...", "What is the problem, and since when..."], ["सिर्फ रिकॉर्ड के लिए", "For record only"], ["जैसे काला, नीला", "e.g. Black, Blue"], ["जैसे पीछे का कवर टूटा है", "e.g. The back cover is broken"], ["जैसे सिर्फ फोन / चार्जर भी", "e.g. Only the phone / charger too"], ["प्रोडक्ट खोजें...", "Search products..."], ["जनसेवा: ऑनलाइन फॉर्म, PAN, बिल भुगतान — एक ही जगह", "Janseva: online forms, PAN, bill payment — one place"], ["WhatsApp करें", "WhatsApp Us"], ["Website देखें", "View Website"], ["सेवाएँ जल्द अपडेट होंगी।", "Services will be updated soon."], ["✅ ऑर्डर हो गया!", "✅ Order placed!"], ["✅ बुकिंग हो गई! आपका Repair ID है:", "✅ Booking done! Your Repair ID is:"], ["— इसे नोट कर लें, इसी से स्टेटस देखेंगे।", "— note it down; you will track the status with it."], ["✅ पूछताछ मिल गई!", "✅ Enquiry received!"], ["यह रिपेयर रद्द हो गया है। दुकान पर संपर्क करें।", "This repair has been cancelled. Please contact the shop."], ["✅ स्टेटस मिल गया", "✅ Status found"], ["पूछताछ मिली", "Enquiry Received"], ["यह आवेदन रद्द है। दुकान पर संपर्क करें।", "This application is cancelled. Please contact the shop."], ["पहली बार सेटअप है — सेटअप कोड डालकर अपना पासवर्ड बनाएँ।", "This is the first-time setup — enter the setup code and create your password."], ["सर्वर से संपर्क नहीं हो रहा:", "Could not contact the server:"], ["❌ दोनों पासवर्ड एक जैसे नहीं हैं", "❌ Both passwords do not match"], ["इंटरनेट / नेटवर्क नहीं है — सर्वर से संपर्क नहीं हुआ।", "No internet/network — could not contact the server."], ["नमस्ते, मुझे जानकारी चाहिए।", "Hello, I need some information."], ["इस दुकान का हिसाब देखें", "View this shop's account"], ["स्टॉक में कुल वस्तुएँ", "Total Items in Stock"], ["ग्राहकों से लेना बाकी (Due)", "Amount to Collect from Customers (Due)"], ["Janseva पूछताछ/Pending", "Janseva Enquiries/Pending"], ["कुल ग्राहक", "Total Customers"], ["+ नया रिपेयर कार्य", "+ New Repair Job"], ["पिछले 7 दिन की बिक्री", "Sales of the Last 7 Days"], ["⚠️ स्टॉक कम है", "⚠️ Low Stock"], ["सभी उत्पादों का स्टॉक ठीक है।", "Stock of all products is fine."], ["नाम / mobile / Repair ID", "Name / Mobile / Repair ID"], ["IMEI / Serial (रिकॉर्ड के लिए)", "IMEI / Serial (for record)"], ["पहले से खराबी", "Existing Damage"], ["साथ में मिला सामान", "Accessories Received"], ["मंजूरी की ज़रूरत नहीं", "No approval needed"], ["फ़ोन की हालत (स्क्रीन/बॉडी खराबी)", "Phone Condition (screen/body damage)"], ["पार्ट्स का खर्च (₹)", "Parts Cost (₹)"], ["लगाए गए पार्ट्स", "Parts Fitted"], ["बाद में मिला (₹)", "Received Later (₹)"], ["पार्ट्स वारंटी (दिन)", "Parts Warranty (days)"], ["स्टेटस नोट (ग्राहक को दिखेगा)", "Status Note (visible to the customer)"], ["ग्राहक का पासवर्ड/OTP कभी न लिखें।", "Never write the customer's password/OTP."], ["जैसे पार्ट आ गया है", "e.g. The part has arrived"], ["📴 ऑफ़लाइन बिल सिंक बाकी है:", "📴 Offline bills pending sync:"], ["बिल। इंटरनेट आने पर अपने आप सिंक होंगे।", "bill(s). They will sync automatically when the internet returns."], ["⚠️ एक बिल सिंक नहीं हुआ:", "⚠️ One bill did not sync:"], ["अभी सिंक करें", "Sync Now"], ["❌ स्टॉक कम है —", "❌ Low stock —"], ["स्टॉक कम है —", "Low stock —"], ["उपलब्ध है, इससे ज़्यादा बिल में नहीं जोड़ा जा सकता।", "available; more than this cannot be added to the bill."], ["उपलब्ध है, बिल में", "available, but the bill asks for"], ["माँगा गया है। मात्रा घटाकर फिर कोशिश करें।", ". Reduce the quantity and try again."], ["हाथ से वस्तु जोड़ें (सेवा/मज़दूरी/प्रिंटिंग)", "Add Item Manually (service/labour/printing)"], ["+ वस्तु जोड़ें", "+ Add Item"], ["मोबाइल (खाते के लिए)", "Mobile (for account)"], ["खरीदार GSTIN (B2B बिल हो तो)", "Buyer GSTIN (for a B2B bill)"], ["उत्पाद खोजें / बारकोड नंबर लिखकर Enter...", "Search product / type barcode number and press Enter..."], ["वस्तु का नाम", "Item Name"], ["HSN/SAC (GST हो तो)", "HSN/SAC (if GST applies)"], ["खरीद दाम / लागत ₹ (वैकल्पिक)", "Purchase price / cost ₹ (optional)"], ["15 अक्षरों का सही GSTIN डालें या खाली छोड़ें", "Enter a correct 15-character GSTIN or leave it blank"], ["खाली = आम ग्राहक (B2C)", "Blank = general customer (B2C)"], ["नहीं — आम बिल", "No — Regular Bill"], ["हाँ — GST बिल", "Yes — GST Bill"], ["राज्य के अंदर — CGST + SGST", "Within the state — CGST + SGST"], ["दूसरे राज्य — IGST", "Another state — IGST"], ["दाम में GST शामिल है", "Price includes GST"], ["दाम के ऊपर GST लगेगा", "GST will be added over the price"], ["भुगतान (विभाजित भी चलेगा)", "Payment (split payment also works)"], ["सभी खाली छोड़ें तो पूरा पैसा नकद मिला माना जाएगा। कम डालें तो बाकी खाते (Due) में जाएगा।", "If all are left blank, the full amount will be treated as received in cash. If you enter less, the balance will go to the account (Due)."], ["🧾 बिल बनाएँ + प्रिंट", "🧾 Create Bill + Print"], ["पिछले बिल", "Previous Bills"], ["बकाया मिला", "Due Received"], ["इस दुकान का उत्पाद नहीं मिला। उत्पादों में जोड़ें या हाथ से वस्तु जोड़ें।", "No product of this shop found. Add it in Products or add an item manually."], ["वस्तु का नाम और दाम डालें", "Enter the item name and price"], ["❌ IMEI वाली वस्तु की मात्रा नहीं बढ़ेगी — हर फ़ोन के लिए अलग पंक्ति जोड़ें और उसका IMEI लिखें।", "❌ Quantity of an IMEI item cannot be increased — add a separate line for each phone and write its IMEI."], ["कुल देना है", "Total Payable"], ["बिल खाली है — बाईं ओर से उत्पाद जोड़ें।", "The bill is empty — add products from the left side."], ["❌ बिल में वस्तु जोड़ें", "❌ Add an item to the bill"], ["❌ खरीदार का GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।", "❌ The buyer's GSTIN is not correct — enter a correct 15-character GSTIN or leave it blank."], ["❌ GST बिल के लिए Settings में दुकान का सही 15 अक्षरों का GSTIN डालें। GSTIN के बिना आम बिल बनेगा — GST Bill में \"नहीं\" चुनें।", "❌ For a GST bill, enter the shop's correct 15-character GSTIN in Settings. Without a GSTIN a regular bill will be made — choose \"No\" in GST Bill."], ["❌ बिल का एक उत्पाद नहीं मिला — बिल फिर से बनाएँ।", "❌ One product in the bill was not found — please create the bill again."], ["❌ दुकान बदल गई है —", "❌ The shop has changed —"], ["दूसरी दुकान का उत्पाद है। उसे हटाकर इस दुकान का उत्पाद जोड़ें।", "is a product of another shop. Remove it and add a product of this shop."], ["⏳ बिल सहेजा जा रहा है…", "⏳ Saving the bill…"], ["📴 इंटरनेट नहीं है — बिल ऑफ़लाइन सहेज हो गया, नेट आते ही सिंक होगा। प्रिंट निकल रहा है।", "📴 No internet — the bill has been saved offline and will sync when the internet returns. Printing now."], ["कितना पैसा मिला? (बकाया: ₹", "How much money was received? (Due: ₹"], ["भुगतान का तरीका लिखें: Cash / UPI / Card / Bank", "Write the payment method: Cash / UPI / Card / Bank"], ["बिल में", "in bill"], ["दिख रहा है", "Visible"], ["छुपा है", "Hidden"], ["दिख रही है", "Visible"], ["छुपी है", "Hidden"], ["खरीद दाम (₹, सिर्फ़ आपके लिए)", "Purchase Price (₹, only for you)"], ["फ़ोटो URL (चाहें तो)", "Photo URL (if you want)"], ["जैसे 6 महीने", "e.g. 6 months"], ["GST बिल के लिए", "For GST bill"], ["वेबसाइट पर दिखाएँ", "Show on Website"], ["वेबसाइट से आए ऑर्डर। कॉल करके कन्फर्म करें, फिर स्टेटस बदलें। भुगतान कन्फर्म के बाद ही Paid लिखें।", "Orders received from the website. Call to confirm, then change the status. Mark Paid only after payment is confirmed."], ["सेवाएँ (वेबसाइट पर दिखती हैं)", "Services (shown on the website)"], ["ग्राहक से मिला (₹)", "Received from Customer (₹)"], ["ग्राहक का आधार/PAN नंबर या OTP यहाँ न लिखें — सिर्फ़ काम का रिकॉर्ड रखें।", "Do not write the customer's Aadhaar/PAN number or OTP here — keep only the work record."], ["सेवा का नाम *", "Service Name *"], ["💸 खर्च (Expenses)", "💸 Expenses"], ["जैसे दुकान किराया, पार्ट्स खरीद", "e.g. Shop rent, parts purchase"], ["कुल खर्च (सभी समय):", "Total Expenses (all time):"], ["📈 रिपोर्ट — इस महीने (", "📈 Report — This Month ("], ["POS मुनाफ़ा (खरीद दाम से हिसाब)", "POS Profit (calculated from purchase price)"], ["रिपेयर मज़दूरी मुनाफ़ा", "Repair Labour Profit"], ["Janseva सेवा शुल्क", "Janseva Service Charge"], ["प्रिंटिंग कुल", "Printing Total"], ["भुगतान तरीका (POS, कुल)", "Payment Methods (POS, total)"], ["Excel में खुलने वाली फ़ाइल — बैकअप के लिए भी काम की है।", "A file that opens in Excel — also useful as a backup."], ["नोट: POS मुनाफ़ा = GST हटाकर बिक्री − असली खरीद दाम × मात्रा। रिपेयर में मज़दूरी, जनसेवा में सिर्फ़ सेवा शुल्क (सरकारी शुल्क आमदनी नहीं), प्रिंटिंग में कुल रकम (सामग्री का खर्च खर्च में जोड़ें)। स्टॉक की खरीद को खर्च में दोबारा न जोड़ें, वरना मुनाफ़ा कम दिखेगा।", "Note: POS profit = sales excluding GST − actual purchase price × quantity. In repairs it is the labour, in Janseva only the service charge (the government fee is not income), in printing the total amount (add material cost in expenses). Do not add stock purchases again in expenses, otherwise the profit will show less."], ["वस्तुओं का खरीद दाम दर्ज नहीं है — उनका मुनाफ़ा ज़्यादा दिख सकता है। उत्पाद में खरीद दाम डालें।", "item(s) have no purchase price recorded — their profit may show higher. Enter the purchase price in the product."], ["डेटा नहीं है", "No data"], ["T-Shirt, मग, उपहार, बैनर, फ़ोटो प्रिंट के ऑर्डर। बिल POS से Shop 3 चुनकर बनाएँ।", "Orders for T-shirts, mugs, gifts, banners and photo prints. Create the bill from POS by selecting Shop 3."], ["कार्य का प्रकार", "Type of Work"], ["विवरण (आकार, रंग, क्या लिखना है)", "Details (size, colour, what to write)"], ["📒 खाता — ग्राहक बकाया बही", "📒 Account — Customer Due Ledger"], ["बकाया वाले ग्राहक", "Customers with Due"], ["खाता एंट्री नहीं है। बिल / रिपेयर / जनसेवा / प्रिंटिंग में मोबाइल डालने से खाता बनता है।", "No account entries yet. An account is created when a mobile number is entered in a bill / repair / Janseva / printing order."], ["जमा इतिहास (बिल भुगतान)", "Payment History (bill payments)"], ["जमा रिकॉर्ड नहीं है (पुराने बिल)।", "No payment record (old bill)."], ["खाता विवरण प्रिंट", "Print Account Statement"], ["GST बिल (इस महीने)", "GST Bills (this month)"], ["कुल GST (कर देयता, ITC से पहले)", "Total GST (tax liability, before ITC)"], ["B2B (खरीदार GSTIN वाले):", "B2B (with buyer GSTIN):"], ["B2C (आम ग्राहक):", "B2C (general customers):"], ["इस महीने GST बिल नहीं है। POS में GST बिल चालू करें, Settings में दुकान का GSTIN डालें।", "No GST bill this month. Turn on GST bill in POS and enter the shop GSTIN in Settings."], ["इस सिस्टम में खरीद के GST बिल दर्ज नहीं होते", "Purchase GST bills are not recorded in this system"], [", इसलिए ITC यहाँ नहीं दिखेगा — CA / GST पोर्टल पर GSTR-2B से मिलान करके भरें।", ", so ITC will not show here — fill it by matching GSTR-2B on the CA / GST portal."], ["⚠️ सच्ची जानकारी", "⚠️ Important Information"], ["यह रिपोर्ट सिर्फ़ आपके बिल डेटा का सारांश है —", "This report is only a summary of your bill data —"], ["GST रिटर्न फ़ाइल नहीं हुआ है", "the GST return has not been filed"], [". GSTR-1/GSTR-3B असल में GST पोर्टल (gst.gov.in) पर या CA के द्वारा फ़ाइल होता है। E-Invoice (IRN) और E-Way Bill के लिए अधिकृत सरकारी पोर्टल/API चाहिए — यह सिस्टम नकली IRN/QR नहीं बनाता। GST हर दुकान पर अनिवार्य नहीं है; पंजीकरण हो तभी GST बिल बनाएँ।", ". GSTR-1/GSTR-3B is actually filed on the GST portal (gst.gov.in) or through a CA. E-Invoice (IRN) and E-Way Bill need an authorised government portal/API — this system does not create fake IRNs/QR codes. GST is not mandatory for every shop; create GST bills only if registered."], ["इस महीने GST बिल नहीं है", "No GST bill this month"], ["GSTR-1 तैयारी डेटा — रिटर्न फ़ाइल नहीं है", "GSTR-1 preparation data — not a filed return"], ["दुकान की जानकारी (वेबसाइट पर दिखेगी)", "Shop Information (shown on the website)"], ["दुकान का नाम", "Shop Name"], ["UPI ID (चाहें तो)", "UPI ID (if you want)"], ["डिफ़ॉल्ट प्रिंट आकार (प्रिंट दबाते ही यह आकार खुलेगा)", "Default Print Size (this size will open when you press print)"], ["📢 चलती ऑफ़र पट्टी (मुखपृष्ठ के ऊपर चलेगी — एक पंक्ति में एक ऑफ़र)", "📢 Scrolling Offer Strip (runs at the top of the home page — one offer per line)"], ["एक पंक्ति में एक ऑफ़र लिखें", "Write one offer per line"], ["खाली छोड़ा तो डिफ़ॉल्ट ऑफ़र चलेंगे। सहेजते ही मुखपृष्ठ पर बदल जाएगा।", "If left blank, the default offers will run. It will change on the home page as soon as you save."], ["🏬 तीन दुकानें + GST Setting", "🏬 Three Shops + GST Settings"], ["एक ही दुकान के तीन विभाग हैं — हर विभाग का नाम, GSTIN और GST बिल चालू/बंद अलग रखें। GST पंजीकरण न हो तो GST बंद रखें — आम बिल बनेगा।", "Keep each shop's name, GSTIN and GST bill on/off separately. If there is no GST registration, keep GST off — a regular bill will be made."], ["दुकान सेटिंग सहेजें", "Save Shop Settings"], ["पासवर्ड बदलें", "Change Password"], ["पुराना पासवर्ड", "Old Password"], ["नया पासवर्ड (कम से कम 8 अक्षर)", "New Password (at least 8 characters)"], ["डेमो उत्पाद/सेवाएँ सिर्फ़ दिखाने के लिए हैं। असली डेटा डालने के बाद डेमो हटा दें।", "Demo products/services are only for display. Remove the demo after entering real data."], ["डेमो डेटा डालें", "Add Demo Data"], ["डेमो डेटा हटाएँ", "Remove Demo Data"], ["✅ सहेज हो गया — वेबसाइट पर दिखने लगेगा", "✅ Saved — it will start showing on the website"], ["का GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।", "'s GSTIN is not correct — enter a correct 15-character GSTIN or leave it blank."], ["पर GST चालू करने के लिए सही GSTIN डालें, या GST बंद रखें।", "— enter a correct GSTIN to turn on GST, or keep GST off."], ["आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।", "Your request could not be submitted. Please try again."], ["बहुत ज़्यादा अनुरोध आए हैं। कृपया कुछ देर बाद कोशिश करें।", "Too many requests have been received. Please try again after some time."], ["बिल का एक उत्पाद नहीं मिला — बिल फिर से बनाएँ।", "One product in the bill was not found — please create the bill again."], ["GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।", "The GSTIN is not correct — enter a correct 15-character GSTIN or leave it blank."], ["खरीदार का GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।", "The buyer's GSTIN is not correct — enter a correct 15-character GSTIN or leave it blank."], ["बिल में कम से कम एक वस्तु जोड़ें", "Add at least one item to the bill"], ["सही वस्तु जोड़ें", "Add a correct item"], ["डेटा बहुत बड़ा है", "The data is too large"], ["गलत डेटा", "Incorrect data"], ["एडमिन लॉगिन चाहिए", "Admin login is required"], ["नाम और सही मोबाइल नंबर ज़रूरी है", "Name and a correct mobile number are required"], ["जाँच/टेस्टिंग की सहमति ज़रूरी है", "Consent for checking/testing is required"], ["बहुत ज़्यादा कोशिश — थोड़ी देर बाद करें", "Too many attempts — try again after some time"], ["बहुत ज़्यादा कोशिश — 10 मिनट बाद करें", "Too many attempts — try again after 10 minutes"], ["Repair ID या मोबाइल नंबर गलत है", "The Repair ID or mobile number is incorrect"], ["Application ID या मोबाइल नंबर गलत है", "The Application ID or mobile number is incorrect"], ["नाम, मोबाइल और कम से कम एक उत्पाद ज़रूरी है", "Name, mobile and at least one product are required"], ["उत्पाद नहीं मिला", "Product not found"], ["सेटअप कोड गलत है", "The setup code is incorrect"], ["एडमिन पहले से सेट है। लॉगिन करें।", "Admin is already set up. Please log in."], ["पासवर्ड कम से कम 8 अक्षर का रखें", "Keep the password at least 8 characters long"], ["5 बार गलत पासवर्ड — 15 मिनट बाद कोशिश करें", "Wrong password 5 times — try again after 15 minutes"], ["पहले एडमिन सेटअप करें", "Set up the admin first"], ["पासवर्ड गलत है", "The password is incorrect"], ["पुराना पासवर्ड गलत है", "The old password is incorrect"], ["नया पासवर्ड कम से कम 8 अक्षर का रखें", "Keep the new password at least 8 characters long"], ["उत्पाद का नाम ज़रूरी है", "Product name is required"], ["रिपेयर नहीं मिला", "Repair not found"], ["नाम और मोबाइल ज़रूरी है", "Name and mobile are required"], ["बिल नहीं मिला", "Bill not found"], ["प्रिंटिंग ऑर्डर नहीं मिला", "Printing order not found"], ["सेवा का नाम ज़रूरी है", "Service name is required"], ["आवेदन नहीं मिला", "Application not found"], ["खर्च का नाम और रकम ज़रूरी है", "Expense name and amount are required"], ["ऑर्डर नहीं मिला", "Order not found"], ["अज्ञात अनुरोध", "Unknown request"], ["सेटअप बंद है: सर्वर पर SETUP_CODE सेट नहीं है।", "Setup is disabled: SETUP_CODE is not configured on the server."], ["सेटअप बंद है: सर्वर पर AUTH_SECRET सेट नहीं है।", "Setup is disabled: AUTH_SECRET is not configured on the server."], ["एडमिन लॉगिन बंद है: सर्वर पर AUTH_SECRET सेट नहीं है।", "Admin login is disabled: AUTH_SECRET is not configured on the server."], ["बहुत ज़्यादा गलत सेटअप कोड। कृपया 15 मिनट बाद फिर कोशिश करें।", "Too many wrong setup codes. Please try again after 15 minutes."], ["चालू रिपेयर", "Active Repairs"], ["आवेदन / पूछताछ", "Applications / Enquiries"], ["कस्टम प्रिंटिंग", "Custom Printing"], ["डेटा डाउनलोड (CSV)", "Data Download (CSV)"], ["बिल CSV", "Bills CSV"], ["रिपेयर CSV", "Repairs CSV"], ["ग्राहक CSV", "Customers CSV"], ["GSTR-1 डेटा CSV", "GSTR-1 Data CSV"], ["GSTR-1 डेटा JSON", "GSTR-1 Data JSON"], ["बाहरी कर योग्य आपूर्ति", "Outward Taxable Supplies"], ["कर योग्य", "Taxable"], ["उप-कुल", "Subtotal"], ["छूट", "Discount"], ["श्रेणी", "Category"], ["तकनीशियन", "Technician"], ["मज़दूरी शुल्क", "Labour Charge"], ["प्रिंट आकार", "Print Format"], ["बिल नंबर", "Bill No"], ["ऑर्डर नंबर", "Order No"], ["गोपनीयता नीति", "Privacy Policy"], ["नियम व शर्तें", "Terms"], ["त्वरित लिंक", "Quick Links"], ["मोबाइल नेविगेशन", "Mobile navigation"], ["टैगलाइन", "Tagline"], ["फ़ोन नंबर", "Phone Number"], ["WhatsApp नंबर", "WhatsApp Number"], ["चार्जिंग समस्या", "Charging Issue"], ["नेटवर्क / SIM", "Network / SIM"], ["पानी से खराबी", "Water Damage"], ["सॉफ्टवेयर / हैंग", "Software / Hang"], ["कैमरा", "Camera"], ["थर्मल", "Thermal"], ["संदर्भ", "Reference"], ["विवरण", "Detail"], ["मात्रा", "Quantity"], ["वस्तुएँ", "Items"], ["नकद", "Cash"], ["विभाजित", "Split"], ["खर्च", "Expenses"], ["रिपेयर", "Repairs"], ["बिल", "Bills"], ["ऑफ़र", "Offers"], ["उपहार", "Gifts"], ["रद्द", "Cancel"], ["समस्या", "Issue"], ["खराबी", "Damage"], ["हैंग", "Hang"], ["मूल्य", "Value"], ["कर", "Tax"], ["नंबर", "No"], ["नवीनीकृत", "Refurbished"], ["जॉब कार्ड", "Job Cards"], ["सुपर एडमिन", "Super Admin"], ["लोगो", "Logo"], ["प्राप्त हुआ", "Received"], ["जाँच चल रही है", "Under Inspection"], ["पार्ट्स का इंतज़ार", "Waiting for Parts"], ["रिपेयर चल रहा है", "Repair in Progress"], ["रिपेयर हो गया", "Repaired"], ["गुणवत्ता जाँच", "Quality Check"], ["लेने के लिए तैयार", "Ready for Pickup"], ["दे दिया गया", "Delivered"], ["दस्तावेज़ बाकी हैं", "Documents Pending"], ["प्रक्रिया चल रही है", "Processing"], ["जमा हो गया", "Submitted"], ["पूरा हो गया", "Completed"], ["नया ऑर्डर", "New Order"], ["कन्फर्म हो गया", "Confirmed"], ["दस्तावेज़ मिले", "Documents Received"], ["प्रक्रिया में है", "In Process"], ["आवेदन जमा", "Application Submitted"], ["ऑर्डर मिला", "Order Received"], ["डिज़ाइन तैयार", "Design Ready"], ["प्रिंटिंग चल रही है", "Printing in Progress"], ["तैयार है", "Ready"], ["दे दिया", "Delivered"], ["स्क्रीन ठीक है", "Screen is OK"], ["स्क्रीन पर खरोंच/दरार", "Scratch/crack on screen"], ["बॉडी खराब है", "Body damage"], ["फ़ोन बंद है / चालू नहीं होता", "Phone is dead / does not turn on"], ["पानी गिरा था", "Water damage"], ["शुरू", "start"], ["कभी", "never"], ["उसी", "the same"], ["विकल्प", "option"], ["लाइव", "Live"], ["रिटर्न", "Return"], ["रिफंड", "refund"], ["पोर्टल", "portal"], ["सरकार", "government"], ["मेहनत", "hard work"], ["अलग", "separate"], ["नियम", "rules"], ["बेचा", "sold"], ["सकता", "can"], ["सुविधा", "convenience"], ["विश्वास", "trust"], ["सबसे", "most"], ["सवालों", "questions"], ["सीधे", "straight"], ["खुलती", "opens"], ["उपलब्ध", "available"], ["केवल", "only"], ["ज़्यादा", "more"], ["मज़दूरी", "labour"], ["हाँ", "Yes"], ["शामिल", "included"], ["विभाजित", "split"], ["नकद", "cash"], ["छुपा", "hidden"], ["छुपी", "hidden"], ["मुनाफ़ा", "profit"], ["फ़ाइल", "file"], ["बैकअप", "backup"], ["सामग्री", "material"], ["आमदनी", "income"], ["दोबारा", "again"], ["वरना", "otherwise"], ["मग", "mug"], ["बैनर", "banner"], ["एंट्री", "entry"], ["पुराने", "old"], ["देयता", "liability"], ["इसलिए", "therefore"], ["मिलान", "matching"], ["सच्ची", "true"], ["असल", "actually"], ["द्वारा", "by"], ["नकली", "fake"], ["अनिवार्य", "mandatory"], ["तैयारी", "preparation"], ["दिखेगी", "will be shown"], ["पट्टी", "strip"], ["चलती", "scrolling"], ["सेटिंग", "settings"], ["पुराना", "old"], ["हटेगा", "will be deleted"], ["हिसाब", "account"], ["वस्तुओं", "items"], ["बचा", "left"], ["बारकोड", "barcode"], ["लागत", "cost"], ["अक्षरों", "characters"], ["छोड़ें", "leave"], ["दूसरे", "other"], ["बाईं", "left"], ["ओर", "side"], ["बढ़ेगी", "will increase"], ["उसका", "its"], ["उसे", "it"], ["हटाकर", "remove and"], ["सहेजा", "saved"], ["कितना", "how much"], ["लिखना", "to write"], ["रखें", "keep"], ["दिखाने", "to show"], ["डालने", "entering"], ["दस्तावेज़", "documents"], ["प्रक्रिया", "process"], ["रेल", "rail"], ["बस", "bus"], ["बैंकिंग", "banking"], ["निकालना", "withdrawal"], ["वोटर", "voter"], ["राशन", "ration"], ["नौकरी", "jobs"], ["योजना", "schemes"], ["परीक्षा", "exams"], ["डाउनलोड", "download"], ["पासपोर्ट", "passport"], ["कृपया", "please"], ["प्रतीक्षा", "wait"], ["सफलतापूर्वक", "successfully"], ["स्वागत", "welcome"], ["भाषा", "language"], ["ज़रूरी", "important"], ["नेटवर्क", "network"], ["जल्द", "soon"], ["अपडेट", "updated"], ["होंगी", "will be"], ["इसे", "this"], ["लें", "take"], ["इसी", "this"], ["देखेंगे", "will see"], ["मिली", "received"], ["पहली", "first"], ["हैं", "are"], ["हिंदी", "Hindi"], ["कार्य", "work"], ["प्रकार", "type"], ["जानकारी", "details"], ["हालत", "condition"], ["रंग", "colour"], ["कंपनी", "brand"]]);
+I18N_PAIRS.push(...[["फोन खराब है? ऑनलाइन रिपेयर बुक करें और घर बैठे स्टेटस देखें। चार्जर, कवर, ईयरफोन चाहिए? कैटलॉग देखें। सरकारी फॉर्म या ऑनलाइन सेवा? जनसेवा केंद्र पर पूछताछ भेजें।", "Phone broken? Book a repair online and track the status from home. Need a charger, cover or earphones? See the catalog. Government form or online service? Send a Janseva enquiry."], ["तीनों बिजनेस एक ही दुकान, एक ही सिस्टम में — ग्राहक को अलग-अलग जगह नहीं जाना पड़ेगा।", "All three businesses in one shop, one system — customers do not have to go to different places."], ["सभी ब्रांड की रिपेयरिंग", "Repairing for all brands"], ["सॉफ्टवेयर और IC लेवल काम", "Software and IC-level work"], ["ऑनलाइन ऑर्डर, दुकान से पिकअप", "Online order, pickup from the shop"], ["PAN कार्ड संबंधी सहायता", "PAN card assistance"], ["बिजली बिल, टिकट बुकिंग सहायता", "Electricity bill and ticket booking assistance"], ["प्रिंट, फोटो और डिजिटल सेवाएँ", "Print, photo and digital services"], ["सेवाएँ देखें", "View Services"], ["फॉर्म भरें, आपको एक", "Fill the form and you will get a"], ["मिलेगा। उसी ID और मोबाइल नंबर से स्टेटस देख सकेंगे। आपका पासवर्ड/OTP कभी नहीं मांगा जाएगा।", ". Use that ID and your mobile number to track the status. Your password/OTP will never be asked for."], ["मोबाइल कंपनी", "Mobile Brand"], ["समस्या का प्रकार", "Problem Type"], ["समस्या की जानकारी", "Problem Details"], ["फोन का रंग", "Phone Colour"], ["फ़ोन का रंग", "Phone Colour"], ["फोन की हालत", "Phone Condition"], ["पहले से कोई खराबी?", "Any existing damage?"], ["साथ में क्या दे रहे हैं?", "What are you giving with the phone?"], ["कब तक चाहिए? (अनुमानित)", "When do you need it by? (estimated)"], ["मैं सहमत हूँ कि दुकान मेरे फोन की जाँच/टेस्टिंग करे। मेरा पासवर्ड/OTP कभी नहीं मांगा जाएगा।", "I agree that the shop may check/test my phone. My password/OTP will never be asked for."], ["पहले अनुमानित खर्च बताएं — मेरी मंजूरी के बिना रिपेयर शुरू न करें।", "Tell me the estimated cost first — do not start the repair without my approval."], ["फोन कैसे देंगे?", "How will you give the phone?"], ["दुकान पर जमा करेंगे", "Will drop it at the shop"], ["घर से पिकअप", "Pickup from home"], ["पसंदीदा तारीख", "Preferred Date"], ["आम रिपेयर और अनुमानित खर्च", "Common Repairs and Estimated Cost"], ["जाँच के बाद", "After Checking"], ["* ये सिर्फ अनुमान है। पक्का खर्च फोन की जाँच के बाद बताया जाएगा, आपकी मंजूरी के बिना काम शुरू नहीं होगा।", "* This is only an estimate. The final cost will be told after checking the phone, and work will not start without your approval."], ["आपकी सुरक्षा:", "Your Safety:"], ["हम कभी आपका फोन पासवर्ड, OTP या निजी डेटा नहीं मांगते। टेस्टिंग के लिए ज़रूरत पड़े तो आपकी सहमति से ही होगा।", "We never ask for your phone password, OTP or private data. Testing will be done only with your consent, if needed."], ["Repair ID (जैसे REP-2026-00001) और बुकिंग वाला मोबाइल नंबर डालें।", "Enter the Repair ID (e.g. REP-2026-00001) and the mobile number used for booking."], ["पसंद करें, ऑर्डर भेजें — दुकान से कॉल करके कन्फर्म किया जाएगा। पेमेंट कन्फर्म होने के बाद ही होगा (Cash/UPI, दुकान पर)।", "Choose and send your order — the shop will call to confirm. Payment is only after confirmation (Cash/UPI, at the shop)."], ["सेवा चुनकर पूछताछ भेजें, दुकान से संपर्क किया जाएगा। सरकारी शुल्क और सेवा शुल्क काम शुरू होने से पहले साफ बताया जाएगा।", "Choose a service and send an enquiry; the shop will contact you. The government fee and service charge will be told clearly before the work starts."], ["सेवा के लिए पूछताछ भेजें", "Send an Enquiry for a Service"], ["कौन सी सेवा चाहिए?", "Which service do you need?"], ["कुछ और बताना है?", "Anything else to tell us?"], ["पूछताछ भेजें", "Send Enquiry"], ["जनसेवा आवेदन का स्टेटस देखें", "Track Janseva Application Status"], ["पूछताछ पर मिला Application ID (जैसे JAN-2026-00001) और मोबाइल नंबर डालें।", "Enter the Application ID received on enquiry (e.g. JAN-2026-00001) and your mobile number."], ["हमें क्यों चुनें?", "Why Choose Us?"], ["हर फोन का Repair ID और पूरा रिकॉर्ड, बिल के साथ।", "Every phone gets a Repair ID and a complete record, with the bill."], ["लाइव स्टेटस", "Live Status"], ["घर बैठे देखें फोन कहाँ तक बना, बार-बार कॉल नहीं।", "See from home how far your phone repair has reached — no repeated calls."], ["पहले खर्च, फिर काम", "Cost First, Then Work"], ["जाँच के बाद खर्च बताया जाता है, मंजूरी आपकी।", "The cost is told after checking; the approval is yours."], ["वारंटी के साथ", "With Warranty"], ["लगाए गए पार्ट्स पर वारंटी की जानकारी बिल पर।", "Warranty information for fitted parts is on the bill."], ["हमारी दुकान मैंदीपुर / सुरजपुर / बनिकोडर, ज़िला बाराबंकी क्षेत्र में मोबाइल रिपेयरिंग, मोबाइल एक्सेसरीज और जनसेवा ऑनलाइन सेवाएँ एक ही जगह देती है। हर रिपेयर का डिजिटल जॉब कार्ड बनता है, खर्च जाँच के बाद आपकी मंजूरी से तय होता है, और आप घर बैठे Repair ID से स्टेटस देख सकते हैं।", "Our shop in the Maindipur / Surajpur / Banikoder area, District Barabanki, provides mobile repairing, mobile accessories and Janseva online services in one place. Every repair gets a digital job card, the cost is decided with your approval after checking, and you can track the status from home with the Repair ID."], ["— सुविधा • सेवा • विश्वास। कॉल/WhatsApp:", "— Convenience • Service • Trust. Call/WhatsApp:"], ["आम सवाल-जवाब (FAQ)", "Frequently Asked Questions (FAQ)"], ["ग्राहकों के सबसे आम सवालों के सीधे जवाब।", "Straight answers to customers' most common questions."], ["रिपेयर का खर्च पहले कैसे पता चलेगा?", "How will I know the repair cost in advance?"], ["फोन की जाँच के बाद अनुमानित खर्च बताया जाता है। आपकी मंजूरी के बिना रिपेयर शुरू नहीं होता। बुकिंग फॉर्म में यह विकल्प पहले से चुना रहता है।", "The estimated cost is told after checking the phone. Repair does not start without your approval. This option is already selected in the booking form."], ["मेरा फोन बन गया या नहीं, कैसे जानूं?", "How do I know whether my phone is repaired or not?"], ["बुकिंग पर मिले Repair ID और अपने मोबाइल नंबर से ऊपर \"रिपेयर स्टेटस देखें\" में देखें। जनसेवा आवेदन का स्टेटस भी Application ID से दिखता है।", "Check with the Repair ID received on booking and your mobile number in \"Track Repair Status\" above. Janseva application status is also shown with the Application ID."], ["क्या आपको मेरा फोन पासवर्ड या OTP चाहिए?", "Do you need my phone password or OTP?"], ["कभी नहीं। हम पासवर्ड, OTP या निजी डेटा नहीं मांगते। टेस्टिंग की ज़रूरत पड़े तो आपकी सहमति से ही होगी।", "Never. We do not ask for passwords, OTPs or private data. Testing will be done only with your consent, if needed."], ["एक्सेसरीज का ऑर्डर कैसे होगा, पेमेंट कब?", "How will accessories be ordered, and when is payment due?"], ["कैटलॉग से ऑर्डर भेजें, दुकान से कॉल करके कन्फर्म किया जाएगा। पेमेंट कन्फर्म होने के बाद ही होगा — Cash/UPI दुकान पर। अभी ऑनलाइन पेमेंट गेटवे नहीं है।", "Send the order from the catalog; the shop will call to confirm. Payment is only after confirmation — Cash/UPI at the shop. There is no online payment gateway yet."], ["जनसेवा में सरकारी शुल्क और सेवा शुल्क अलग क्यों?", "Why are the government fee and service charge separate in Janseva?"], ["सरकारी शुल्क सरकार/पोर्टल को जाता है, सेवा शुल्क दुकान की मेहनत का है। दोनों काम शुरू होने से पहले अलग-अलग साफ बताए जाते हैं और रसीद पर भी अलग दिखते हैं।", "The government fee goes to the government/portal; the service charge is for the shop's work. Both are told separately and clearly before the work starts, and are shown separately on the receipt."], ["दुकान कहाँ है और कब खुलती है?", "Where is the shop and when does it open?"], ["मैंदीपुर / सुरजपुर / बनिकोडर, ज़िला बाराबंकी क्षेत्र में। समय: सुबह 10 बजे – रात 9 बजे (रोज़)। सही रास्ता जानने के लिए कॉल करें: 8173993264।", "In the Maindipur / Surajpur / Banikoder area, District Barabanki. Timings: 10 AM – 9 PM (daily). Call for directions: 8173993264."], ["वारंटी, रिटर्न और नीतियाँ", "Warranty, Returns and Policies"], ["लगाए गए पार्ट्स पर वारंटी की जानकारी जॉब कार्ड/बिल पर लिखी जाती है। वारंटी उसी पार्ट/काम पर लागू होती है; गिरने, पानी या नई खराबी पर नहीं।", "Warranty information for fitted parts is written on the job card/bill. The warranty applies to that part/work only; not to drops, water or new faults."], ["रिटर्न / एक्सचेंज", "Returns / Exchange"], ["खराब/गलत प्रोडक्ट बिल के साथ दुकान पर दिखाएं", "Show the faulty/wrong product at the shop with the bill"], ["जाँच के बाद एक्सचेंज/रिफंड दुकान के नियम से", "After checking, exchange/refund will be as per shop rules"], ["इस्तेमाल किया हुआ सामान वापस नहीं होता", "Used goods are not taken back"], ["आपका नाम/मोबाइल सिर्फ बुकिंग, ऑर्डर और सेवा के लिए इस्तेमाल होता है। पासवर्ड/OTP/Aadhaar/PAN नंबर वेबसाइट पर नहीं मांगा/जमा किया जाता। डेटा किसी तीसरे को बेचा नहीं जाता।", "Your name/mobile is used only for booking, orders and services. Passwords/OTPs/Aadhaar/PAN numbers are not asked for or stored on the website. Data is not sold to any third party."], ["अनुमानित खर्च जाँच के बाद बदल सकता है", "The estimated cost may change after checking"], ["मंजूरी के बिना रिपेयर शुरू नहीं होगा", "Repair will not start without approval"], ["जनसेवा सिर्फ अधिकृत सीमा में; यह सरकारी/CSC आधिकारिक पोर्टल नहीं है", "Janseva is only within authorised limits; this is not an official government/CSC portal"], ["ऑर्डर कॉल कन्फर्म के बाद ही पक्का होगा", "The order is confirmed only after the confirmation call"], ["दुकान का पता", "Shop Address"], ["मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर, ज़िला बाराबंकी, उत्तर प्रदेश क्षेत्र — सही रास्ता जानने के लिए कॉल करें।", "Maindipur, Post Surajpur, Block Banikoder, District Barabanki, Uttar Pradesh area — call for directions."], ["सुबह 10 बजे – रात 9 बजे (रोज़)", "10 AM – 9 PM (Daily)"], ["ज़रूरी जानकारी", "Important Information"], ["यह एक निजी दुकान की वेबसाइट है, कोई सरकारी या CSC आधिकारिक पोर्टल नहीं है। जनसेवा सेवाएँ केवल अधिकृत सीमा में ही दी जाती हैं। आपका पासवर्ड/OTP कभी नहीं मांगा जाएगा।", "This is a private shop's website, not an official government or CSC portal. Janseva services are provided only within authorised limits. Your password/OTP will never be asked for."], ["क्या समस्या है, कब से है...", "What is the problem, and since when..."], ["सिर्फ रिकॉर्ड के लिए", "For record only"], ["जैसे काला, नीला", "e.g. Black, Blue"], ["जैसे पीछे का कवर टूटा है", "e.g. The back cover is broken"], ["जैसे सिर्फ फोन / चार्जर भी", "e.g. Only the phone / charger too"], ["प्रोडक्ट खोजें...", "Search products..."], ["जनसेवा: ऑनलाइन फॉर्म, PAN, बिल भुगतान — एक ही जगह", "Janseva: online forms, PAN, bill payment — one place"], ["WhatsApp करें", "WhatsApp Us"], ["Website देखें", "View Website"], ["सेवाएँ जल्द अपडेट होंगी।", "Services will be updated soon."], ["✅ ऑर्डर हो गया!", "✅ Order placed!"], ["✅ बुकिंग हो गई! आपका Repair ID है:", "✅ Booking done! Your Repair ID is:"], ["— इसे नोट कर लें, इसी से स्टेटस देखेंगे।", "— note it down; you will track the status with it."], ["✅ पूछताछ मिल गई!", "✅ Enquiry received!"], ["यह रिपेयर रद्द हो गया है। दुकान पर संपर्क करें।", "This repair has been cancelled. Please contact the shop."], ["✅ स्टेटस मिल गया", "✅ Status found"], ["पूछताछ मिली", "Enquiry Received"], ["यह आवेदन रद्द है। दुकान पर संपर्क करें।", "This application is cancelled. Please contact the shop."], ["पहली बार सेटअप है — सेटअप कोड डालकर अपना पासवर्ड बनाएँ।", "This is the first-time setup — enter the setup code and create your password."], ["सर्वर से संपर्क नहीं हो रहा:", "Could not contact the server:"], ["❌ दोनों पासवर्ड एक जैसे नहीं हैं", "❌ Both passwords do not match"], ["इंटरनेट / नेटवर्क नहीं है — सर्वर से संपर्क नहीं हुआ।", "No internet/network — could not contact the server."], ["नमस्ते, मुझे जानकारी चाहिए।", "Hello, I need some information."], ["इस दुकान का हिसाब देखें", "View this shop's account"], ["स्टॉक में कुल वस्तुएँ", "Total Items in Stock"], ["ग्राहकों से लेना बाकी (Due)", "Amount to Collect from Customers (Due)"], ["Janseva पूछताछ/Pending", "Janseva Enquiries/Pending"], ["कुल ग्राहक", "Total Customers"], ["+ नया रिपेयर कार्य", "+ New Repair Job"], ["पिछले 7 दिन की बिक्री", "Sales of the Last 7 Days"], ["⚠️ स्टॉक कम है", "⚠️ Low Stock"], ["सभी उत्पादों का स्टॉक ठीक है।", "Stock of all products is fine."], ["नाम / mobile / Repair ID", "Name / Mobile / Repair ID"], ["IMEI / Serial (रिकॉर्ड के लिए)", "IMEI / Serial (for record)"], ["पहले से खराबी", "Existing Damage"], ["साथ में मिला सामान", "Accessories Received"], ["मंजूरी की ज़रूरत नहीं", "No approval needed"], ["फ़ोन की हालत (स्क्रीन/बॉडी खराबी)", "Phone Condition (screen/body damage)"], ["पार्ट्स का खर्च (₹)", "Parts Cost (₹)"], ["लगाए गए पार्ट्स", "Parts Fitted"], ["बाद में मिला (₹)", "Received Later (₹)"], ["पार्ट्स वारंटी (दिन)", "Parts Warranty (days)"], ["स्टेटस नोट (ग्राहक को दिखेगा)", "Status Note (visible to the customer)"], ["ग्राहक का पासवर्ड/OTP कभी न लिखें।", "Never write the customer's password/OTP."], ["जैसे पार्ट आ गया है", "e.g. The part has arrived"], ["📴 ऑफ़लाइन बिल सिंक बाकी है:", "📴 Offline bills pending sync:"], ["बिल। इंटरनेट आने पर अपने आप सिंक होंगे।", "bill(s). They will sync automatically when the internet returns."], ["⚠️ एक बिल सिंक नहीं हुआ:", "⚠️ One bill did not sync:"], ["अभी सिंक करें", "Sync Now"], ["❌ स्टॉक कम है —", "❌ Low stock —"], ["स्टॉक कम है —", "Low stock —"], ["उपलब्ध है, इससे ज़्यादा बिल में नहीं जोड़ा जा सकता।", "available; more than this cannot be added to the bill."], ["उपलब्ध है, बिल में", "available, but the bill asks for"], ["माँगा गया है। मात्रा घटाकर फिर कोशिश करें।", ". Reduce the quantity and try again."], ["हाथ से वस्तु जोड़ें (सेवा/मज़दूरी/प्रिंटिंग)", "Add Item Manually (service/labour/printing)"], ["+ वस्तु जोड़ें", "+ Add Item"], ["मोबाइल (खाते के लिए)", "Mobile (for account)"], ["खरीदार GSTIN (B2B बिल हो तो)", "Buyer GSTIN (for a B2B bill)"],["खरीदार का राज्य (दूसरे राज्य की बिक्री हो तो)", "Buyer state (for an inter-state sale)"],["खाली = इसी राज्य की बिक्री", "Empty = sale within this state"],["दूसरे राज्य (IGST) बिल के लिए खरीदार का राज्य या GSTIN डालें।", "For an inter-state (IGST) bill, enter the buyer state or GSTIN."], ["उत्पाद खोजें / बारकोड नंबर लिखकर Enter...", "Search product / type barcode number and press Enter..."], ["वस्तु का नाम", "Item Name"], ["HSN/SAC (GST हो तो)", "HSN/SAC (if GST applies)"], ["खरीद दाम / लागत ₹ (वैकल्पिक)", "Purchase price / cost ₹ (optional)"], ["15 अक्षरों का सही GSTIN डालें या खाली छोड़ें", "Enter a correct 15-character GSTIN or leave it blank"], ["खाली = आम ग्राहक (B2C)", "Blank = general customer (B2C)"], ["नहीं — आम बिल", "No — Regular Bill"], ["हाँ — GST बिल", "Yes — GST Bill"], ["राज्य के अंदर — CGST + SGST", "Within the state — CGST + SGST"], ["दूसरे राज्य — IGST", "Another state — IGST"], ["दाम में GST शामिल है", "Price includes GST"], ["दाम के ऊपर GST लगेगा", "GST will be added over the price"], ["भुगतान (विभाजित भी चलेगा)", "Payment (split payment also works)"], ["सभी खाली छोड़ें तो पूरा पैसा नकद मिला माना जाएगा। कम डालें तो बाकी खाते (Due) में जाएगा।", "If all are left blank, the full amount will be treated as received in cash. If you enter less, the balance will go to the account (Due)."], ["🧾 बिल बनाएँ + प्रिंट", "🧾 Create Bill + Print"], ["पिछले बिल", "Previous Bills"], ["बकाया मिला", "Due Received"], ["इस दुकान का उत्पाद नहीं मिला। उत्पादों में जोड़ें या हाथ से वस्तु जोड़ें।", "No product of this shop found. Add it in Products or add an item manually."], ["वस्तु का नाम और दाम डालें", "Enter the item name and price"], ["❌ IMEI वाली वस्तु की मात्रा नहीं बढ़ेगी — हर फ़ोन के लिए अलग पंक्ति जोड़ें और उसका IMEI लिखें।", "❌ Quantity of an IMEI item cannot be increased — add a separate line for each phone and write its IMEI."], ["कुल देना है", "Total Payable"], ["बिल खाली है — बाईं ओर से उत्पाद जोड़ें।", "The bill is empty — add products from the left side."], ["❌ बिल में वस्तु जोड़ें", "❌ Add an item to the bill"], ["❌ खरीदार का GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।", "❌ The buyer's GSTIN is not correct — enter a correct 15-character GSTIN or leave it blank."], ["❌ GST बिल के लिए Settings में दुकान का सही 15 अक्षरों का GSTIN डालें। GSTIN के बिना आम बिल बनेगा — GST Bill में \"नहीं\" चुनें।", "❌ For a GST bill, enter the shop's correct 15-character GSTIN in Settings. Without a GSTIN a regular bill will be made — choose \"No\" in GST Bill."], ["❌ बिल का एक उत्पाद नहीं मिला — बिल फिर से बनाएँ।", "❌ One product in the bill was not found — please create the bill again."], ["❌ दुकान बदल गई है —", "❌ The shop has changed —"], ["दूसरी दुकान का उत्पाद है। उसे हटाकर इस दुकान का उत्पाद जोड़ें।", "is a product of another shop. Remove it and add a product of this shop."], ["⏳ बिल सहेजा जा रहा है…", "⏳ Saving the bill…"], ["📴 इंटरनेट नहीं है — बिल ऑफ़लाइन सहेज हो गया, नेट आते ही सिंक होगा। प्रिंट निकल रहा है।", "📴 No internet — the bill has been saved offline and will sync when the internet returns. Printing now."], ["कितना पैसा मिला? (बकाया: ₹", "How much money was received? (Due: ₹"], ["भुगतान का तरीका लिखें: Cash / UPI / Card / Bank", "Write the payment method: Cash / UPI / Card / Bank"], ["बिल में", "in bill"], ["दिख रहा है", "Visible"], ["छुपा है", "Hidden"], ["दिख रही है", "Visible"], ["छुपी है", "Hidden"], ["खरीद दाम (₹, सिर्फ़ आपके लिए)", "Purchase Price (₹, only for you)"], ["फ़ोटो URL (चाहें तो)", "Photo URL (if you want)"], ["जैसे 6 महीने", "e.g. 6 months"], ["GST बिल के लिए", "For GST bill"], ["वेबसाइट पर दिखाएँ", "Show on Website"], ["वेबसाइट से आए ऑर्डर। कॉल करके कन्फर्म करें, फिर स्टेटस बदलें। भुगतान कन्फर्म के बाद ही Paid लिखें।", "Orders received from the website. Call to confirm, then change the status. Mark Paid only after payment is confirmed."], ["सेवाएँ (वेबसाइट पर दिखती हैं)", "Services (shown on the website)"], ["ग्राहक से मिला (₹)", "Received from Customer (₹)"], ["ग्राहक का आधार/PAN नंबर या OTP यहाँ न लिखें — सिर्फ़ काम का रिकॉर्ड रखें।", "Do not write the customer's Aadhaar/PAN number or OTP here — keep only the work record."], ["सेवा का नाम *", "Service Name *"], ["💸 खर्च (Expenses)", "💸 Expenses"], ["जैसे दुकान किराया, पार्ट्स खरीद", "e.g. Shop rent, parts purchase"], ["कुल खर्च (सभी समय):", "Total Expenses (all time):"], ["📈 रिपोर्ट — इस महीने (", "📈 Report — This Month ("], ["POS मुनाफ़ा (खरीद दाम से हिसाब)", "POS Profit (calculated from purchase price)"], ["रिपेयर मज़दूरी मुनाफ़ा", "Repair Labour Profit"], ["Janseva सेवा शुल्क", "Janseva Service Charge"], ["प्रिंटिंग कुल", "Printing Total"], ["भुगतान तरीका (POS, कुल)", "Payment Methods (POS, total)"], ["Excel में खुलने वाली फ़ाइल — बैकअप के लिए भी काम की है।", "A file that opens in Excel — also useful as a backup."], ["नोट: POS मुनाफ़ा = GST हटाकर बिक्री − असली खरीद दाम × मात्रा। रिपेयर में मज़दूरी, जनसेवा में सिर्फ़ सेवा शुल्क (सरकारी शुल्क आमदनी नहीं), प्रिंटिंग में कुल रकम (सामग्री का खर्च खर्च में जोड़ें)। स्टॉक की खरीद को खर्च में दोबारा न जोड़ें, वरना मुनाफ़ा कम दिखेगा।", "Note: POS profit = sales excluding GST − actual purchase price × quantity. In repairs it is the labour, in Janseva only the service charge (the government fee is not income), in printing the total amount (add material cost in expenses). Do not add stock purchases again in expenses, otherwise the profit will show less."], ["वस्तुओं का खरीद दाम दर्ज नहीं है — उनका मुनाफ़ा ज़्यादा दिख सकता है। उत्पाद में खरीद दाम डालें।", "item(s) have no purchase price recorded — their profit may show higher. Enter the purchase price in the product."], ["डेटा नहीं है", "No data"], ["T-Shirt, मग, उपहार, बैनर, फ़ोटो प्रिंट के ऑर्डर। बिल POS से Shop 3 चुनकर बनाएँ।", "Orders for T-shirts, mugs, gifts, banners and photo prints. Create the bill from POS by selecting Shop 3."], ["कार्य का प्रकार", "Type of Work"], ["विवरण (आकार, रंग, क्या लिखना है)", "Details (size, colour, what to write)"], ["📒 खाता — ग्राहक बकाया बही", "📒 Account — Customer Due Ledger"], ["बकाया वाले ग्राहक", "Customers with Due"], ["खाता एंट्री नहीं है। बिल / रिपेयर / जनसेवा / प्रिंटिंग में मोबाइल डालने से खाता बनता है।", "No account entries yet. An account is created when a mobile number is entered in a bill / repair / Janseva / printing order."], ["जमा इतिहास (बिल भुगतान)", "Payment History (bill payments)"], ["जमा रिकॉर्ड नहीं है (पुराने बिल)।", "No payment record (old bill)."], ["खाता विवरण प्रिंट", "Print Account Statement"], ["GST बिल (इस महीने)", "GST Bills (this month)"], ["कुल GST (कर देयता, ITC से पहले)", "Total GST (tax liability, before ITC)"], ["B2B (खरीदार GSTIN वाले):", "B2B (with buyer GSTIN):"], ["B2C (आम ग्राहक):", "B2C (general customers):"], ["इस महीने GST बिल नहीं है। POS में GST बिल चालू करें, Settings में दुकान का GSTIN डालें।", "No GST bill this month. Turn on GST bill in POS and enter the shop GSTIN in Settings."], ["इस सिस्टम में खरीद के GST बिल दर्ज नहीं होते", "Purchase GST bills are not recorded in this system"], [", इसलिए ITC यहाँ नहीं दिखेगा — CA / GST पोर्टल पर GSTR-2B से मिलान करके भरें।", ", so ITC will not show here — fill it by matching GSTR-2B on the CA / GST portal."], ["⚠️ सच्ची जानकारी", "⚠️ Important Information"], ["यह रिपोर्ट सिर्फ़ आपके बिल डेटा का सारांश है —", "This report is only a summary of your bill data —"], ["GST रिटर्न फ़ाइल नहीं हुआ है", "the GST return has not been filed"], [". GSTR-1/GSTR-3B असल में GST पोर्टल (gst.gov.in) पर या CA के द्वारा फ़ाइल होता है। E-Invoice (IRN) और E-Way Bill के लिए अधिकृत सरकारी पोर्टल/API चाहिए — यह सिस्टम नकली IRN/QR नहीं बनाता। GST हर दुकान पर अनिवार्य नहीं है; पंजीकरण हो तभी GST बिल बनाएँ।", ". GSTR-1/GSTR-3B is actually filed on the GST portal (gst.gov.in) or through a CA. E-Invoice (IRN) and E-Way Bill need an authorised government portal/API — this system does not create fake IRNs/QR codes. GST is not mandatory for every shop; create GST bills only if registered."], ["इस महीने GST बिल नहीं है", "No GST bill this month"], ["GSTR-1 तैयारी डेटा — रिटर्न फ़ाइल नहीं है", "GSTR-1 preparation data — not a filed return"], ["दुकान की जानकारी (वेबसाइट पर दिखेगी)", "Shop Information (shown on the website)"], ["दुकान का नाम", "Shop Name"], ["UPI ID (चाहें तो)", "UPI ID (if you want)"], ["डिफ़ॉल्ट प्रिंट आकार (प्रिंट दबाते ही यह आकार खुलेगा)", "Default Print Size (this size will open when you press print)"], ["📢 चलती ऑफ़र पट्टी (मुखपृष्ठ के ऊपर चलेगी — एक पंक्ति में एक ऑफ़र)", "📢 Scrolling Offer Strip (runs at the top of the home page — one offer per line)"], ["एक पंक्ति में एक ऑफ़र लिखें", "Write one offer per line"], ["खाली छोड़ा तो डिफ़ॉल्ट ऑफ़र चलेंगे। सहेजते ही मुखपृष्ठ पर बदल जाएगा।", "If left blank, the default offers will run. It will change on the home page as soon as you save."], ["🏬 तीन दुकानें + GST Setting", "🏬 Three Shops + GST Settings"], ["एक ही दुकान के तीन विभाग हैं — हर विभाग का नाम, GSTIN और GST बिल चालू/बंद अलग रखें। GST पंजीकरण न हो तो GST बंद रखें — आम बिल बनेगा।", "Keep each shop's name, GSTIN and GST bill on/off separately. If there is no GST registration, keep GST off — a regular bill will be made."], ["दुकान सेटिंग सहेजें", "Save Shop Settings"], ["पासवर्ड बदलें", "Change Password"], ["पुराना पासवर्ड", "Old Password"], ["नया पासवर्ड (कम से कम 8 अक्षर)", "New Password (at least 8 characters)"], ["डेमो उत्पाद/सेवाएँ सिर्फ़ दिखाने के लिए हैं। असली डेटा डालने के बाद डेमो हटा दें।", "Demo products/services are only for display. Remove the demo after entering real data."], ["डेमो डेटा डालें", "Add Demo Data"], ["डेमो डेटा हटाएँ", "Remove Demo Data"], ["✅ सहेज हो गया — वेबसाइट पर दिखने लगेगा", "✅ Saved — it will start showing on the website"], ["का GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।", "'s GSTIN is not correct — enter a correct 15-character GSTIN or leave it blank."], ["पर GST चालू करने के लिए सही GSTIN डालें, या GST बंद रखें।", "— enter a correct GSTIN to turn on GST, or keep GST off."], ["आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।", "Your request could not be submitted. Please try again."], ["बहुत ज़्यादा अनुरोध आए हैं। कृपया कुछ देर बाद कोशिश करें।", "Too many requests have been received. Please try again after some time."], ["बिल का एक उत्पाद नहीं मिला — बिल फिर से बनाएँ।", "One product in the bill was not found — please create the bill again."], ["GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।", "The GSTIN is not correct — enter a correct 15-character GSTIN or leave it blank."], ["खरीदार का GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।", "The buyer's GSTIN is not correct — enter a correct 15-character GSTIN or leave it blank."], ["बिल में कम से कम एक वस्तु जोड़ें", "Add at least one item to the bill"], ["सही वस्तु जोड़ें", "Add a correct item"], ["डेटा बहुत बड़ा है", "The data is too large"], ["गलत डेटा", "Incorrect data"], ["एडमिन लॉगिन चाहिए", "Admin login is required"], ["नाम और सही मोबाइल नंबर ज़रूरी है", "Name and a correct mobile number are required"], ["जाँच/टेस्टिंग की सहमति ज़रूरी है", "Consent for checking/testing is required"], ["बहुत ज़्यादा कोशिश — थोड़ी देर बाद करें", "Too many attempts — try again after some time"], ["बहुत ज़्यादा कोशिश — 10 मिनट बाद करें", "Too many attempts — try again after 10 minutes"], ["Repair ID या मोबाइल नंबर गलत है", "The Repair ID or mobile number is incorrect"], ["Application ID या मोबाइल नंबर गलत है", "The Application ID or mobile number is incorrect"], ["नाम, मोबाइल और कम से कम एक उत्पाद ज़रूरी है", "Name, mobile and at least one product are required"], ["उत्पाद नहीं मिला", "Product not found"], ["सेटअप कोड गलत है", "The setup code is incorrect"], ["एडमिन पहले से सेट है। लॉगिन करें।", "Admin is already set up. Please log in."], ["पासवर्ड कम से कम 8 अक्षर का रखें", "Keep the password at least 8 characters long"], ["5 बार गलत पासवर्ड — 15 मिनट बाद कोशिश करें", "Wrong password 5 times — try again after 15 minutes"], ["पहले एडमिन सेटअप करें", "Set up the admin first"], ["पासवर्ड गलत है", "The password is incorrect"], ["पुराना पासवर्ड गलत है", "The old password is incorrect"], ["नया पासवर्ड कम से कम 8 अक्षर का रखें", "Keep the new password at least 8 characters long"], ["उत्पाद का नाम ज़रूरी है", "Product name is required"], ["रिपेयर नहीं मिला", "Repair not found"], ["नाम और मोबाइल ज़रूरी है", "Name and mobile are required"], ["बिल नहीं मिला", "Bill not found"], ["प्रिंटिंग ऑर्डर नहीं मिला", "Printing order not found"], ["सेवा का नाम ज़रूरी है", "Service name is required"], ["आवेदन नहीं मिला", "Application not found"], ["खर्च का नाम और रकम ज़रूरी है", "Expense name and amount are required"], ["ऑर्डर नहीं मिला", "Order not found"], ["अज्ञात अनुरोध", "Unknown request"], ["सेटअप बंद है: सर्वर पर SETUP_CODE सेट नहीं है।", "Setup is disabled: SETUP_CODE is not configured on the server."], ["सेटअप बंद है: सर्वर पर AUTH_SECRET सेट नहीं है।", "Setup is disabled: AUTH_SECRET is not configured on the server."], ["एडमिन लॉगिन बंद है: सर्वर पर AUTH_SECRET सेट नहीं है।", "Admin login is disabled: AUTH_SECRET is not configured on the server."], ["बहुत ज़्यादा गलत सेटअप कोड। कृपया 15 मिनट बाद फिर कोशिश करें।", "Too many wrong setup codes. Please try again after 15 minutes."], ["चालू रिपेयर", "Active Repairs"], ["आवेदन / पूछताछ", "Applications / Enquiries"], ["कस्टम प्रिंटिंग", "Custom Printing"], ["डेटा डाउनलोड (CSV)", "Data Download (CSV)"], ["बिल CSV", "Bills CSV"], ["रिपेयर CSV", "Repairs CSV"], ["ग्राहक CSV", "Customers CSV"], ["GSTR-1 डेटा CSV", "GSTR-1 Data CSV"], ["GSTR-1 डेटा JSON", "GSTR-1 Data JSON"], ["बाहरी कर योग्य आपूर्ति", "Outward Taxable Supplies"], ["कर योग्य", "Taxable"], ["उप-कुल", "Subtotal"], ["छूट", "Discount"], ["श्रेणी", "Category"], ["तकनीशियन", "Technician"], ["मज़दूरी शुल्क", "Labour Charge"], ["प्रिंट आकार", "Print Format"], ["बिल नंबर", "Bill No"], ["ऑर्डर नंबर", "Order No"], ["गोपनीयता नीति", "Privacy Policy"], ["नियम व शर्तें", "Terms"], ["त्वरित लिंक", "Quick Links"], ["मोबाइल नेविगेशन", "Mobile navigation"], ["टैगलाइन", "Tagline"], ["फ़ोन नंबर", "Phone Number"], ["WhatsApp नंबर", "WhatsApp Number"], ["चार्जिंग समस्या", "Charging Issue"], ["नेटवर्क / SIM", "Network / SIM"], ["पानी से खराबी", "Water Damage"], ["सॉफ्टवेयर / हैंग", "Software / Hang"], ["कैमरा", "Camera"], ["थर्मल", "Thermal"], ["संदर्भ", "Reference"], ["विवरण", "Detail"], ["मात्रा", "Quantity"], ["वस्तुएँ", "Items"], ["नकद", "Cash"], ["विभाजित", "Split"], ["खर्च", "Expenses"], ["रिपेयर", "Repairs"], ["बिल", "Bills"], ["ऑफ़र", "Offers"], ["उपहार", "Gifts"], ["रद्द", "Cancel"], ["समस्या", "Issue"], ["खराबी", "Damage"], ["हैंग", "Hang"], ["मूल्य", "Value"], ["कर", "Tax"], ["नंबर", "No"], ["नवीनीकृत", "Refurbished"], ["जॉब कार्ड", "Job Cards"], ["सुपर एडमिन", "Super Admin"], ["लोगो", "Logo"], ["प्राप्त हुआ", "Received"], ["जाँच चल रही है", "Under Inspection"], ["पार्ट्स का इंतज़ार", "Waiting for Parts"], ["रिपेयर चल रहा है", "Repair in Progress"], ["रिपेयर हो गया", "Repaired"], ["गुणवत्ता जाँच", "Quality Check"], ["लेने के लिए तैयार", "Ready for Pickup"], ["दे दिया गया", "Delivered"], ["दस्तावेज़ बाकी हैं", "Documents Pending"], ["प्रक्रिया चल रही है", "Processing"], ["जमा हो गया", "Submitted"], ["पूरा हो गया", "Completed"], ["नया ऑर्डर", "New Order"], ["कन्फर्म हो गया", "Confirmed"], ["दस्तावेज़ मिले", "Documents Received"], ["प्रक्रिया में है", "In Process"], ["आवेदन जमा", "Application Submitted"], ["ऑर्डर मिला", "Order Received"], ["डिज़ाइन तैयार", "Design Ready"], ["प्रिंटिंग चल रही है", "Printing in Progress"], ["तैयार है", "Ready"], ["दे दिया", "Delivered"], ["स्क्रीन ठीक है", "Screen is OK"], ["स्क्रीन पर खरोंच/दरार", "Scratch/crack on screen"], ["बॉडी खराब है", "Body damage"], ["फ़ोन बंद है / चालू नहीं होता", "Phone is dead / does not turn on"], ["पानी गिरा था", "Water damage"], ["शुरू", "start"], ["कभी", "never"], ["उसी", "the same"], ["विकल्प", "option"], ["लाइव", "Live"], ["रिटर्न", "Return"], ["रिफंड", "refund"], ["पोर्टल", "portal"], ["सरकार", "government"], ["मेहनत", "hard work"], ["अलग", "separate"], ["नियम", "rules"], ["बेचा", "sold"], ["सकता", "can"], ["सुविधा", "convenience"], ["विश्वास", "trust"], ["सबसे", "most"], ["सवालों", "questions"], ["सीधे", "straight"], ["खुलती", "opens"], ["उपलब्ध", "available"], ["केवल", "only"], ["ज़्यादा", "more"], ["मज़दूरी", "labour"], ["हाँ", "Yes"], ["शामिल", "included"], ["विभाजित", "split"], ["नकद", "cash"], ["छुपा", "hidden"], ["छुपी", "hidden"], ["मुनाफ़ा", "profit"], ["फ़ाइल", "file"], ["बैकअप", "backup"], ["सामग्री", "material"], ["आमदनी", "income"], ["दोबारा", "again"], ["वरना", "otherwise"], ["मग", "mug"], ["बैनर", "banner"], ["एंट्री", "entry"], ["पुराने", "old"], ["देयता", "liability"], ["इसलिए", "therefore"], ["मिलान", "matching"], ["सच्ची", "true"], ["असल", "actually"], ["द्वारा", "by"], ["नकली", "fake"], ["अनिवार्य", "mandatory"], ["तैयारी", "preparation"], ["दिखेगी", "will be shown"], ["पट्टी", "strip"], ["चलती", "scrolling"], ["सेटिंग", "settings"], ["पुराना", "old"], ["हटेगा", "will be deleted"], ["हिसाब", "account"], ["वस्तुओं", "items"], ["बचा", "left"], ["बारकोड", "barcode"], ["लागत", "cost"], ["अक्षरों", "characters"], ["छोड़ें", "leave"], ["दूसरे", "other"], ["बाईं", "left"], ["ओर", "side"], ["बढ़ेगी", "will increase"], ["उसका", "its"], ["उसे", "it"], ["हटाकर", "remove and"], ["सहेजा", "saved"], ["कितना", "how much"], ["लिखना", "to write"], ["रखें", "keep"], ["दिखाने", "to show"], ["डालने", "entering"], ["दस्तावेज़", "documents"], ["प्रक्रिया", "process"], ["रेल", "rail"], ["बस", "bus"], ["बैंकिंग", "banking"], ["निकालना", "withdrawal"], ["वोटर", "voter"], ["राशन", "ration"], ["नौकरी", "jobs"], ["योजना", "schemes"], ["परीक्षा", "exams"], ["डाउनलोड", "download"], ["पासपोर्ट", "passport"], ["कृपया", "please"], ["प्रतीक्षा", "wait"], ["सफलतापूर्वक", "successfully"], ["स्वागत", "welcome"], ["भाषा", "language"], ["ज़रूरी", "important"], ["नेटवर्क", "network"], ["जल्द", "soon"], ["अपडेट", "updated"], ["होंगी", "will be"], ["इसे", "this"], ["लें", "take"], ["इसी", "this"], ["देखेंगे", "will see"], ["मिली", "received"], ["पहली", "first"], ["हैं", "are"], ["हिंदी", "Hindi"], ["कार्य", "work"], ["प्रकार", "type"], ["जानकारी", "details"], ["हालत", "condition"], ["रंग", "colour"], ["कंपनी", "brand"]]);
 I18N_PAIRS.push(...[["बनाया", "created"], ["बदला", "changed"], ["स्रोत", "source"], ["दिखे", "shown"], ["दर", "rate"], ["होते", "are"], ["हुआ", "done"], ["किसी", "any"], ["तीसरे", "third party"], ["गेटवे", "gateway"], ["करे", "do"], ["देती", "provides"], ["तय", "decided"], ["देख", "see"], ["सकते", "can"], ["दिखता", "shows"], ["बनाता", "makes"], ["तभी", "only then"], ["करने", "to do"], ["चाहिए", "needed"], ["मांगा", "asked for"], ["जाएगा", "will be"], ["रहा", "ongoing"], ["रही", "ongoing"]]);
 I18N_PAIRS.push(...[["बनाया गया", "Created At"], ["बदला गया", "Updated At"], ["पार्ट्स खर्च", "Parts Cost"], ["वेबसाइट पर दिखे", "Show on Website"], ["खर्च CSV", "Expenses CSV"], ["नया जॉब कार्ड", "New Job Card"], ["दाम में GST?", "Price includes GST?"], ["मोबाइल रिपेयरिंग, मोबाइल एक्सेसरीज और जनसेवा ऑनलाइन सेवाएँ — एक ही दुकान पर। रिपेयर बुकिंग, स्टेटस ट्रैकिंग, एक्सेसरीज कैटलॉग और ऑनलाइन सेवा पूछताछ।", "Mobile repairing, mobile accessories and Janseva online services — all at one shop. Repair booking, repair status tracking, accessories catalog and online service enquiry."], ["स्रोत", "Source"], ["एंट्री", "Entry"], ["मज़दूरी", "Labour"]]);
+I18N_PAIRS.push(...[["जाँच हो रही है, कृपया प्रतीक्षा करें…", "Checking, please wait…"], ["सर्वर से संपर्क नहीं हो रहा। लॉगिन फ़ॉर्म नीचे है — इंटरनेट जाँचकर दोबारा कोशिश करें।", "Could not contact the server. The login form is below — check your internet and try again."], ["दोबारा कोशिश करें", "Try Again"], ["मेनू खोलें", "Open menu"], ["मेनू बंद करें", "Close menu"], ["पिछला", "Previous"], ["अगला", "Next"], ["नाम / मोबाइल / Order ID खोजें", "Search name / mobile / Order ID"], ["पूरा बैकअप डाउनलोड करें", "Download Full Backup"], ["सुरक्षा के लिए अपना एडमिन पासवर्ड फिर से डालें।", "For security, enter your admin password again."], ["पासवर्ड डालें", "Enter password"], ["बैकअप डाउनलोड", "Download Backup"], ["पासवर्ड गलत है — बैकअप नहीं मिला।", "Wrong password — backup was not downloaded."], ["आरक्षित", "Reserved"], ["आरक्षण बाकी है", "Reservation Pending"]]);
 I18N_PAIRS.push(...[["जनसेवा केंद्र", "Janseva Kendra"], ["तरीका", "Mode"], ["प्रकार", "Kind"], ["अनुमानित डिलीवरी", "Expected Delivery"], ["सक्रिय", "Active"], ["संयुक्त", "Consolidated"], ["भुगतान हो गया", "Paid"], ["कर योग्य रकम", "Taxable Value"]]);
 const EN_LABELS={'Enquiry':'Enquiry','Documents Mile':'Documents Received','Prakriya Me Hai':'In Process','Aavedan Jama':'Application Submitted','Ho Gaya':'Completed','Order Mila':'Order Received','Design Taiyaar':'Design Ready','Printing Chal Rahi Hai':'Printing in Progress','Ready hai':'Ready','De Diya':'Delivered','Payment Baki (dukaan par confirm hoga)':'Payment Due (to be confirmed at shop)','Kiraya':'Rent','Parts Kharid':'Parts Purchase','Bijli':'Electricity','Aana-Jana':'Travel','Khata Jama':'Account Deposit','Screen theek hai':'Screen is OK','Screen par scratch/crack':'Scratch/crack on screen','Body damage hai':'Body damage','Phone band hai / on nahi hota':'Phone is dead / does not turn on','Paani gira tha':'Water damage'};
 Object.assign(DL,{"Booking Received": "बुकिंग मिल गई", "Device Received": "फ़ोन दुकान पर मिल गया", "Diagnosis Completed": "जाँच पूरी हो गई", "Estimate Sent": "अनुमानित खर्च बता दिया गया", "Customer Approval Pending": "ग्राहक की मंजूरी बाकी है", "Repair In Progress": "रिपेयर चल रहा है", "Quality Testing": "गुणवत्ता जाँच चल रही है", "Ready for Delivery": "लेने के लिए तैयार है", "Delivered / Closed": "दे दिया गया / काम पूरा", "Received": "प्राप्त हुआ", "Under Inspection": "जाँच चल रही है", "Waiting for Parts": "पार्ट्स का इंतज़ार", "Repair in Progress": "रिपेयर चल रहा है", "Repaired": "रिपेयर हो गया", "Quality Check": "गुणवत्ता जाँच", "Ready for Pickup": "लेने के लिए तैयार", "Delivered": "दे दिया गया", "Cancelled": "रद्द", "Documents Pending": "दस्तावेज़ बाकी हैं", "Processing": "प्रक्रिया चल रही है", "Submitted": "जमा हो गया", "Completed": "पूरा हो गया", "Cancel": "रद्द", "New Order": "नया ऑर्डर", "Confirmed": "कन्फर्म हो गया", "Paid (Cash)": "भुगतान हो गया (नकद)", "Paid (UPI)": "भुगतान हो गया (UPI)", "Due": "बकाया", "Cash": "नकद", "Card": "कार्ड", "Bank": "बैंक", "Split": "विभाजित भुगतान", "Payment": "भुगतान", "Internet/Recharge": "इंटरनेट/रिचार्ज", "Staff": "कर्मचारी", "Other": "अन्य", "All": "सभी", "Chargers & Cables": "चार्जर और केबल", "Earphones & Headphones": "ईयरफोन और हेडफोन", "Mobile Covers": "मोबाइल कवर", "Tempered Glass": "टेम्पर्ड ग्लास", "Smart Watches": "स्मार्ट वॉच", "Bluetooth Speakers": "ब्लूटूथ स्पीकर", "Gadgets": "गैजेट्स", "New Smartphones": "नए स्मार्टफोन", "Used Phones": "इस्तेमाल किए फोन", "Accessories": "एक्सेसरीज", "New": "नया", "Used": "इस्तेमाल किया हुआ", "Refurbished": "नवीनीकृत", "Charging Issue": "चार्जिंग समस्या", "Display / Screen": "डिस्प्ले / स्क्रीन", "Battery": "बैटरी", "Phone Dead / On नहीं हो रहा": "फ़ोन बंद है / चालू नहीं हो रहा", "Speaker / Mic": "स्पीकर / माइक", "Network / SIM": "नेटवर्क / SIM", "Water Damage": "पानी से खराबी", "Software / Hang": "सॉफ्टवेयर / हैंग", "Camera": "कैमरा", "अन्य (Other)": "अन्य", "अन्य सेवा (Other)": "अन्य सेवा", "T-Shirt Printing": "टी-शर्ट प्रिंटिंग", "Mug Printing": "मग प्रिंटिंग", "Photo Print": "फ़ोटो प्रिंट", "Banner / Flex": "बैनर / फ्लेक्स", "Visiting Card": "विज़िटिंग कार्ड", "Gift Item": "उपहार वस्तु", "Sticker": "स्टिकर", "Shop 1 — Janseva/CSC": "दुकान 1 — जनसेवा/CSC", "Shop 2 — Mobile": "दुकान 2 — मोबाइल", "Shop 3 — Printing/Gifts": "दुकान 3 — प्रिंटिंग/उपहार", "Shop 1 — Janseva / CSC": "दुकान 1 — जनसेवा / CSC", "Shop 3 — Printing / Gifts": "दुकान 3 — प्रिंटिंग / उपहार", "Walk-in Customer": "आम ग्राहक", "Website": "वेबसाइट", "shop": "दुकान पर जमा", "pickup": "घर से पिकअप", "pending": "मंजूरी बाकी है", "approved": "मंजूरी मिल गई", "not-needed": "मंजूरी की ज़रूरत नहीं", "Booking ho gayi. Apna Repair ID note kar lein.": "बुकिंग हो गई। अपना Repair ID नोट कर लें।", "Admin set ho gaya. Demo data dala hai, Settings se hata sakte hain.": "एडमिन सेट हो गया। डेमो डेटा डाला है, Settings से हटा सकते हैं।", "Password badal gaya": "पासवर्ड बदल गया", "Demo data hata diya": "डेमो डेटा हटा दिया गया"});
+Object.assign(DL,{'Reserved':'आरक्षित','Reservation':'आरक्षण','Reservation Pending':'आरक्षण बाकी है','Pending Reservation':'आरक्षण बाकी है','Reserved (Stock Held)':'आरक्षित (स्टॉक रोका गया)'});Object.assign(EN_LABELS,{'Reserved':'Reserved','Reservation':'Reservation','Reservation Pending':'Reservation Pending','Pending Reservation':'Reservation Pending','Reserved (Stock Held)':'Reserved (Stock Held)'});
 Object.assign(DL,{'जनसेवा विभाग':'जनसेवा विभाग','मोबाइल विभाग':'मोबाइल विभाग','प्रिंटिंग विभाग':'प्रिंटिंग विभाग'});Object.assign(EN_LABELS,{'जनसेवा विभाग':'Janseva Section','मोबाइल विभाग':'Mobile Section','प्रिंटिंग विभाग':'Printing Section'},{"Shop 1 — Janseva/CSC":"Shop 1 — Janseva/CSC","Shop 2 — Mobile":"Shop 2 — Mobile","Shop 3 — Printing/Gifts":"Shop 3 — Printing/Gifts","Shop 1 — Janseva / CSC":"Shop 1 — Janseva / CSC","Shop 3 — Printing / Gifts":"Shop 3 — Printing / Gifts"},{"Tempered Glass (Sab Model)": "Tempered Glass (All Models)", "Tempered Glass (Sab Model) (DEMO)": "Tempered Glass (All Models) (DEMO)", "PAN Card (Naya / Sudhar)": "PAN Card (New / Correction)", "Online Form / Sarkari Aavedan": "Online Form / Government Application", "Bijli Bill Bhugtan": "Electricity Bill Payment", "Rail / Bus Ticket Booking": "Rail / Bus Ticket Booking", "Aadhaar Print / PVC Card": "Aadhaar Print / PVC Card", "Photo Print / Photocopy": "Photo Print / Photocopy", "Banking / Paisa Nikalna (AEPS)": "Banking / Cash Withdrawal (AEPS)", "Voter ID / Ration Card Sahayata": "Voter ID / Ration Card Assistance", "PAN sambandhit sahayata aur online aavedan": "PAN-related assistance and online application", "Naukri, yojana aur pariksha ke online form": "Online forms for jobs, schemes and exams", "Bijli bill jama karne me sahayata": "Assistance in paying electricity bills", "Online ticket booking sahayata": "Online ticket booking assistance", "Aadhaar download aur PVC card print sahayata": "Aadhaar download and PVC card print assistance", "Passport photo, print aur photocopy": "Passport photo, print and photocopy", "Adhikrit seva uplabdh hone par hi": "Only when the authorised service is available", "Online aavedan aur sudhar sahayata": "Online application and correction assistance", "Demo product — admin se asli product jodein, demo hata dein.": "Demo product — add real products from admin and remove the demo.", "Subah 10 baje – Raat 9 baje (Roz)": "10 AM – 9 PM (Daily)", "Maindipur, Post Surajpur, Block Banikoder, Zila Barabanki, Uttar Pradesh kshetra — sahi rasta jaanne ke liye call karein": "Maindipur, Post Surajpur, Block Banikoder, District Barabanki, Uttar Pradesh area — call for directions", "Order mil gaya. Dukaan se call karke confirm kiya jayega. Payment confirm ke baad hi hoga.": "Order received. The shop will call to confirm. Payment is only after confirmation.", "Enquiry mil gayi. Dukaan se sampark kiya jayega.": "Enquiry received. The shop will contact you.", "Booking ho gayi. Apna Repair ID note kar lein.": "Booking done. Please note your Repair ID.", "Admin set ho gaya. Demo data dala hai, Settings se hata sakte hain.": "Admin set up. Demo data has been added; you can remove it from Settings.", "Password badal gaya": "Password changed", "Demo data hata diya": "Demo data removed", "Phone Dead / On नहीं हो रहा": "Phone Dead / Does Not Turn On", "अन्य (Other)": "Other", "अन्य सेवा (Other)": "Other Service", "shop": "Drop at Shop", "pickup": "Pickup from Home", "pending": "Approval Pending", "approved": "Approved", "not-needed": "Approval Not Needed", "Booking Received": "Booking Received", "Device Received": "Device Received", "Diagnosis Completed": "Diagnosis Completed", "Estimate Sent": "Estimate Sent", "Customer Approval Pending": "Customer Approval Pending", "Repair In Progress": "Repair In Progress", "Quality Testing": "Quality Testing", "Ready for Delivery": "Ready for Delivery", "Delivered / Closed": "Delivered / Closed", "Received": "Received", "Under Inspection": "Under Inspection", "Waiting for Parts": "Waiting for Parts", "Repair in Progress": "Repair in Progress", "Repaired": "Repaired", "Quality Check": "Quality Check", "Ready for Pickup": "Ready for Pickup", "Delivered": "Delivered", "Cancelled": "Cancelled", "Documents Pending": "Documents Pending", "Processing": "Processing", "Submitted": "Submitted", "Completed": "Completed", "Cancel": "Cancel", "New Order": "New Order", "Confirmed": "Confirmed", "Paid (Cash)": "Paid (Cash)", "Paid (UPI)": "Paid (UPI)", "Due": "Due", "Cash": "Cash", "Card": "Card", "Bank": "Bank", "Split": "Split", "Payment": "Payment", "Internet/Recharge": "Internet/Recharge", "Staff": "Staff", "Other": "Other", "All": "All", "Chargers & Cables": "Chargers & Cables", "Earphones & Headphones": "Earphones & Headphones", "Mobile Covers": "Mobile Covers", "Tempered Glass": "Tempered Glass", "Smart Watches": "Smart Watches", "Bluetooth Speakers": "Bluetooth Speakers", "Gadgets": "Gadgets", "New Smartphones": "New Smartphones", "Used Phones": "Used Phones", "Accessories": "Accessories", "New": "New", "Used": "Used", "Refurbished": "Refurbished", "Charging Issue": "Charging Issue", "Display / Screen": "Display / Screen", "Battery": "Battery", "Speaker / Mic": "Speaker / Mic", "Network / SIM": "Network / SIM", "Water Damage": "Water Damage", "Software / Hang": "Software / Hang", "Camera": "Camera", "T-Shirt Printing": "T-Shirt Printing", "Mug Printing": "Mug Printing", "Photo Print": "Photo Print", "Banner / Flex": "Banner / Flex", "Visiting Card": "Visiting Card", "Gift Item": "Gift Item", "Sticker": "Sticker", "Walk-in Customer": "Walk-in Customer", "Website": "Website"});
 // Reverse label maps: Hindi label -> English label and back (toggle stability)
 const DL_BY_HI={}, EN_BY_EN={};
@@ -939,7 +968,7 @@ const inShop=x=>SHOP==='all'||(x.shop||'shop2')===SHOP;
 function setShop(v){SHOP=v;localStorage.setItem('ak_shop',v);if(ADMIN)renderAllAdmin();}
 let ADMIN=null; try{localStorage.removeItem('ak_admin_token');}catch(e){} // purana token band — session ab HttpOnly cookie me hai
 
-const SERVER_MSG_HI={"Bill me kam se kam ek item jodein": "बिल में कम से कम एक वस्तु जोड़ें", "Sahi item jodein": "सही वस्तु जोड़ें", "Data bahut bada hai": "डेटा बहुत बड़ा है", "Galat data": "गलत डेटा", "Admin login chahiye": "एडमिन लॉगिन चाहिए", "Naam aur sahi mobile number zaroori hai": "नाम और सही मोबाइल नंबर ज़रूरी है", "Jaanch/testing ki sahmati zaroori hai": "जाँच/टेस्टिंग की सहमति ज़रूरी है", "Bahut zyada try — thodi der baad karein": "बहुत ज़्यादा कोशिश — थोड़ी देर बाद करें", "Bahut zyada try — 10 minute baad karein": "बहुत ज़्यादा कोशिश — 10 मिनट बाद करें", "Repair ID ya mobile number galat hai": "Repair ID या मोबाइल नंबर गलत है", "Application ID ya mobile number galat hai": "Application ID या मोबाइल नंबर गलत है", "Naam, mobile aur kam se kam ek product zaroori hai": "नाम, मोबाइल और कम से कम एक उत्पाद ज़रूरी है", "Product nahi mila": "उत्पाद नहीं मिला", "Setup code galat hai": "सेटअप कोड गलत है", "Admin pehle se set hai. Login karein.": "एडमिन पहले से सेट है। लॉगिन करें।", "Password kam se kam 8 akshar ka rakhein": "पासवर्ड कम से कम 8 अक्षर का रखें", "5 baar galat password — 15 minute baad try karein": "5 बार गलत पासवर्ड — 15 मिनट बाद कोशिश करें", "Pehle admin setup karein": "पहले एडमिन सेटअप करें", "Password galat hai": "पासवर्ड गलत है", "Purana password galat hai": "पुराना पासवर्ड गलत है", "Naya password kam se kam 8 akshar ka rakhein": "नया पासवर्ड कम से कम 8 अक्षर का रखें", "Product ka naam zaroori hai": "उत्पाद का नाम ज़रूरी है", "Repair nahi mila": "रिपेयर नहीं मिला", "Naam aur mobile zaroori hai": "नाम और मोबाइल ज़रूरी है", "Bill nahi mila": "बिल नहीं मिला", "Printing order nahi mila": "प्रिंटिंग ऑर्डर नहीं मिला", "Service ka naam zaroori hai": "सेवा का नाम ज़रूरी है", "Application nahi mila": "आवेदन नहीं मिला", "Kharch ka naam aur rakam zaroori hai": "खर्च का नाम और रकम ज़रूरी है", "Order nahi mila": "ऑर्डर नहीं मिला", "Unknown action": "अज्ञात अनुरोध", "Setup is disabled: SETUP_CODE is not configured on the server.": "सेटअप बंद है: सर्वर पर SETUP_CODE सेट नहीं है।", "Setup is disabled: AUTH_SECRET is not configured on the server.": "सेटअप बंद है: सर्वर पर AUTH_SECRET सेट नहीं है।", "Admin login is disabled: AUTH_SECRET is not configured on the server.": "एडमिन लॉगिन बंद है: सर्वर पर AUTH_SECRET सेट नहीं है।", "Too many wrong setup codes. Please try again after 15 minutes.": "बहुत ज़्यादा गलत सेटअप कोड। कृपया 15 मिनट बाद फिर कोशिश करें।"};
+const SERVER_MSG_HI={"Bill me kam se kam ek item jodein": "बिल में कम से कम एक वस्तु जोड़ें", "Sahi item jodein": "सही वस्तु जोड़ें", "Data bahut bada hai": "डेटा बहुत बड़ा है", "Galat data": "गलत डेटा", "Admin login chahiye": "एडमिन लॉगिन चाहिए", "Naam aur sahi mobile number zaroori hai": "नाम और सही मोबाइल नंबर ज़रूरी है", "Jaanch/testing ki sahmati zaroori hai": "जाँच/टेस्टिंग की सहमति ज़रूरी है", "Bahut zyada try — thodi der baad karein": "बहुत ज़्यादा कोशिश — थोड़ी देर बाद करें", "Bahut zyada try — 10 minute baad karein": "बहुत ज़्यादा कोशिश — 10 मिनट बाद करें", "Repair ID ya mobile number galat hai": "Repair ID या मोबाइल नंबर गलत है", "Application ID ya mobile number galat hai": "Application ID या मोबाइल नंबर गलत है", "Naam, mobile aur kam se kam ek product zaroori hai": "नाम, मोबाइल और कम से कम एक उत्पाद ज़रूरी है", "Product nahi mila": "उत्पाद नहीं मिला", "Setup code galat hai": "सेटअप कोड गलत है", "Admin pehle se set hai. Login karein.": "एडमिन पहले से सेट है। लॉगिन करें।", "Password kam se kam 8 akshar ka rakhein": "पासवर्ड कम से कम 8 अक्षर का रखें", "5 baar galat password — 15 minute baad try karein": "5 बार गलत पासवर्ड — 15 मिनट बाद कोशिश करें", "Pehle admin setup karein": "पहले एडमिन सेटअप करें", "Password galat hai": "पासवर्ड गलत है", "Purana password galat hai": "पुराना पासवर्ड गलत है", "Naya password kam se kam 8 akshar ka rakhein": "नया पासवर्ड कम से कम 8 अक्षर का रखें", "Product ka naam zaroori hai": "उत्पाद का नाम ज़रूरी है", "Repair nahi mila": "रिपेयर नहीं मिला", "Naam aur mobile zaroori hai": "नाम और मोबाइल ज़रूरी है", "Bill nahi mila": "बिल नहीं मिला", "Printing order nahi mila": "प्रिंटिंग ऑर्डर नहीं मिला", "Service ka naam zaroori hai": "सेवा का नाम ज़रूरी है", "Application nahi mila": "आवेदन नहीं मिला", "Kharch ka naam aur rakam zaroori hai": "खर्च का नाम और रकम ज़रूरी है", "Order nahi mila": "ऑर्डर नहीं मिला", "Unknown action": "अज्ञात अनुरोध", "Setup is disabled: SETUP_CODE is not configured on the server.": "सेटअप बंद है: सर्वर पर SETUP_CODE सेट नहीं है।", "Setup is disabled: AUTH_SECRET is not configured on the server.": "सेटअप बंद है: सर्वर पर AUTH_SECRET सेट नहीं है।", "Admin login is disabled: AUTH_SECRET is not configured on the server.": "एडमिन लॉगिन बंद है: सर्वर पर AUTH_SECRET सेट नहीं है।", "Too many wrong setup codes. Please try again after 15 minutes.": "बहुत ज़्यादा गलत सेटअप कोड। कृपया 15 मिनट बाद फिर कोशिश करें।", "Backup ke liye admin password dobara dalna zaroori hai": "बैकअप के लिए एडमिन पासवर्ड दोबारा डालना ज़रूरी है।"};
 async function api(body,admin){
   let r;
   try{
@@ -969,11 +998,56 @@ function setLang(lang){
   LANG=lang;
   try{const u=new URL(location.href); u.searchParams.set('lang',lang); history.replaceState(null,'',u);}catch(e){}
   applyLang();
+  if(typeof refreshTablePagers==='function')refreshTablePagers();
 }
 function toggleLang(){ setLang(LANG==='hi'?'en':'hi'); }
 window.addEventListener('storage',e=>{ if((e.key==='siteLanguage'||e.key==='ak_lang')&&(e.newValue==='hi'||e.newValue==='en')&&e.newValue!==LANG){ LANG=e.newValue; applyLang(); } });
-function closeModal(id){$('#'+id).classList.remove('open');}
-function openModal(id){$('#'+id).classList.add('open');}
+const MODAL_RETURN_FOCUS={};
+function modalFocusables(box){return [...box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>!el.closest('.hidden,[hidden]')&&el.style.display!=='none');}
+function openModal(id){
+  const m=$('#'+id); if(!m)return;
+  MODAL_RETURN_FOCUS[id]=document.activeElement;
+  m.classList.add('open');
+  const box=m.querySelector('.modal-box')||m;
+  const focusables=modalFocusables(box);
+  const first=focusables.find(el=>['INPUT','SELECT','TEXTAREA'].includes(el.tagName))||focusables[0];
+  if(first)try{first.focus();}catch(e){}
+}
+function closeModal(id){
+  const m=$('#'+id); if(!m)return;
+  m.classList.remove('open');
+  const back=MODAL_RETURN_FOCUS[id]; delete MODAL_RETURN_FOCUS[id];
+  if(back&&document.contains(back))try{back.focus();}catch(e){}
+}
+document.addEventListener('keydown',e=>{
+  const open=$$('.modal.open'); if(!open.length){
+    if(e.key==='Escape')closeDrawer();
+    return;
+  }
+  const m=open[open.length-1];
+  if(e.key==='Escape'){e.preventDefault();closeModal(m.id);return;}
+  if(e.key!=='Tab')return;
+  const box=m.querySelector('.modal-box')||m;
+  const f=modalFocusables(box); if(!f.length)return;
+  const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&(document.activeElement===first||!box.contains(document.activeElement))){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&(document.activeElement===last||!box.contains(document.activeElement))){e.preventDefault();first.focus();}
+});
+document.addEventListener('click',e=>{
+  if(e.target.classList&&e.target.classList.contains('modal')&&e.target.classList.contains('open'))closeModal(e.target.id);
+});
+// ---------- mobile admin drawer ----------
+function toggleDrawer(){
+  const shell=$('#adminShell'); if(!shell)return;
+  const open=shell.classList.toggle('drawer-open');
+  const btn=$('#drawerBtn'); if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
+  if(open){const c=$('#adminSidebar .drawer-close'); if(c)try{c.focus();}catch(e){}}
+}
+function closeDrawer(){
+  const shell=$('#adminShell'); if(!shell||!shell.classList.contains('drawer-open'))return;
+  shell.classList.remove('drawer-open');
+  const btn=$('#drawerBtn'); if(btn){btn.setAttribute('aria-expanded','false');try{btn.focus();}catch(e){}}
+}
 
 // ---------- running offer bar ----------
 const DEFAULT_OFFERS_HI=[
@@ -1174,16 +1248,38 @@ $('#janTrackForm').addEventListener('submit',async e=>{
 });
 // ---------- admin ----------
 function showPublic(){$('#adminView').classList.add('hidden');$('#publicView').classList.remove('hidden');location.hash='top';}
+function adminLoginCard(showSetup){
+  // Login card hamesha dikhe — koi bhi error aaye, blank page kabhi nahi.
+  try{$('#adminShell').classList.add('hidden');}catch(e){}
+  try{$('#adminLogin').classList.remove('hidden');}catch(e){}
+  try{$('#setupForm').classList.toggle('hidden',!showSetup);}catch(e){}
+  try{$('#loginForm').classList.toggle('hidden',!!showSetup);}catch(e){}
+}
+function adminCheckState(text,isError,showRetry){
+  try{
+    const m=$('#adminCheckMsg');
+    if(m){m.textContent=text?translateText(text,LANG):'';m.className='msg '+(text?(isError?'err':'ok'):'');}
+    const r=$('#adminRetryBtn');
+    if(r)r.classList.toggle('hidden',!showRetry);
+  }catch(e){}
+}
 async function showAdmin(){
-  $('#publicView').classList.add('hidden');$('#adminView').classList.remove('hidden');
-  try{await loadAdmin();return;}catch(e){}
-  $('#adminShell').classList.add('hidden');$('#adminLogin').classList.remove('hidden');
+  try{$('#publicView').classList.add('hidden');$('#adminView').classList.remove('hidden');}catch(e){}
+  // Pehle login form dikhao + jaanch ka sanket, taaki API slow/fail ho to bhi blank na lage.
+  adminLoginCard(false);
+  adminCheckState('जाँच हो रही है, कृपया प्रतीक्षा करें…',false,false);
+  try{await loadAdmin();adminCheckState('',false,false);return;}catch(e){}
+  adminLoginCard(false);
   try{
     const d=await api({action:'setupStatus'});
-    $('#setupForm').classList.toggle('hidden',d.setupDone);
-    $('#loginForm').classList.toggle('hidden',!d.setupDone);
-    $('#loginHint').textContent=d.setupDone?'पासवर्ड डालकर लॉगिन करें।':'पहली बार सेटअप है — सेटअप कोड डालकर अपना पासवर्ड बनाएँ।';
-  }catch(e){$('#loginHint').textContent='सर्वर से संपर्क नहीं हो रहा: '+e.message;}
+    adminLoginCard(!d.setupDone);
+    try{$('#loginHint').textContent=translateText(d.setupDone?'पासवर्ड डालकर लॉगिन करें।':'पहली बार सेटअप है — सेटअप कोड डालकर अपना पासवर्ड बनाएँ।',LANG);}catch(e){}
+    adminCheckState('',false,false);
+  }catch(e){
+    adminLoginCard(false);
+    try{$('#loginHint').textContent=translateText('पासवर्ड डालकर लॉगिन करें।',LANG);}catch(err){}
+    adminCheckState('सर्वर से संपर्क नहीं हो रहा। लॉगिन फ़ॉर्म नीचे है — इंटरनेट जाँचकर दोबारा कोशिश करें।',true,true);
+  }
 }
 window.addEventListener('hashchange',()=>{if(location.hash==='#admin')showAdmin();});
 $('#setupForm').addEventListener('submit',async e=>{
@@ -1217,13 +1313,14 @@ async function loadAdmin(){
 }
 async function refreshAdmin(){ADMIN=await api({action:'adminData'},true);renderAllAdmin();}
 function adminTab(t){
+  closeDrawer();
   $$('.sidebar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   ['dash','repairs','pos','products','orders','janseva','printing','customers','khata','gst','expenses','reports','settings'].forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!==t));
 }
 const istDate=iso=>iso?fmtDate(iso,{day:'numeric',month:'short',year:undefined}):'';
 function repairTotal(r){return (Number(r.partsCost)||0)+(Number(r.labour)||0)||Number(r.estimate)||0;}
 function repairBalance(r){return Math.max(0,repairTotal(r)-(Number(r.advance)||0)-(Number(r.paid)||0));}
-function statusBadge(s){return `<span class="badge ${s==='Ready for Delivery'||s==='Delivered / Closed'||s==='Ready for Pickup'||s==='Delivered'?'green':s==='Cancelled'?'red':s==='Booking Received'||s==='Received'?'yellow':''}">${lbl(s)}</span>`;}
+function statusBadge(s){return `<span class="badge ${s==='Ready for Delivery'||s==='Delivered / Closed'||s==='Ready for Pickup'||s==='Delivered'?'green':s==='Cancelled'?'red':s==='Booking Received'||s==='Received'||s==='Reserved'||s==='Reservation'||s==='Reservation Pending'||s==='Pending Reservation'?'yellow':''}">${lbl(s)}</span>`;}
 
 function renderDash(){
   const t=ADMIN.today;
@@ -1307,43 +1404,78 @@ function renderRepairs(){
     <td><button class="icon-btn" onclick="openRepairForm(decodeURIComponent('${encArg(r.id)}'))">✏️ खोलें</button>
     <button class="icon-btn" onclick="printJobCard(decodeURIComponent('${encArg(r.id)}'))">🖨️ Job Card</button></td></tr>`).join('')||'<tr><td colspan="8">कोई रिपेयर नहीं है।</td></tr>'}
   </table></div>`;
+  initTablePager('repairTable');
 }
+const TBL_STATE={},TBL_PAGE_SIZE=25;
+function tblState(id){return TBL_STATE[id]=TBL_STATE[id]||{page:1,q:''};}
+function initTablePager(id){
+  const t=document.getElementById(id); if(!t)return;
+  let bar=document.getElementById(id+'Pager');
+  if(!bar){
+    bar=document.createElement('div');bar.id=id+'Pager';bar.className='pager';
+    const wrap=t.closest('.tbl-wrap'); if(wrap&&wrap.parentNode)wrap.parentNode.insertBefore(bar,wrap.nextSibling);
+  }
+  TBL_STATE[id]={page:1,q:''};
+  applyTablePager(id);
+}
+function applyTablePager(id){
+  const t=document.getElementById(id); if(!t)return;
+  const st=tblState(id);
+  const rows=[...t.querySelectorAll('tr')].slice(1);
+  const matching=rows.filter(tr=>!st.q||tr.textContent.toLowerCase().includes(st.q));
+  const pages=Math.max(1,Math.ceil(matching.length/TBL_PAGE_SIZE));
+  if(st.page>pages)st.page=pages; if(st.page<1)st.page=1;
+  const from=(st.page-1)*TBL_PAGE_SIZE,to=Math.min(matching.length,from+TBL_PAGE_SIZE);
+  rows.forEach(tr=>{tr.style.display='none';});
+  matching.slice(from,to).forEach(tr=>{tr.style.display='';});
+  const bar=document.getElementById(id+'Pager'); if(!bar)return;
+  if(matching.length<=TBL_PAGE_SIZE){bar.innerHTML='';return;}
+  const info=LANG==='hi'
+    ?('कुल '+matching.length+' में से '+(from+1)+'–'+to+' दिख रहे हैं')
+    :('Showing '+(from+1)+'–'+to+' of '+matching.length);
+  bar.innerHTML='<span data-no-translate>'+esc(info)+'</span>'
+    +'<button type="button" class="btn btn-g btn-sm" '+(st.page<=1?'disabled':'')+' onclick="tablePage(\''+id+'\',-1)">'+(LANG==='hi'?'पिछला':'Previous')+'</button>'
+    +'<span data-no-translate>'+st.page+' / '+pages+'</span>'
+    +'<button type="button" class="btn btn-g btn-sm" '+(st.page>=pages?'disabled':'')+' onclick="tablePage(\''+id+'\',1)">'+(LANG==='hi'?'अगला':'Next')+'</button>';
+}
+function tablePage(id,delta){const st=tblState(id);st.page+=delta;applyTablePager(id);}
+function refreshTablePagers(){Object.keys(TBL_STATE).forEach(id=>applyTablePager(id));}
 function filterTable(input,id){
-  const q=input.value.toLowerCase();
-  $$( '#'+id+' tr').forEach((tr,i)=>{if(i)tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';});
+  const st=tblState(id); st.q=input.value.toLowerCase(); st.page=1;
+  if(document.getElementById(id+'Pager')||document.getElementById(id))applyTablePager(id);
 }
 function openRepairForm(id){
   const r=id?ADMIN.repairs.find(x=>x.id===id):{};
   const upd=id?ADMIN.updates.filter(u=>u.repairId===id):[];
   $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">${id?'Job Card — '+esc(r.repairId):'नया जॉब कार्ड'}</h3>
   <form id="repairForm">
-    <div class="frow"><div><label for="f24">ग्राहक का नाम *</label><input id="f24" name="name" required value="${esc(r.name||'')}"</div>
-    <div><label for="f25">Mobile *</label><input id="f25" name="mobile" required value="${esc(r.mobile||'')}"</div></div>
-    <div class="frow"><div><label for="f26">Brand</label><input id="f26" name="brand" value="${esc(r.brand||'')}"</div>
-    <div><label for="f27">Model</label><input id="f27" name="model" value="${esc(r.model||'')}"</div></div>
-    <div class="frow"><div><label for="f28">Problem Type</label><input id="f28" name="problemType" value="${esc(r.problemType||'')}"</div>
+    <div class="frow"><div><label for="f24">ग्राहक का नाम *</label><input id="f24" name="name" required value="${esc(r.name||'')}"></div>
+    <div><label for="f25">Mobile *</label><input id="f25" name="mobile" required value="${esc(r.mobile||'')}"></div></div>
+    <div class="frow"><div><label for="f26">Brand</label><input id="f26" name="brand" value="${esc(r.brand||'')}"></div>
+    <div><label for="f27">Model</label><input id="f27" name="model" value="${esc(r.model||'')}"></div></div>
+    <div class="frow"><div><label for="f28">Problem Type</label><input id="f28" name="problemType" value="${esc(r.problemType||'')}"></div>
     <div><label>Status</label><select name="status">${ADMIN.statuses.map(s=>`<option value="${esc(s)}" ${r.status===s?'selected':''}>${esc(dl(s))}</option>`).join('')}</select></div></div>
     <label>समस्या की जानकारी</label><textarea name="problem" rows="2">${esc(r.problem||'')}</textarea>
-    <div class="frow"><div><label for="f29">IMEI / Serial (रिकॉर्ड के लिए)</label><input id="f29" name="imei" maxlength="20" value="${esc(r.imei||'')}"</div>
-    <div><label for="f30">फ़ोन का रंग</label><input id="f30" name="color" value="${esc(r.color||'')}"</div></div>
-    <div class="frow"><div><label for="f31">पहले से खराबी</label><input id="f31" name="existingDamage" value="${esc(r.existingDamage||'')}"</div>
-    <div><label for="f32">साथ में मिला सामान</label><input id="f32" name="accessoriesReceived" value="${esc(r.accessoriesReceived||'')}"</div></div>
-    <div class="frow"><div><label for="f33">अनुमानित डिलीवरी</label><input id="f33" name="expectedDelivery" type="date" value="${esc(r.expectedDelivery||'')}"</div>
+    <div class="frow"><div><label for="f29">IMEI / Serial (रिकॉर्ड के लिए)</label><input id="f29" name="imei" maxlength="20" value="${esc(r.imei||'')}"></div>
+    <div><label for="f30">फ़ोन का रंग</label><input id="f30" name="color" value="${esc(r.color||'')}"></div></div>
+    <div class="frow"><div><label for="f31">पहले से खराबी</label><input id="f31" name="existingDamage" value="${esc(r.existingDamage||'')}"></div>
+    <div><label for="f32">साथ में मिला सामान</label><input id="f32" name="accessoriesReceived" value="${esc(r.accessoriesReceived||'')}"></div></div>
+    <div class="frow"><div><label for="f33">अनुमानित डिलीवरी</label><input id="f33" name="expectedDelivery" type="date" value="${esc(r.expectedDelivery||'')}"></div>
     <div><label>Estimate Approval</label><select name="estimateApproval">
       <option value="pending" ${r.estimateApproval!=='approved'&&r.estimateApproval!=='not-needed'?'selected':''}>ग्राहक की मंजूरी बाकी है</option>
       <option value="approved" ${r.estimateApproval==='approved'?'selected':''}>ग्राहक ने मंजूरी दे दी</option>
       <option value="not-needed" ${r.estimateApproval==='not-needed'?'selected':''}>मंजूरी की ज़रूरत नहीं</option></select></div></div>
     <p style="font-size:13px;color:var(--mut)">${r.consent?'✓ ग्राहक ने जाँच/टेस्टिंग की सहमति दी है।':'ग्राहक सहमति रिकॉर्ड नहीं है।'}</p>
     <div class="frow"><div><label>फ़ोन की हालत (स्क्रीन/बॉडी खराबी)</label><select name="condition"><option value="">${LANG==='hi'?'चुनें':'Select'}</option>${['Screen theek hai','Screen par scratch/crack','Body damage hai','Phone band hai / on nahi hota','Paani gira tha'].map(c=>`<option value="${esc(c)}" ${r.condition===c?'selected':''}>${esc(dl(c))}</option>`).join('')}${r.condition&&!['Screen theek hai','Screen par scratch/crack','Body damage hai','Phone band hai / on nahi hota','Paani gira tha'].includes(r.condition)?`<option value="${esc(r.condition)}" selected data-no-translate>${esc(r.condition)}</option>`:''}</select></div>
-    <div><label for="f34">Technician</label><input id="f34" name="technician" value="${esc(r.technician||'')}"</div></div>
-    <div class="frow"><div><label for="f35">अनुमानित खर्च (₹)</label><input id="f35" name="estimate" type="number" min="0" value="${r.estimate||0}"</div>
-    <div><label for="f36">पार्ट्स का खर्च (₹)</label><input id="f36" name="partsCost" type="number" min="0" value="${r.partsCost||0}"</div></div>
-    <div class="frow"><div><label for="f37">Labour Charge (₹)</label><input id="f37" name="labour" type="number" min="0" value="${r.labour||0}"</div>
-    <div><label for="f38">लगाए गए पार्ट्स</label><input id="f38" name="partsUsed" value="${esc(r.partsUsed||'')}"</div></div>
-    <div class="frow"><div><label for="f39">अग्रिम मिला (₹)</label><input id="f39" name="advance" type="number" min="0" value="${r.advance||0}"</div>
-    <div><label for="f40">बाद में मिला (₹)</label><input id="f40" name="paid" type="number" min="0" value="${r.paid||0}"</div></div>
-    <div class="frow"><div><label for="f41">पार्ट्स वारंटी (दिन)</label><input id="f41" name="warrantyDays" type="number" min="0" value="${r.warrantyDays||0}"</div>
-    <div><label for="f42">स्टेटस नोट (ग्राहक को दिखेगा)</label><input id="f42" name="note" placeholder="जैसे पार्ट आ गया है"</div></div>
+    <div><label for="f34">Technician</label><input id="f34" name="technician" value="${esc(r.technician||'')}"></div></div>
+    <div class="frow"><div><label for="f35">अनुमानित खर्च (₹)</label><input id="f35" name="estimate" type="number" min="0" value="${r.estimate||0}"></div>
+    <div><label for="f36">पार्ट्स का खर्च (₹)</label><input id="f36" name="partsCost" type="number" min="0" value="${r.partsCost||0}"></div></div>
+    <div class="frow"><div><label for="f37">Labour Charge (₹)</label><input id="f37" name="labour" type="number" min="0" value="${r.labour||0}"></div>
+    <div><label for="f38">लगाए गए पार्ट्स</label><input id="f38" name="partsUsed" value="${esc(r.partsUsed||'')}"></div></div>
+    <div class="frow"><div><label for="f39">अग्रिम मिला (₹)</label><input id="f39" name="advance" type="number" min="0" value="${r.advance||0}"></div>
+    <div><label for="f40">बाद में मिला (₹)</label><input id="f40" name="paid" type="number" min="0" value="${r.paid||0}"></div></div>
+    <div class="frow"><div><label for="f41">पार्ट्स वारंटी (दिन)</label><input id="f41" name="warrantyDays" type="number" min="0" value="${r.warrantyDays||0}"></div>
+    <div><label for="f42">स्टेटस नोट (ग्राहक को दिखेगा)</label><input id="f42" name="note" placeholder="जैसे पार्ट आ गया है"></div></div>
     <p style="font-size:13px;color:var(--mut)">ग्राहक का पासवर्ड/OTP कभी न लिखें।</p>
     <div class="msg" id="repairMsg"></div>
     <button class="btn btn-b" style="width:100%;margin-top:12px" type="submit">सहेजें</button>
@@ -1400,11 +1532,204 @@ function printHead(shopId,gstinOverride){
   <p class="c">${esc(printEn(s.address||''))}${s.phone?' • '+esc(s.phone):''}</p>
   ${isValidGstin(gstin)?`<p class="c">GSTIN: ${esc(gstin)}</p>`:''}`;
 }
+// Local QR encoder (byte mode, error correction level M, versions 1-10).
+// No external service is contacted; the UPI string never leaves the device.
+const QR_EC_M={1:[10,[[1,16]]],2:[16,[[1,28]]],3:[26,[[1,44]]],4:[18,[[2,32]]],5:[24,[[2,43]]],6:[16,[[4,27]]],7:[18,[[4,31]]],8:[22,[[2,38],[2,39]]],9:[22,[[3,36],[2,37]]],10:[26,[[4,43],[1,44]]]};
+const QR_ALIGN={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+const QR_EXP=new Array(512),QR_LOG=new Array(256);
+(function(){let x=1;for(let i=0;i<255;i++){QR_EXP[i]=x;QR_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d;}for(let i=255;i<512;i++)QR_EXP[i]=QR_EXP[i-255];})();
+const qrMul=(a,b)=>a&&b?QR_EXP[QR_LOG[a]+QR_LOG[b]]:0;
+function qrRsDivisor(deg){
+  const res=new Array(deg).fill(0);res[deg-1]=1;
+  let root=1;
+  for(let i=0;i<deg;i++){
+    for(let j=0;j<res.length;j++){
+      res[j]=qrMul(res[j],root);
+      if(j+1<res.length)res[j]^=res[j+1];
+    }
+    root=qrMul(root,0x02);
+  }
+  return res;
+}
+function qrRsRemainder(data,div){
+  const res=new Array(div.length).fill(0);
+  for(const b of data){
+    const factor=b^res.shift();res.push(0);
+    div.forEach((coef,i)=>{res[i]^=qrMul(coef,factor);});
+  }
+  return res;
+}
+function qrDataCodewords(bytes,version){
+  const totalData=QR_EC_M[version][1].reduce((a,[n,c])=>a+n*c,0);
+  const capBits=totalData*8;
+  const bits=[];
+  const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1);};
+  push(0x4,4);                       // byte mode
+  push(bytes.length,version>=10?16:8);
+  bytes.forEach(b=>push(b,8));
+  if(bits.length>capBits)throw new Error('QR data too long');
+  push(0,Math.min(4,capBits-bits.length));
+  while(bits.length%8)bits.push(0);
+  for(let pad=0xec;bits.length<capBits;pad^=0xec^0x11)push(pad,8);
+  const out=[];
+  for(let i=0;i<bits.length;i+=8)out.push(parseInt(bits.slice(i,i+8).join(''),2));
+  return out;
+}
+function qrFinalMessage(bytes,version){
+  const [ecLen,groups]=QR_EC_M[version];
+  const data=qrDataCodewords(bytes,version);
+  const div=qrRsDivisor(ecLen);
+  const blocks=[];let k=0;
+  for(const [n,cw] of groups)for(let i=0;i<n;i++){
+    const block=data.slice(k,k+cw);k+=cw;
+    blocks.push({data:block,ec:qrRsRemainder(block,div)});
+  }
+  const out=[];
+  const maxData=Math.max(...blocks.map(b=>b.data.length));
+  for(let i=0;i<maxData;i++)for(const b of blocks)if(i<b.data.length)out.push(b.data[i]);
+  for(let i=0;i<ecLen;i++)for(const b of blocks)out.push(b.ec[i]);
+  return out;
+}
+function qrMatrix(text){
+  const bytes=[...new TextEncoder().encode(text)];
+  let version=0;
+  for(let v=1;v<=10;v++){
+    const totalData=QR_EC_M[v][1].reduce((a,[n,c])=>a+n*c,0);
+    const cap=Math.floor((totalData*8-4-(v>=10?16:8))/8);
+    if(bytes.length<=cap){version=v;break;}
+  }
+  if(!version)throw new Error('QR data too long');
+  const size=version*4+17;
+  const mod=Array.from({length:size},()=>new Array(size).fill(false));
+  const fn=Array.from({length:size},()=>new Array(size).fill(false));
+  const setF=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size){mod[y][x]=!!v;fn[y][x]=true;}};
+  // timing
+  for(let i=0;i<size;i++){setF(6,i,i%2===0);setF(i,6,i%2===0);}
+  // finders
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+    const d=Math.max(Math.abs(dx),Math.abs(dy));
+    setF(cx+dx,cy+dy,d!==2&&d!==4);
+  }};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  // alignment
+  const centers=QR_ALIGN[version];
+  centers.forEach((cy,iy)=>centers.forEach((cx,ix)=>{
+    if((ix===0&&iy===0)||(ix===0&&iy===centers.length-1)||(ix===centers.length-1&&iy===0))return;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+      setF(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+  }));
+  const drawFormat=mask=>{
+    const data=(0<<3)|mask; // EC level M format bits = 00
+    let rem=data;
+    for(let i=0;i<10;i++)rem=(rem<<1)^(((rem>>>9)&1)*0x537);
+    const bits=((data<<10)|rem)^0x5412;
+    const bit=i=>((bits>>>i)&1)!==0;
+    for(let i=0;i<=5;i++)setF(8,i,bit(i));
+    setF(8,7,bit(6));setF(8,8,bit(7));setF(7,8,bit(8));
+    for(let i=9;i<15;i++)setF(14-i,8,bit(i));
+    for(let i=0;i<8;i++)setF(size-1-i,8,bit(i));
+    for(let i=8;i<15;i++)setF(8,size-15+i,bit(i));
+    setF(8,size-8,true);
+  };
+  drawFormat(0); // reserve format modules
+  if(version>=7){
+    let rem=version;
+    for(let i=0;i<12;i++)rem=(rem<<1)^(((rem>>>11)&1)*0x1f25);
+    const bits=(version<<12)|rem;
+    for(let i=0;i<18;i++){
+      const b=((bits>>>i)&1)!==0;
+      setF(size-11+(i%3),Math.floor(i/3),b);
+      setF(Math.floor(i/3),size-11+(i%3),b);
+    }
+  }
+  // data placement (zigzag from bottom-right)
+  const msg=qrFinalMessage(bytes,version);
+  const msgBits=[];
+  msg.forEach(b=>{for(let i=7;i>=0;i--)msgBits.push((b>>>i)&1);});
+  let bitIdx=0;
+  for(let right=size-1;right>=1;right-=2){
+    if(right===6)right=5;
+    for(let vert=0;vert<size;vert++){
+      for(let j=0;j<2;j++){
+        const x=right-j;
+        const upward=((right+1)&2)===0;
+        const y=upward?size-1-vert:vert;
+        if(!fn[y][x]){
+          mod[y][x]=bitIdx<msgBits.length?msgBits[bitIdx]===1:false;
+          bitIdx++;
+        }
+      }
+    }
+  }
+  // mask selection by penalty score
+  const maskBit=(mask,x,y)=>{
+    switch(mask){
+      case 0:return (x+y)%2===0;
+      case 1:return y%2===0;
+      case 2:return x%3===0;
+      case 3:return (x+y)%3===0;
+      case 4:return (Math.floor(y/2)+Math.floor(x/3))%2===0;
+      case 5:return ((x*y)%2+(x*y)%3)===0;
+      case 6:return (((x*y)%2+(x*y)%3)%2)===0;
+      default:return (((x+y)%2+(x*y)%3)%2)===0;
+    }
+  };
+  const applyMask=mask=>{
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++)
+      if(!fn[y][x]&&maskBit(mask,x,y))mod[y][x]=!mod[y][x];
+  };
+  const penalty=()=>{
+    let score=0;
+    const lines=[];
+    for(let y=0;y<size;y++)lines.push(mod[y]);
+    for(let x=0;x<size;x++)lines.push(mod.map(r=>r[x]));
+    for(const line of lines){
+      // rule 1: runs of 5+
+      let runColor=line[0],runLen=1;
+      for(let i=1;i<=size;i++){
+        if(i<size&&line[i]===runColor)runLen++;
+        else{if(runLen>=5)score+=3+(runLen-5);if(i<size){runColor=line[i];runLen=1;}}
+      }
+      // rule 3: finder-like pattern with 4-module light space
+      const str='0000'+line.map(v=>v?'1':'0').join('')+'0000';
+      for(let i=0;i+11<=str.length;i++){
+        const w=str.slice(i,i+11);
+        if(w==='00001011101'||w==='10111010000')score+=40;
+      }
+    }
+    // rule 2: 2x2 blocks
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)
+      if(mod[y][x]===mod[y][x+1]&&mod[y][x]===mod[y+1][x]&&mod[y][x]===mod[y+1][x+1])score+=3;
+    // rule 4: dark proportion
+    let dark=0;mod.forEach(r=>r.forEach(v=>{if(v)dark++;}));
+    const percent=dark*100/(size*size);
+    score+=Math.floor(Math.abs(percent-50)/5)*10;
+    return score;
+  };
+  let bestMask=0,bestScore=Infinity;
+  for(let mask=0;mask<8;mask++){
+    applyMask(mask);drawFormat(mask);
+    const sc=penalty();
+    if(sc<bestScore){bestScore=sc;bestMask=mask;}
+    applyMask(mask); // undo (XOR again)
+  }
+  applyMask(bestMask);drawFormat(bestMask);
+  return {version,size,modules:mod,mask:bestMask};
+}
+function qrSVG(text){
+  const {size,modules}=qrMatrix(text);
+  const quiet=4,total=size+quiet*2;
+  let d='';
+  modules.forEach((row,y)=>row.forEach((v,x)=>{if(v)d+='M'+(x+quiet)+' '+(y+quiet)+'h1v1h-1z';}));
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+total+' '+total+'" width="180" height="180" role="img" aria-label="UPI QR" shape-rendering="crispEdges"><rect width="'+total+'" height="'+total+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+}
 function upiQR(amount,note){
   const s=ADMIN?ADMIN.settings:PUB.settings;
   if(!s.upiId||!(amount>0))return '';
   const upi='upi://pay?pa='+encodeURIComponent(s.upiId)+'&pn='+encodeURIComponent(s.shopName||'AK Mobile')+'&am='+Number(amount).toFixed(2)+'&cu=INR&tn='+encodeURIComponent(note||'Payment');
-  return `<div class="qr"><img alt="UPI QR" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upi)}"><br>Pay ${rs(amount)} via UPI<br><small>${esc(s.upiId)}</small></div>`;
+  let svg='';
+  try{svg=qrSVG(upi);}catch(e){svg='';}
+  return `<div class="qr">${svg}<br>Pay ${rs(amount)} via UPI<br><small>${esc(s.upiId)}</small></div>`;
 }
 function invoicePrintHTML(i,format){
   format=PRINT_FORMATS[format]?format:defaultPrintFormat();
@@ -1557,6 +1882,7 @@ function renderPOS(){
       <div class="frow"><div><label>ग्राहक का नाम</label><input id="posName"></div>
       <div><label>मोबाइल (खाते के लिए)</label><input id="posMobile"></div></div>
       <label>खरीदार GSTIN (B2B बिल हो तो)</label><input id="posBuyerGstin" maxlength="15" pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]" title="15 अक्षरों का सही GSTIN डालें या खाली छोड़ें" placeholder="खाली = आम ग्राहक (B2C)">
+      <label>खरीदार का राज्य (दूसरे राज्य की बिक्री हो तो)</label><input id="posBuyerState" maxlength="40" placeholder="खाली = इसी राज्य की बिक्री">
       <div class="frow"><div><label>Discount (₹)</label><input id="posDiscount" type="number" min="0" value="0" oninput="renderPOSBill()"></div>
       <div><label>GST Bill?</label><select id="posGst" onchange="renderPOSBill()">
         <option value="0" ${cfg.gstEnabled&&gstValid?'':'selected'}>नहीं — आम बिल</option>
@@ -1692,6 +2018,9 @@ async function createBill(){
   if(!POS.length)return showMsg('#posMsg','❌ बिल में वस्तु जोड़ें',false);
   const c=posCalc(),fmt=$('#posPrintFmt').value;
   const buyerGstin=normGstin($('#posBuyerGstin').value);
+  const buyerState=($('#posBuyerState')?$('#posBuyerState').value:'').trim();
+  if(c.gstType==='inter'&&!buyerGstin&&!buyerState)
+    return showMsg('#posMsg','❌ दूसरे राज्य (IGST) बिल के लिए खरीदार का राज्य या GSTIN डालें।',false);
   if(buyerGstin&&!isValidGstin(buyerGstin))
     return showMsg('#posMsg','❌ खरीदार का GSTIN सही नहीं है — 15 अक्षरों का सही GSTIN डालें या खाली छोड़ें।',false);
   if(c.gstWanted&&!c.gstOn)
@@ -1713,7 +2042,7 @@ async function createBill(){
   if(!POS_TXN_ID)POS_TXN_ID='txn_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   const payload={action:'createInvoice',shop:posShop(),items:POS.map(l=>Object.assign({},l)),
     name:$('#posName').value,mobile:$('#posMobile').value,
-    buyerGstin,discount:c.disc,payments,
+    buyerGstin,buyerState,discount:c.disc,payments,
     gst:c.gstOn,gstType:c.gstType,priceIncludesGst:c.priceIncludesGst,
     clientTxnId:POS_TXN_ID};
   BILL_SAVING=true;
@@ -1756,7 +2085,7 @@ async function payDue(id,due){
   const amt=prompt('कितना पैसा मिला? (बकाया: ₹'+due+')',due);
   if(amt===null)return;
   const mode=prompt('भुगतान का तरीका लिखें: Cash / UPI / Card / Bank','Cash')||'Cash';
-  try{await api({action:'payInvoiceDue',id,amount:Number(amt)||0,mode},true);await refreshAdmin();adminTab('pos');}
+  try{await api({action:'payInvoiceDue',id,amount:Number(amt)||0,mode,clientTxnId:'pay_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)},true);await refreshAdmin();adminTab('pos');}
   catch(e){alert(e.message);}
 }
 
@@ -1773,6 +2102,7 @@ function renderAdminProducts(){
     <td><button class="icon-btn" onclick="openProductForm(decodeURIComponent('${encArg(p.id)}'))">✏️ Edit</button>
     <button class="icon-btn red" onclick="deleteItem('deleteProduct',decodeURIComponent('${encArg(p.id)}'))">Delete</button></td></tr>`).join('')||'<tr><td colspan="7">कोई उत्पाद नहीं है।</td></tr>'}
   </table></div>`;
+  initTablePager('prodTable');
 }
 async function adjustStock(id,delta){
   try{await api({action:'adjustStock',id,delta},true);await refreshAdmin();adminTab('products');}catch(e){alert(e.message);}
@@ -1781,26 +2111,26 @@ function openProductForm(id){
   const p=id?ADMIN.products.find(x=>x.id===id):{};
   $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">${id?'उत्पाद संपादित करें':'नया उत्पाद'}</h3>
   <form id="productForm">
-    <label for="f43">उत्पाद का नाम *</label><input id="f43" name="name" required value="${esc(p.name||'')}"
+    <label for="f43">उत्पाद का नाम *</label><input id="f43" name="name" required value="${esc(p.name||'')}">
     <div class="frow"><div><label>Category</label><select name="category">
       ${['New Smartphones','Used Phones','Chargers & Cables','Earphones & Headphones','Bluetooth Speakers','Smart Watches','Mobile Covers','Tempered Glass','Gadgets','Accessories'].map(c=>`<option value="${esc(c)}" ${p.category===c?'selected':''}>${esc(dl(c))}</option>`).join('')}
     </select></div>
     <div><label>Condition</label><select name="condition">${['New','Used','Refurbished'].map(c=>`<option value="${esc(c)}" ${p.condition===c?'selected':''}>${esc(dl(c))}</option>`).join('')}</select></div></div>
-    <div class="frow"><div><label for="f44">बिक्री दाम (₹) *</label><input id="f44" name="price" type="number" min="0" required value="${p.price||''}"</div>
-    <div><label for="f45">MRP (₹)</label><input id="f45" name="mrp" type="number" min="0" value="${p.mrp||''}"</div></div>
-    <div class="frow"><div><label for="f46">खरीद दाम (₹, सिर्फ़ आपके लिए)</label><input id="f46" name="cost" type="number" min="0" value="${p.cost||''}"</div>
-    <div><label for="f47">Stock</label><input id="f47" name="stock" type="number" min="0" value="${p.stock||0}"</div></div>
-    <div class="frow"><div><label for="f48">Warranty</label><input id="f48" name="warranty" value="${esc(p.warranty||'')}" placeholder="जैसे 6 महीने"</div>
-    <div><label for="f49">फ़ोटो URL (चाहें तो)</label><input id="f49" name="image" value="${esc(p.image||'')}"</div></div>
+    <div class="frow"><div><label for="f44">बिक्री दाम (₹) *</label><input id="f44" name="price" type="number" min="0" required value="${p.price||''}"></div>
+    <div><label for="f45">MRP (₹)</label><input id="f45" name="mrp" type="number" min="0" value="${p.mrp||''}"></div></div>
+    <div class="frow"><div><label for="f46">खरीद दाम (₹, सिर्फ़ आपके लिए)</label><input id="f46" name="cost" type="number" min="0" value="${p.cost||''}"></div>
+    <div><label for="f47">Stock</label><input id="f47" name="stock" type="number" min="0" value="${p.stock||0}"></div></div>
+    <div class="frow"><div><label for="f48">Warranty</label><input id="f48" name="warranty" value="${esc(p.warranty||'')}" placeholder="जैसे 6 महीने"></div>
+    <div><label for="f49">फ़ोटो URL (चाहें तो)</label><input id="f49" name="image" value="${esc(p.image||'')}"></div></div>
     <div class="frow"><div><label>विभाग</label><select name="shop">
       ${['shop1','shop2','shop3'].map(k=>`<option value="${k}" ${(p.shop||(SHOP==='all'?'shop2':SHOP))===k?'selected':''} ${(shopName(k) in DL)?'':'data-no-translate'}>${esc(dl(shopName(k)))}</option>`).join('')}
     </select></div>
-    <div><label for="f50">HSN/SAC Code</label><input id="f50" name="hsn" value="${esc(p.hsn||'')}" placeholder="GST बिल के लिए"</div></div>
-    <div class="frow"><div><label for="f51">Brand</label><input id="f51" name="brand" value="${esc(p.brand||'')}" placeholder="जैसे Samsung, boAt"</div>
-    <div><label for="f52">Variant (रंग/आकार)</label><input id="f52" name="variant" value="${esc(p.variant||'')}" placeholder="जैसे काला, 1 मीटर"</div></div>
-    <div class="frow"><div><label for="f53">किस मॉडल के लिए है</label><input id="f53" name="compatibleModels" value="${esc(p.compatibleModels||'')}" placeholder="जैसे Redmi Note 12, Note 12 Pro / सब मॉडल"</div>
-    <div><label for="f54">SKU / Barcode नंबर</label><input id="f54" name="sku" value="${esc(p.sku||'')}"</div></div>
-    <label for="f55">GST Rate % (0 / 5 / 12 / 18 / 28)</label><input id="f55" name="gstRate" type="number" min="0" max="40" value="${p.gstRate||0}"
+    <div><label for="f50">HSN/SAC Code</label><input id="f50" name="hsn" value="${esc(p.hsn||'')}" placeholder="GST बिल के लिए"></div></div>
+    <div class="frow"><div><label for="f51">Brand</label><input id="f51" name="brand" value="${esc(p.brand||'')}" placeholder="जैसे Samsung, boAt"></div>
+    <div><label for="f52">Variant (रंग/आकार)</label><input id="f52" name="variant" value="${esc(p.variant||'')}" placeholder="जैसे काला, 1 मीटर"></div></div>
+    <div class="frow"><div><label for="f53">किस मॉडल के लिए है</label><input id="f53" name="compatibleModels" value="${esc(p.compatibleModels||'')}" placeholder="जैसे Redmi Note 12, Note 12 Pro / सब मॉडल"></div>
+    <div><label for="f54">SKU / Barcode नंबर</label><input id="f54" name="sku" value="${esc(p.sku||'')}"></div></div>
+    <label for="f55">GST Rate % (0 / 5 / 12 / 18 / 28)</label><input id="f55" name="gstRate" type="number" min="0" max="40" value="${p.gstRate||0}">
     <label>जानकारी</label><textarea name="description" rows="2">${esc(p.description||'')}</textarea>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" style="width:auto" ${p.active!==false?'checked':''}> वेबसाइट पर दिखाएँ</label>
     <div class="msg" id="prodMsg"></div>
@@ -1821,16 +2151,18 @@ function openProductForm(id){
 function renderOrders(){
   $('#tab-orders').innerHTML=`<h2>🛒 Online Orders</h2>
   <p style="color:var(--mut);margin-bottom:14px">वेबसाइट से आए ऑर्डर। कॉल करके कन्फर्म करें, फिर स्टेटस बदलें। भुगतान कन्फर्म के बाद ही Paid लिखें।</p>
-  <div class="tbl-wrap"><table><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>कुल</th><th>Status</th><th>Payment</th><th>Action</th></tr>
+  <div class="toolbar"><input placeholder="🔍 नाम / मोबाइल / Order ID खोजें" oninput="filterTable(this,'orderTable')"></div>
+  <div class="tbl-wrap"><table id="orderTable"><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>कुल</th><th>Status</th><th>Payment</th><th>Action</th></tr>
   ${ADMIN.orders.slice().reverse().map(o=>`<tr><td><b>${esc(o.orderId)}</b><br><small>${istDate(o.createdAt)}</small></td>
     <td>${nt(o.name)}<br><small>${nt(o.mobile)}</small>${o.note?'<br><small>'+nt(o.note)+'</small>':''}</td>
     <td>${o.items.map(l=>nt(l.name)+' × '+l.qty).join('<br>')}</td><td><b>${rs(o.total)}</b></td>
     <td><select onchange="updateOrder(decodeURIComponent('${encArg(o.id)}'),'status',this.value)">
-      ${['New Order','Confirmed','Ready for Pickup','Delivered','Cancelled'].map(s=>`<option value="${esc(s)}" ${o.status===s?'selected':''}>${esc(dl(s))}</option>`).join('')}</select></td>
+      ${[...new Set(['New Order','Reserved','Reservation Pending','Confirmed','Ready for Pickup','Delivered','Cancelled',o.status].filter(Boolean))].map(s=>`<option value="${esc(s)}" ${o.status===s?'selected':''}>${esc(dl(s))}</option>`).join('')}</select></td>
     <td><select onchange="updateOrder(decodeURIComponent('${encArg(o.id)}'),'paymentStatus',this.value)">
       ${['Payment Baki (dukaan par confirm hoga)','Paid (Cash)','Paid (UPI)','Due'].map(s=>`<option value="${esc(s)}" ${o.paymentStatus===s?'selected':''}>${esc(dl(s))}</option>`).join('')}</select></td>
     <td><button class="icon-btn red" onclick="deleteItem('deleteOrder',decodeURIComponent('${encArg(o.id)}'))">Delete</button></td></tr>`).join('')||'<tr><td colspan="7">अभी कोई ऑनलाइन ऑर्डर नहीं आया।</td></tr>'}
   </table></div>`;
+  initTablePager('orderTable');
 }
 async function updateOrder(id,field,value){
   try{await api({action:'updateOrder',id,[field]:value},true);await refreshAdmin();adminTab('orders');}catch(e){alert(e.message);}
@@ -1862,18 +2194,18 @@ function openApplicationForm(id){
   const a=id?ADMIN.applications.find(x=>x.id===id):{};
   $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">${id?'Application — '+esc(a.appId):'नया जनसेवा आवेदन'}</h3>
   <form id="appForm">
-    <div class="frow"><div><label for="f56">ग्राहक का नाम *</label><input id="f56" name="name" required value="${esc(a.name||'')}"</div>
-    <div><label for="f57">Mobile *</label><input id="f57" name="mobile" required value="${esc(a.mobile||'')}"</div></div>
-    <label for="f58">सेवा</label><input id="f58" name="service" list="svcList" value="${esc(a.service||'')}"
+    <div class="frow"><div><label for="f56">ग्राहक का नाम *</label><input id="f56" name="name" required value="${esc(a.name||'')}"></div>
+    <div><label for="f57">Mobile *</label><input id="f57" name="mobile" required value="${esc(a.mobile||'')}"></div></div>
+    <label for="f58">सेवा</label><input id="f58" name="service" list="svcList" value="${esc(a.service||'')}">
     <datalist id="svcList">${ADMIN.services.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist>
     <div class="frow"><div><label>Status</label><select name="status">
       ${['Enquiry','Documents Pending','Documents Mile','Processing','Prakriya Me Hai','Submitted','Aavedan Jama','Completed','Ho Gaya','Delivered','Cancel'].map(s=>`<option value="${esc(s)}" ${a.status===s?'selected':''}>${esc(dl(s))}</option>`).join('')}</select></div>
-    <div><label for="f59">Note</label><input id="f59" name="note" value="${esc(a.note||'')}"</div></div>
-    <div class="frow"><div><label for="f60">सरकारी शुल्क (₹)</label><input id="f60" name="govtFee" type="number" min="0" value="${a.govtFee||0}"</div>
-    <div><label for="f61">सेवा शुल्क (₹)</label><input id="f61" name="serviceCharge" type="number" min="0" value="${a.serviceCharge||0}"</div></div>
-    <label for="f62">ग्राहक से मिला (₹)</label><input id="f62" name="received" type="number" min="0" value="${a.received||0}"
-    <label for="f63">बाकी दस्तावेज़ (ग्राहक को स्टेटस में दिखेगा)</label><input id="f63" name="pendingDocuments" value="${esc(a.pendingDocuments||'')}" placeholder="जैसे फ़ोटो और पते का प्रमाण बाकी है"
-    <label for="f64">क्या लाना है (दस्तावेज़ सूची)</label><input id="f64" name="documents" value="${esc(a.documents||'')}"
+    <div><label for="f59">Note</label><input id="f59" name="note" value="${esc(a.note||'')}"></div></div>
+    <div class="frow"><div><label for="f60">सरकारी शुल्क (₹)</label><input id="f60" name="govtFee" type="number" min="0" value="${a.govtFee||0}"></div>
+    <div><label for="f61">सेवा शुल्क (₹)</label><input id="f61" name="serviceCharge" type="number" min="0" value="${a.serviceCharge||0}"></div></div>
+    <label for="f62">ग्राहक से मिला (₹)</label><input id="f62" name="received" type="number" min="0" value="${a.received||0}">
+    <label for="f63">बाकी दस्तावेज़ (ग्राहक को स्टेटस में दिखेगा)</label><input id="f63" name="pendingDocuments" value="${esc(a.pendingDocuments||'')}" placeholder="जैसे फ़ोटो और पते का प्रमाण बाकी है">
+    <label for="f64">क्या लाना है (दस्तावेज़ सूची)</label><input id="f64" name="documents" value="${esc(a.documents||'')}">
     <p style="font-size:13px;color:var(--mut)">ग्राहक का आधार/PAN नंबर या OTP यहाँ न लिखें — सिर्फ़ काम का रिकॉर्ड रखें।</p>
     <div class="msg" id="appMsg"></div>
     <button class="btn btn-b" style="width:100%;margin-top:12px" type="submit">सहेजें</button>
@@ -1892,12 +2224,12 @@ function openServiceForm(id){
   const s=id?ADMIN.services.find(x=>x.id===id):{};
   $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">${id?'सेवा संपादित करें':'नई सेवा'}</h3>
   <form id="svcForm">
-    <label for="f65">सेवा का नाम *</label><input id="f65" name="name" required value="${esc(s.name||'')}"
+    <label for="f65">सेवा का नाम *</label><input id="f65" name="name" required value="${esc(s.name||'')}">
     <label>जानकारी</label><textarea name="description" rows="2">${esc(s.description||'')}</textarea>
-    <label for="f66">श्रेणी</label><input id="f66" name="category" value="${esc(s.category||'')}" placeholder="जैसे पहचान सेवा, सरकारी आवेदन, बिल भुगतान"
+    <label for="f66">श्रेणी</label><input id="f66" name="category" value="${esc(s.category||'')}" placeholder="जैसे पहचान सेवा, सरकारी आवेदन, बिल भुगतान">
     <label>ग्राहक क्या लाए (दस्तावेज़ सूची)</label><textarea name="documents" rows="2" placeholder="जैसे फ़ोटो और पते का प्रमाण दुकान पर दिखाएँ — वेबसाइट पर अपलोड नहीं होगा">${esc(s.documents||'')}</textarea>
-    <div class="frow"><div><label for="f67">सरकारी शुल्क (₹)</label><input id="f67" name="govtFee" type="number" min="0" value="${s.govtFee||0}"</div>
-    <div><label for="f68">सेवा शुल्क (₹)</label><input id="f68" name="serviceCharge" type="number" min="0" value="${s.serviceCharge||0}"</div></div>
+    <div class="frow"><div><label for="f67">सरकारी शुल्क (₹)</label><input id="f67" name="govtFee" type="number" min="0" value="${s.govtFee||0}"></div>
+    <div><label for="f68">सेवा शुल्क (₹)</label><input id="f68" name="serviceCharge" type="number" min="0" value="${s.serviceCharge||0}"></div></div>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" style="width:auto" ${s.active!==false?'checked':''}> वेबसाइट पर दिखाएँ</label>
     <div class="msg" id="svcMsg"></div>
     <button class="btn btn-b" style="width:100%;margin-top:12px" type="submit">सहेजें</button>
@@ -1927,15 +2259,16 @@ function renderCustomers(){
     <td><button class="icon-btn" onclick="openCustomerForm(decodeURIComponent('${encArg(c.id)}'))">✏️ Edit</button>
     <button class="icon-btn red" onclick="deleteItem('deleteCustomer',decodeURIComponent('${encArg(c.id)}'))">Delete</button></td></tr>`;}).join('')||'<tr><td colspan="6">कोई ग्राहक नहीं है।</td></tr>'}
   </table></div>`;
+  initTablePager('cusTable');
 }
 function openCustomerForm(id){
   const c=id?ADMIN.customers.find(x=>x.id===id):{};
   $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">${id?'ग्राहक संपादित करें':'नया ग्राहक'}</h3>
   <form id="cusForm">
-    <div class="frow"><div><label for="f69">नाम *</label><input id="f69" name="name" required value="${esc(c.name||'')}"</div>
-    <div><label for="f70">Mobile *</label><input id="f70" name="mobile" required value="${esc(c.mobile||'')}"</div></div>
-    <label for="f71">पता</label><input id="f71" name="address" value="${esc(c.address||'')}"
-    <label for="f72">Note</label><input id="f72" name="note" value="${esc(c.note||'')}"
+    <div class="frow"><div><label for="f69">नाम *</label><input id="f69" name="name" required value="${esc(c.name||'')}"></div>
+    <div><label for="f70">Mobile *</label><input id="f70" name="mobile" required value="${esc(c.mobile||'')}"></div></div>
+    <label for="f71">पता</label><input id="f71" name="address" value="${esc(c.address||'')}">
+    <label for="f72">Note</label><input id="f72" name="note" value="${esc(c.note||'')}">
     <div class="msg" id="cusMsg"></div>
     <button class="btn btn-b" style="width:100%;margin-top:12px" type="submit">सहेजें</button>
   </form>`;
@@ -1955,14 +2288,14 @@ function renderExpenses(){
   $('#tab-expenses').innerHTML=`<h2>💸 खर्च (Expenses)</h2>
   <div class="card" style="max-width:640px;margin-bottom:20px">
     <form id="expForm">
-      <div class="frow"><div><label for="f73">खर्च का नाम *</label><input id="f73" name="title" required placeholder="जैसे दुकान किराया, पार्ट्स खरीद"</div>
-      <div><label for="f74">रकम (₹) *</label><input id="f74" name="amount" type="number" min="1" required</div></div>
+      <div class="frow"><div><label for="f73">खर्च का नाम *</label><input id="f73" name="title" required placeholder="जैसे दुकान किराया, पार्ट्स खरीद"></div>
+      <div><label for="f74">रकम (₹) *</label><input id="f74" name="amount" type="number" min="1" required></div></div>
       <div class="frow"><div><label>विभाग</label><select name="shop">
         ${['shop1','shop2','shop3'].map(k=>`<option value="${k}" ${(SHOP==='all'?'shop2':SHOP)===k?'selected':''} ${(shopName(k) in DL)?'':'data-no-translate'}>${esc(dl(shopName(k)))}</option>`).join('')}
       </select></div>
       <div><label>Category</label><select name="category">
         ${['Kiraya','Parts Kharid','Bijli','Internet/Recharge','Aana-Jana','Staff','Other'].map(c=>`<option value="${esc(c)}">${esc(dl(c))}</option>`).join('')}</select></div>
-      <div><label for="f75">तारीख़</label><input id="f75" name="date" type="date" value="${ADMIN.today}"</div></div>
+      <div><label for="f75">तारीख़</label><input id="f75" name="date" type="date" value="${ADMIN.today}"></div></div>
       <div class="msg" id="expMsg"></div>
       <button class="btn btn-r btn-sm" style="margin-top:12px" type="submit">खर्च जोड़ें</button>
     </form>
@@ -2048,14 +2381,31 @@ function renderReports(){
 const CSV_HEADERS={"id": ["ID", "ID"], "invoiceNo": ["बिल नंबर", "Invoice No"], "orderId": ["ऑर्डर नंबर", "Order ID"], "repairId": ["Repair ID", "Repair ID"], "appId": ["Application ID", "Application ID"], "orderNo": ["ऑर्डर नंबर", "Order No"], "name": ["नाम", "Name"], "mobile": ["मोबाइल", "Mobile"], "date": ["तारीख़", "Date"], "createdAt": ["बनाया गया", "Created At"], "updatedAt": ["बदला गया", "Updated At"], "status": ["स्थिति", "Status"], "category": ["श्रेणी", "Category"], "service": ["सेवा", "Service"], "itemType": ["कार्य का प्रकार", "Type of Work"], "paymentStatus": ["भुगतान स्थिति", "Payment Status"], "condition": ["हालत", "Condition"], "problemType": ["समस्या का प्रकार", "Problem Type"], "brand": ["कंपनी", "Brand"], "model": ["मॉडल", "Model"], "problem": ["समस्या", "Problem"], "total": ["कुल", "Total"], "paid": ["मिला", "Received"], "due": ["बकाया", "Due"], "advance": ["अग्रिम", "Advance"], "govtFee": ["सरकारी शुल्क", "Government Fee"], "serviceCharge": ["सेवा शुल्क", "Service Charge"], "received": ["मिला", "Received"], "title": ["खर्च का नाम", "Expense Name"], "amount": ["रकम", "Amount"], "address": ["पता", "Address"], "note": ["नोट", "Note"], "shop": ["दुकान", "Shop"], "paymentMode": ["भुगतान तरीका", "Payment Mode"], "mode": ["तरीका", "Mode"], "kind": ["प्रकार", "Kind"], "discount": ["छूट", "Discount"], "subtotal": ["उप-कुल", "Subtotal"], "taxable": ["कर योग्य रकम", "Taxable Amount"], "taxTotal": ["कुल कर", "Total Tax"], "cgst": ["CGST", "CGST"], "sgst": ["SGST", "SGST"], "igst": ["IGST", "IGST"], "buyerGstin": ["खरीदार GSTIN", "Buyer GSTIN"], "sellerGstin": ["दुकान GSTIN", "Shop GSTIN"], "gst": ["GST", "GST"], "offline": ["ऑफ़लाइन", "Offline"], "source": ["स्रोत", "Source"], "technician": ["तकनीशियन", "Technician"], "estimate": ["अनुमानित खर्च", "Estimate"], "partsCost": ["पार्ट्स खर्च", "Parts Cost"], "labour": ["मज़दूरी", "Labour"], "partsUsed": ["लगाए गए पार्ट्स", "Parts Fitted"], "warrantyDays": ["वारंटी (दिन)", "Warranty (days)"], "expectedDelivery": ["अनुमानित डिलीवरी", "Expected Delivery"], "color": ["रंग", "Colour"], "imei": ["IMEI", "IMEI"], "existingDamage": ["पहले से खराबी", "Existing Damage"], "accessoriesReceived": ["साथ में मिला सामान", "Accessories Received"], "estimateApproval": ["मंजूरी स्थिति", "Estimate Approval"], "consent": ["सहमति", "Consent"], "detail": ["विवरण", "Details"], "qty": ["मात्रा", "Qty"], "deliveryDate": ["डिलीवरी तारीख़", "Delivery Date"], "price": ["दाम", "Price"], "mrp": ["MRP", "MRP"], "cost": ["खरीद दाम", "Purchase Price"], "stock": ["स्टॉक", "Stock"], "warranty": ["वारंटी", "Warranty"], "description": ["जानकारी", "Description"], "active": ["वेबसाइट पर दिखे", "Active"], "demo": ["डेमो", "Demo"], "image": ["फ़ोटो", "Photo"], "hsn": ["HSN", "HSN"], "gstRate": ["GST दर %", "GST Rate %"]};
 // Stored label fields show Hindi/English label in CSV; user data (name etc.) stays raw.
 const CSV_LABEL_FIELDS=new Set(['status','category','service','itemType','paymentStatus','condition','problemType','mode','kind','paymentMode','estimateApproval','source']);
-async function downloadBackup(){
-  try{
-    const d=await api({action:'exportBackup'},true);
-    const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download='ak-mobile-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  }catch(err){alert('❌ '+err.message);}
+function downloadBackup(){
+  $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">⬇️ पूरा बैकअप डाउनलोड करें</h3>
+  <p style="color:var(--mut);font-size:14px;margin:8px 0">सुरक्षा के लिए अपना एडमिन पासवर्ड फिर से डालें।</p>
+  <form id="backupForm">
+    <label for="backupPassword">पासवर्ड</label><input id="backupPassword" name="password" type="password" required autocomplete="current-password" placeholder="पासवर्ड डालें">
+    <div class="msg" id="backupMsg" role="status" aria-live="polite"></div>
+    <button class="btn btn-b" style="width:100%;margin-top:14px" type="submit">बैकअप डाउनलोड</button>
+  </form>`;
+  openModal('adminModal');
+  $('#backupForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const pw=$('#backupPassword').value;
+    try{
+      const d=await api({action:'exportBackup',password:pw},true);
+      $('#backupPassword').value='';
+      const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      a.download='ak-mobile-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      closeModal('adminModal');
+    }catch(err){
+      $('#backupPassword').value='';
+      showMsg('#backupMsg','❌ '+(err.status===403?'पासवर्ड गलत है — बैकअप नहीं मिला।':err.message),false);
+    }
+  });
 }
 function downloadCSV(kind){
   const rows=ADMIN[kind]||[];
@@ -2096,8 +2446,8 @@ function openPrintingForm(id){
   const o=id?(ADMIN.printing||[]).find(x=>x.id===id):{};
   $('#adminModalBody').innerHTML=`<h3 style="color:var(--navy)">${id?'Printing Order — '+esc(o.orderNo):'नया प्रिंटिंग ऑर्डर'}</h3>
   <form id="printForm">
-    <div class="frow"><div><label for="f76">ग्राहक का नाम *</label><input id="f76" name="name" required value="${esc(o.name||'')}"</div>
-    <div><label for="f77">Mobile *</label><input id="f77" name="mobile" required value="${esc(o.mobile||'')}"</div></div>
+    <div class="frow"><div><label for="f76">ग्राहक का नाम *</label><input id="f76" name="name" required value="${esc(o.name||'')}"></div>
+    <div><label for="f77">Mobile *</label><input id="f77" name="mobile" required value="${esc(o.mobile||'')}"></div></div>
     <div class="frow"><div><label>कार्य का प्रकार</label><select name="itemType">
       ${['T-Shirt Printing','Mug Printing','Photo Print','Banner / Flex','Visiting Card','Gift Item','Sticker','Other'].map(t=>`<option value="${esc(t)}" ${o.itemType===t?'selected':''}>${esc(dl(t))}</option>`).join('')}
     </select></div>
@@ -2105,11 +2455,11 @@ function openPrintingForm(id){
       ${['Order Mila','Design Taiyaar','Printing Chal Rahi Hai','Ready hai','De Diya','Cancel'].map(t=>`<option value="${esc(t)}" ${o.status===t?'selected':''}>${esc(dl(t))}</option>`).join('')}
     </select></div></div>
     <label>विवरण (आकार, रंग, क्या लिखना है)</label><textarea name="detail" rows="2">${esc(o.detail||'')}</textarea>
-    <div class="frow"><div><label for="f78">Quantity</label><input id="f78" name="qty" type="number" min="1" value="${o.qty||1}"</div>
-    <div><label for="f79">डिलीवरी तारीख़</label><input id="f79" name="deliveryDate" type="date" value="${esc(o.deliveryDate||'')}"</div></div>
-    <div class="frow"><div><label for="f80">कुल रकम (₹)</label><input id="f80" name="total" type="number" min="0" value="${o.total||0}"</div>
-    <div><label for="f81">अग्रिम मिला (₹)</label><input id="f81" name="advance" type="number" min="0" value="${o.advance||0}"</div></div>
-    <label for="f82">बाद में मिला (₹)</label><input id="f82" name="paid" type="number" min="0" value="${o.paid||0}"
+    <div class="frow"><div><label for="f78">Quantity</label><input id="f78" name="qty" type="number" min="1" value="${o.qty||1}"></div>
+    <div><label for="f79">डिलीवरी तारीख़</label><input id="f79" name="deliveryDate" type="date" value="${esc(o.deliveryDate||'')}"></div></div>
+    <div class="frow"><div><label for="f80">कुल रकम (₹)</label><input id="f80" name="total" type="number" min="0" value="${o.total||0}"></div>
+    <div><label for="f81">अग्रिम मिला (₹)</label><input id="f81" name="advance" type="number" min="0" value="${o.advance||0}"></div></div>
+    <label for="f82">बाद में मिला (₹)</label><input id="f82" name="paid" type="number" min="0" value="${o.paid||0}">
     <div class="msg" id="printMsg"></div>
     <button class="btn btn-b" style="width:100%;margin-top:12px" type="submit">सहेजें</button>
     ${id?`<button type="button" class="icon-btn red" style="margin-top:10px" onclick="deleteItem('deletePrinting',decodeURIComponent('${encArg(id)}'))">Delete</button>`:''}
@@ -2314,13 +2664,13 @@ function renderSettings(){
   <div class="card" style="max-width:680px;margin-bottom:20px">
     <h3 style="color:var(--navy)">दुकान की जानकारी (वेबसाइट पर दिखेगी)</h3>
     <form id="settingsForm">
-      <label for="f83">दुकान का नाम</label><input id="f83" name="shopName" value="${esc(s.shopName||'')}"
-      <label for="f84">Tagline</label><input id="f84" name="tagline" value="${esc(s.tagline||'')}"
-      <div class="frow"><div><label for="f85">Phone Number</label><input id="f85" name="phone" value="${esc(s.phone||'')}" placeholder="10 अंक"</div>
-      <div><label for="f86">WhatsApp Number</label><input id="f86" name="whatsapp" value="${esc(s.whatsapp||'')}" placeholder="10 अंक"</div></div>
+      <label for="f83">दुकान का नाम</label><input id="f83" name="shopName" value="${esc(s.shopName||'')}">
+      <label for="f84">Tagline</label><input id="f84" name="tagline" value="${esc(s.tagline||'')}">
+      <div class="frow"><div><label for="f85">Phone Number</label><input id="f85" name="phone" value="${esc(s.phone||'')}" placeholder="10 अंक"></div>
+      <div><label for="f86">WhatsApp Number</label><input id="f86" name="whatsapp" value="${esc(s.whatsapp||'')}" placeholder="10 अंक"></div></div>
       <label>पता</label><textarea name="address" rows="2">${esc(s.address||'')}</textarea>
-      <div class="frow"><div><label for="f87">खुलने का समय</label><input id="f87" name="timing" value="${esc(s.timing||'')}"</div>
-      <div><label for="f88">UPI ID (चाहें तो)</label><input id="f88" name="upiId" value="${esc(s.upiId||'')}"</div></div>
+      <div class="frow"><div><label for="f87">खुलने का समय</label><input id="f87" name="timing" value="${esc(s.timing||'')}"></div>
+      <div><label for="f88">UPI ID (चाहें तो)</label><input id="f88" name="upiId" value="${esc(s.upiId||'')}"></div></div>
       <label>डिफ़ॉल्ट प्रिंट आकार (प्रिंट दबाते ही यह आकार खुलेगा)</label>
       <select name="printFormat">
         ${[['80','80mm Thermal'],['58','58mm Thermal'],['A5','A5'],['A4','A4']].map(([v,l])=>`<option value="${v}" ${s.printFormat===v?'selected':''}>${l}</option>`).join('')}
@@ -2338,9 +2688,9 @@ function renderSettings(){
     <form id="shopsForm">
       ${['shop1','shop2','shop3'].map(k=>{const sh=(s.shops&&s.shops[k])||{};return `
       <h4 style="color:var(--navy);margin:16px 0 4px">${lbl(SHOP_NAMES[k])}</h4>
-      <label for="f89">विभाग का नाम (बिल पर)</label><input id="f89" name="${k}_name" value="${esc(sh.name||SHOP_NAMES[k])}"
-      <div class="frow"><div><label for="f90">GSTIN</label><input id="f90" name="${k}_gstin" value="${esc(sh.gstin||'')}" maxlength="15" pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]" title="15 अक्षरों का सही GSTIN डालें या खाली छोड़ें" placeholder="09XXXXX0000X1Z5"</div>
-      <div><label for="f91">राज्य</label><input id="f91" name="${k}_state" value="${esc(sh.state||'Uttar Pradesh')}"</div></div>
+      <label for="f89">विभाग का नाम (बिल पर)</label><input id="f89" name="${k}_name" value="${esc(sh.name||SHOP_NAMES[k])}">
+      <div class="frow"><div><label for="f90">GSTIN</label><input id="f90" name="${k}_gstin" value="${esc(sh.gstin||'')}" maxlength="15" pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]" title="15 अक्षरों का सही GSTIN डालें या खाली छोड़ें" placeholder="09XXXXX0000X1Z5"></div>
+      <div><label for="f91">राज्य</label><input id="f91" name="${k}_state" value="${esc(sh.state||'Uttar Pradesh')}"></div></div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="${k}_gst" style="width:auto" ${sh.gstEnabled?'checked':''}> इस विभाग पर GST बिल चालू रखें</label>`;}).join('')}
       <div class="msg" id="shopsMsg"></div>
       <button class="btn btn-b" style="margin-top:14px" type="submit">दुकान सेटिंग सहेजें</button>
@@ -2349,8 +2699,8 @@ function renderSettings(){
   <div class="card" style="max-width:680px;margin-bottom:20px">
     <h3 style="color:var(--navy)">पासवर्ड बदलें</h3>
     <form id="pwForm">
-      <div class="frow"><div><label for="f92">पुराना पासवर्ड</label><input id="f92" name="oldPassword" type="password" required</div>
-      <div><label for="f93">नया पासवर्ड (कम से कम 8 अक्षर)</label><input id="f93" name="newPassword" type="password" required minlength="8" autocomplete="new-password"</div></div>
+      <div class="frow"><div><label for="f92">पुराना पासवर्ड</label><input id="f92" name="oldPassword" type="password" required></div>
+      <div><label for="f93">नया पासवर्ड (कम से कम 8 अक्षर)</label><input id="f93" name="newPassword" type="password" required minlength="8" autocomplete="new-password"></div></div>
       <div class="msg" id="pwMsg"></div>
       <button class="btn btn-g btn-sm" style="margin-top:12px" type="submit">पासवर्ड बदलें</button>
     </form>
