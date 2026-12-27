@@ -729,6 +729,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   <button class="modal-x" onclick="closeModal('adminModal')">✕</button>
   <div id="adminModalBody"></div>
 </div></div>
+<div class="modal" id="askModal"><div class="modal-box" style="max-width:440px">
+  <button class="modal-x" onclick="closeModal('askModal')">✕</button>
+  <div id="askModalBody"></div>
+</div></div>
 <div id="printArea"></div>
 
 <script>
@@ -786,6 +790,7 @@ I18N_PAIRS.push(...[["बनाया", "created"], ["बदला", "changed"],
 I18N_PAIRS.push(...[["बनाया गया", "Created At"], ["बदला गया", "Updated At"], ["पार्ट्स खर्च", "Parts Cost"], ["वेबसाइट पर दिखे", "Show on Website"], ["खर्च CSV", "Expenses CSV"], ["नया जॉब कार्ड", "New Job Card"], ["दाम में GST?", "Price includes GST?"], ["मोबाइल रिपेयरिंग, मोबाइल एक्सेसरीज और जनसेवा ऑनलाइन सेवाएँ — एक ही दुकान पर। रिपेयर बुकिंग, स्टेटस ट्रैकिंग, एक्सेसरीज कैटलॉग और ऑनलाइन सेवा पूछताछ।", "Mobile repairing, mobile accessories and Janseva online services — all at one shop. Repair booking, repair status tracking, accessories catalog and online service enquiry."], ["स्रोत", "Source"], ["एंट्री", "Entry"], ["मज़दूरी", "Labour"]]);
 I18N_PAIRS.push(...[["जाँच हो रही है, कृपया प्रतीक्षा करें…", "Checking, please wait…"], ["सर्वर से संपर्क नहीं हो रहा। लॉगिन फ़ॉर्म नीचे है — इंटरनेट जाँचकर दोबारा कोशिश करें।", "Could not contact the server. The login form is below — check your internet and try again."], ["दोबारा कोशिश करें", "Try Again"], ["मेनू खोलें", "Open menu"], ["मेनू बंद करें", "Close menu"], ["पिछला", "Previous"], ["अगला", "Next"], ["नाम / मोबाइल / Order ID खोजें", "Search name / mobile / Order ID"], ["पूरा बैकअप डाउनलोड करें", "Download Full Backup"], ["सुरक्षा के लिए अपना एडमिन पासवर्ड फिर से डालें।", "For security, enter your admin password again."], ["पासवर्ड डालें", "Enter password"], ["बैकअप डाउनलोड", "Download Backup"], ["पासवर्ड गलत है — बैकअप नहीं मिला।", "Wrong password — backup was not downloaded."], ["आरक्षित", "Reserved"], ["आरक्षण बाकी है", "Reservation Pending"]]);
 I18N_PAIRS.push(...[["जनसेवा केंद्र", "Janseva Kendra"], ["तरीका", "Mode"], ["प्रकार", "Kind"], ["अनुमानित डिलीवरी", "Expected Delivery"], ["सक्रिय", "Active"], ["संयुक्त", "Consolidated"], ["भुगतान हो गया", "Paid"], ["कर योग्य रकम", "Taxable Value"]]);
+I18N_PAIRS.push(...[["बिल कैंसल करें","Cancel Bill"],["कैंसल किया गया","Cancelled"],["बिल कैंसल करें? स्टॉक वापस आ जाएगा और यह बिल बिक्री में नहीं गिना जाएगा।","Cancel this bill? Stock will come back and this bill will not count in sales."],["हाँ, कैंसल करें","Yes, Cancel It"],["नहीं","No"],["हाँ","Yes"],["ठीक है","OK"],["कितना पैसा मिला?","How much money was received?"],["बकाया","Due"],["भुगतान का तरीका","Payment Method"],["रकम डालें","Enter Amount"],["सही रकम डालें — बकाया से ज़्यादा नहीं।","Enter a correct amount — not more than the due amount."],["पक्का हटाएँ? यह वापस नहीं आएगा।","Delete for sure? This cannot be undone."],["हटाएँ","Delete"],["रद्द करें","Cancel"],["ताज़ा करें","Refresh"],["ऑर्डर ताज़ा हो रहे हैं…","Refreshing orders…"],["वस्तु का नाम और दाम डालें","Enter the item name and price"],["डेटा नहीं है","No data"],["इस महीने GST बिल नहीं है","No GST bill this month"],["डेमो डेटा हटा दें? असली डेटा नहीं हटेगा।","Remove demo data? Real data will not be deleted."],["बिल कैंसल हो गया — स्टॉक वापस आ गया।","Bill cancelled — stock has come back."],["जमा करें","Record Payment"]]);
 const EN_LABELS={'Enquiry':'Enquiry','Documents Mile':'Documents Received','Prakriya Me Hai':'In Process','Aavedan Jama':'Application Submitted','Ho Gaya':'Completed','Order Mila':'Order Received','Design Taiyaar':'Design Ready','Printing Chal Rahi Hai':'Printing in Progress','Ready hai':'Ready','De Diya':'Delivered','Payment Baki (dukaan par confirm hoga)':'Payment Due (to be confirmed at shop)','Kiraya':'Rent','Parts Kharid':'Parts Purchase','Bijli':'Electricity','Aana-Jana':'Travel','Khata Jama':'Account Deposit','Screen theek hai':'Screen is OK','Screen par scratch/crack':'Scratch/crack on screen','Body damage hai':'Body damage','Phone band hai / on nahi hota':'Phone is dead / does not turn on','Paani gira tha':'Water damage'};
 Object.assign(DL,{"Booking Received": "बुकिंग मिल गई", "Device Received": "फ़ोन दुकान पर मिल गया", "Diagnosis Completed": "जाँच पूरी हो गई", "Estimate Sent": "अनुमानित खर्च बता दिया गया", "Customer Approval Pending": "ग्राहक की मंजूरी बाकी है", "Repair In Progress": "रिपेयर चल रहा है", "Quality Testing": "गुणवत्ता जाँच चल रही है", "Ready for Delivery": "लेने के लिए तैयार है", "Delivered / Closed": "दे दिया गया / काम पूरा", "Received": "प्राप्त हुआ", "Under Inspection": "जाँच चल रही है", "Waiting for Parts": "पार्ट्स का इंतज़ार", "Repair in Progress": "रिपेयर चल रहा है", "Repaired": "रिपेयर हो गया", "Quality Check": "गुणवत्ता जाँच", "Ready for Pickup": "लेने के लिए तैयार", "Delivered": "दे दिया गया", "Cancelled": "रद्द", "Documents Pending": "दस्तावेज़ बाकी हैं", "Processing": "प्रक्रिया चल रही है", "Submitted": "जमा हो गया", "Completed": "पूरा हो गया", "Cancel": "रद्द", "New Order": "नया ऑर्डर", "Confirmed": "कन्फर्म हो गया", "Paid (Cash)": "भुगतान हो गया (नकद)", "Paid (UPI)": "भुगतान हो गया (UPI)", "Due": "बकाया", "Cash": "नकद", "Card": "कार्ड", "Bank": "बैंक", "Split": "विभाजित भुगतान", "Payment": "भुगतान", "Internet/Recharge": "इंटरनेट/रिचार्ज", "Staff": "कर्मचारी", "Other": "अन्य", "All": "सभी", "Chargers & Cables": "चार्जर और केबल", "Earphones & Headphones": "ईयरफोन और हेडफोन", "Mobile Covers": "मोबाइल कवर", "Tempered Glass": "टेम्पर्ड ग्लास", "Smart Watches": "स्मार्ट वॉच", "Bluetooth Speakers": "ब्लूटूथ स्पीकर", "Gadgets": "गैजेट्स", "New Smartphones": "नए स्मार्टफोन", "Used Phones": "इस्तेमाल किए फोन", "Accessories": "एक्सेसरीज", "New": "नया", "Used": "इस्तेमाल किया हुआ", "Refurbished": "नवीनीकृत", "Charging Issue": "चार्जिंग समस्या", "Display / Screen": "डिस्प्ले / स्क्रीन", "Battery": "बैटरी", "Phone Dead / On नहीं हो रहा": "फ़ोन बंद है / चालू नहीं हो रहा", "Speaker / Mic": "स्पीकर / माइक", "Network / SIM": "नेटवर्क / SIM", "Water Damage": "पानी से खराबी", "Software / Hang": "सॉफ्टवेयर / हैंग", "Camera": "कैमरा", "अन्य (Other)": "अन्य", "अन्य सेवा (Other)": "अन्य सेवा", "T-Shirt Printing": "टी-शर्ट प्रिंटिंग", "Mug Printing": "मग प्रिंटिंग", "Photo Print": "फ़ोटो प्रिंट", "Banner / Flex": "बैनर / फ्लेक्स", "Visiting Card": "विज़िटिंग कार्ड", "Gift Item": "उपहार वस्तु", "Sticker": "स्टिकर", "Shop 1 — Janseva/CSC": "दुकान 1 — जनसेवा/CSC", "Shop 2 — Mobile": "दुकान 2 — मोबाइल", "Shop 3 — Printing/Gifts": "दुकान 3 — प्रिंटिंग/उपहार", "Shop 1 — Janseva / CSC": "दुकान 1 — जनसेवा / CSC", "Shop 3 — Printing / Gifts": "दुकान 3 — प्रिंटिंग / उपहार", "Walk-in Customer": "आम ग्राहक", "Website": "वेबसाइट", "shop": "दुकान पर जमा", "pickup": "घर से पिकअप", "pending": "मंजूरी बाकी है", "approved": "मंजूरी मिल गई", "not-needed": "मंजूरी की ज़रूरत नहीं", "Booking ho gayi. Apna Repair ID note kar lein.": "बुकिंग हो गई। अपना Repair ID नोट कर लें।", "Admin set ho gaya. Demo data dala hai, Settings se hata sakte hain.": "एडमिन सेट हो गया। डेमो डेटा डाला है, Settings से हटा सकते हैं।", "Password badal gaya": "पासवर्ड बदल गया", "Demo data hata diya": "डेमो डेटा हटा दिया गया"});
 Object.assign(DL,{'Reserved':'आरक्षित','Reservation':'आरक्षण','Reservation Pending':'आरक्षण बाकी है','Pending Reservation':'आरक्षण बाकी है','Reserved (Stock Held)':'आरक्षित (स्टॉक रोका गया)'});Object.assign(EN_LABELS,{'Reserved':'Reserved','Reservation':'Reservation','Reservation Pending':'Reservation Pending','Pending Reservation':'Reservation Pending','Reserved (Stock Held)':'Reserved (Stock Held)'});
@@ -954,10 +959,6 @@ function applyLang(){
     LANG_OBSERVER.observe(document.body,{childList:true,subtree:true});
   }
 }
-const _alert=window.alert.bind(window), _confirm=window.confirm.bind(window), _prompt=window.prompt.bind(window);
-window.alert=m=>_alert(translateText(m,LANG));
-window.confirm=m=>_confirm(translateText(m,LANG));
-window.prompt=(m,d)=>_prompt(translateText(m,LANG),d);
 
 let LANG=(function(){try{const u=new URLSearchParams(location.search).get('lang'); if(u==='hi'||u==='en')return u; const saved=localStorage.getItem('siteLanguage')||localStorage.getItem('ak_lang'); if(saved==='hi'||saved==='en')return saved; return (navigator.language||'').toLowerCase().startsWith('en')?'en':'hi';}catch(e){return 'hi';}})(), PUB={settings:{},products:[],services:[]}, CART={}, CAT='All';
 let SHOP=localStorage.getItem('ak_shop')||'all';
@@ -965,6 +966,7 @@ const SHOP_NAMES={shop1:'जनसेवा विभाग',shop2:'मोबा
 const OLD_SHOP_NAMES={'Shop 1 — Janseva / CSC / Banking':'जनसेवा विभाग','Shop 2 — Mobile Repairing, Sales & Accessories':'मोबाइल विभाग','Shop 3 — Custom Printing, Gifts & Advertising':'प्रिंटिंग विभाग','Shop 1 — Janseva/CSC':'जनसेवा विभाग','Shop 2 — Mobile':'मोबाइल विभाग','Shop 3 — Printing/Gifts':'प्रिंटिंग विभाग'};
 const shopName=id=>{const n=(ADMIN&&ADMIN.settings.shops&&ADMIN.settings.shops[id]&&ADMIN.settings.shops[id].name)||SHOP_NAMES[id]||id;return OLD_SHOP_NAMES[n]||n;};
 const inShop=x=>SHOP==='all'||(x.shop||'shop2')===SHOP;
+const activeInv=i=>i.status!=='Cancelled'; // कैंसल बिल बिक्री/रिपोर्ट/खाते में नहीं गिना जाता
 function setShop(v){SHOP=v;localStorage.setItem('ak_shop',v);if(ADMIN)renderAllAdmin();}
 let ADMIN=null; try{localStorage.removeItem('ak_admin_token');}catch(e){} // purana token band — session ab HttpOnly cookie me hai
 
@@ -1049,6 +1051,38 @@ function closeDrawer(){
   const btn=$('#drawerBtn'); if(btn){btn.setAttribute('aria-expanded','false');try{btn.focus();}catch(e){}}
 }
 
+
+// ---------- apne modal: native prompt/confirm/alert nahi ----------
+let _modalResolve=null;
+function _modalDone(v){const r=_modalResolve;_modalResolve=null;closeModal('askModal');if(r)r(v);}
+function askConfirm(msg,yesText){
+  return new Promise(resolve=>{
+    _modalResolve=resolve;
+    $('#askModalBody').innerHTML=`<h3 style="color:var(--navy)">${esc(msg)}</h3>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button type="button" class="btn btn-r" id="askYes" style="flex:1">${esc(yesText||'हाँ')}</button>
+      <button type="button" class="btn btn-g" id="askNo" style="flex:1">नहीं</button>
+    </div>`;
+    openModal('askModal');
+    $('#askYes').onclick=()=>_modalDone(true);
+    $('#askNo').onclick=()=>_modalDone(false);
+  });
+}
+function showNotice(msg){
+  return new Promise(resolve=>{
+    _modalResolve=resolve;
+    $('#askModalBody').innerHTML=`<h3 style="color:var(--navy)">${esc(msg)}</h3>
+    <button type="button" class="btn btn-b" id="askOk" style="width:100%;margin-top:18px">ठीक है</button>`;
+    openModal('askModal');
+    $('#askOk').onclick=()=>_modalDone(true);
+  });
+}
+// Modal band (Esc / bahar click / ✕) par pending jawab 'nahi' mana jayega.
+const _closeModalOrig=closeModal;
+closeModal=function(id){
+  _closeModalOrig(id);
+  if(id==='askModal'&&_modalResolve){const r=_modalResolve;_modalResolve=null;r(false);}
+};
 // ---------- running offer bar ----------
 const DEFAULT_OFFERS_HI=[
 '🔧 मोबाइल रिपेयरिंग पर मुफ़्त जाँच',
@@ -1314,6 +1348,7 @@ async function loadAdmin(){
 async function refreshAdmin(){ADMIN=await api({action:'adminData'},true);renderAllAdmin();}
 function adminTab(t){
   closeDrawer();
+  if(t==='orders'&&ADMIN)refreshOrders();
   $$('.sidebar button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   ['dash','repairs','pos','products','orders','janseva','printing','customers','khata','gst','expenses','reports','settings'].forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!==t));
 }
@@ -1324,7 +1359,7 @@ function statusBadge(s){return `<span class="badge ${s==='Ready for Delivery'||s
 
 function renderDash(){
   const t=ADMIN.today;
-  const todaySales=ADMIN.invoices.filter(i=>i.date===t&&inShop(i)).reduce((a,i)=>a+Number(i.total||0),0);
+  const todaySales=ADMIN.invoices.filter(i=>activeInv(i)&&i.date===t&&inShop(i)).reduce((a,i)=>a+Number(i.total||0),0);
   const active=ADMIN.repairs.filter(r=>!['Delivered / Closed','Delivered','Cancelled'].includes(r.status));
   const newOrders=ADMIN.orders.filter(o=>o.status==='New Order').length;
   const stockItems=ADMIN.products.filter(inShop).reduce((a,p)=>a+(Number(p.stock)||0),0);
@@ -1336,14 +1371,14 @@ function renderDash(){
   const payToday=(ADMIN.payments||[]).filter(x=>x.date===t&&inShop(x));
   const cashToday=payToday.filter(x=>/cash|nakad/i.test(x.mode||'')).reduce((a,x)=>a+Number(x.amount||0),0);
   const upiToday=payToday.filter(x=>/upi/i.test(x.mode||'')).reduce((a,x)=>a+Number(x.amount||0),0);
-  const posProfitToday=ADMIN.invoices.filter(i=>i.date===t&&inShop(i)).reduce((a,i)=>a+(i.items||[]).reduce((b,l)=>b+((Number(l.price||0)-Number(l.cost||0))*Number(l.qty||1)),0),0);
+  const posProfitToday=ADMIN.invoices.filter(i=>activeInv(i)&&i.date===t&&inShop(i)).reduce((a,i)=>a+(i.items||[]).reduce((b,l)=>b+((Number(l.price||0)-Number(l.cost||0))*Number(l.qty||1)),0),0);
   const profitToday=posProfitToday-expToday;
   // last 7 days sales bars
   const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);return d.toISOString().slice(0,10);});
-  const vals=days.map(d=>ADMIN.invoices.filter(i=>i.date===d&&inShop(i)).reduce((a,i)=>a+Number(i.total||0),0));
+  const vals=days.map(d=>ADMIN.invoices.filter(i=>activeInv(i)&&i.date===d&&inShop(i)).reduce((a,i)=>a+Number(i.total||0),0));
   const max=Math.max(1,...vals);
   const shopCards=['shop1','shop2','shop3'].map(k=>{
-    const sales=ADMIN.invoices.filter(i=>i.date===t&&(i.shop||'shop2')===k).reduce((a,i)=>a+Number(i.total||0),0);
+    const sales=ADMIN.invoices.filter(i=>activeInv(i)&&i.date===t&&(i.shop||'shop2')===k).reduce((a,i)=>a+Number(i.total||0),0);
     const dueS=khataEntries(k).reduce((a,e)=>a+e.due,0);
     const expS=ADMIN.expenses.filter(e=>e.date===t&&(e.shop||'shop2')===k).reduce((a,e)=>a+Number(e.amount||0),0);
     return `<div class="card"><h3 style="color:var(--navy)">${lbl(shopName(k))}</h3>
@@ -1494,8 +1529,8 @@ function openRepairForm(id){
   });
 }
 async function deleteItem(action,id){
-  if(!confirm('पक्का हटाएँ? यह वापस नहीं आएगा।'))return;
-  try{await api({action,id},true);closeModal('adminModal');await refreshAdmin();}catch(e){alert(e.message);}
+  if(!await askConfirm('पक्का हटाएँ? यह वापस नहीं आएगा।','हटाएँ'))return;
+  try{await api({action,id},true);closeModal('adminModal');await refreshAdmin();}catch(e){showNotice(e.message);}
 }
 // ---------- print engine: प्रिंट दबाते ही सीधा प्रिंट पेज खुलता है ----------
 const PRINT_FORMATS={'A4':{w:'190mm',page:'A4',font:'13px',mono:false},'A5':{w:'135mm',page:'A5',font:'12px',mono:false},'80':{w:'72mm',page:'80mm auto',font:'12px',mono:true},'58':{w:'50mm',page:'58mm auto',font:'11px',mono:true}};
@@ -1749,6 +1784,7 @@ function invoicePrintHTML(i,format){
     :'<tr><th>Item</th><th>Qty</th><th class="r">Price</th><th class="r">Amount</th></tr>';
   return `${printHead(i.shop||'shop2',taxInvoice?i.sellerGstin:'')}
   <h3>${taxInvoice?'TAX INVOICE':'INVOICE / BILL'} — ${esc(i.invoiceNo)}</h3>
+  ${i.status==='Cancelled'?'<h3 style="color:#c00;border:2px solid #c00;padding:4px">CANCELLED</h3>':''}
   <p>Customer: <b>${esc(i.name)}</b>${i.mobile?' ('+esc(i.mobile)+')':''}<br>
   Date: ${esc(i.date||'')}${taxInvoice&&isValidGstin(i.buyerGstin)?'<br>Buyer GSTIN: '+esc(normGstin(i.buyerGstin)):''}${i.offline?'<br><b>Offline bill — sync pending</b>':''}</p>
   <table>${headCols}${rows}</table>
@@ -1762,7 +1798,7 @@ function invoicePrintHTML(i,format){
     ${payRows}
     <tr><td class="b">Balance Due</td><td class="r b">${rs(i.due)}</td></tr>
   </table>
-  ${Number(i.due)>0?upiQR(Number(i.due),'Bill '+i.invoiceNo):''}
+  ${i.status!=='Cancelled'&&Number(i.due)>0?upiQR(Number(i.due),'Bill '+i.invoiceNo):''}
   <p><small>Thank you! Warranty information is provided with the product. ${taxInvoice?'This is a tax invoice.':'This is a regular bill, not a GST tax invoice.'}</small></p>
   <p class="r" style="margin-top:22px">Signature: ______________</p>`;
 }
@@ -1853,7 +1889,7 @@ function posShop(){return SHOP==='all'?'shop2':SHOP;}
 function posStockUsed(id){return POS.filter(l=>l.productId===id).reduce((a,l)=>a+l.qty,0);}
 function stockMsg(name,stock){
   const m='❌ स्टॉक कम है — '+name+' केवल '+stock+' उपलब्ध है, इससे ज़्यादा बिल में नहीं जोड़ा जा सकता।';
-  if($('#posMsg'))showMsg('#posMsg',m,false);else alert(m);
+  if($('#posMsg'))showMsg('#posMsg',m,false);else showNotice(m);
 }
 function refreshPosProducts(){const el=$('#posSearch');if(el&&$('#posProducts'))renderPOSProducts(el.value);}
 function renderPOS(){
@@ -1908,13 +1944,14 @@ function renderPOS(){
   </div>
   <h3 style="color:var(--navy);margin:26px 0 12px">पिछले बिल ${SHOP==='all'?'(सभी विभाग — एक ही दुकान)':'— '+lbl(shopName(SHOP))}</h3>
   <div class="tbl-wrap"><table><tr><th>Bill No</th><th>दुकान</th><th>Customer</th><th>कुल</th><th>GST</th><th>मिला</th><th>बकाया</th><th>Action</th></tr>
-  ${ADMIN.invoices.filter(inShop).slice().reverse().slice(0,50).map(i=>`<tr><td><b>${esc(i.invoiceNo)}</b><br><small>${esc(i.date||'')}${i.offline?' • Offline':''}</small></td>
+  ${ADMIN.invoices.filter(inShop).slice().reverse().slice(0,50).map(i=>{const cx=i.status==='Cancelled';return `<tr${cx?' style="opacity:.65"':''}><td><b>${esc(i.invoiceNo)}</b><br><small>${esc(i.date||'')}${i.offline?' • Offline':''}</small>${cx?'<br><span class="badge red">कैंसल किया गया</span>':''}</td>
     <td><small>${lbl(shopName(i.shop||'shop2'))}</small></td>
     <td>${lbl(i.name)}<br><small>${nt(i.mobile||'')}</small></td><td>${rs(i.total)}</td>
     <td>${i.gst?rs(i.taxTotal):'—'}</td><td>${rs(i.paid)}</td>
-    <td>${i.due>0?'<b style="color:var(--red)">'+rs(i.due)+'</b>':'—'}</td>
+    <td>${!cx&&i.due>0?'<b style="color:var(--red)">'+rs(i.due)+'</b>':'—'}</td>
     <td><button class="icon-btn" onclick="printInvoice(decodeURIComponent('${encArg(i.id)}'),(document.getElementById('posPrintFmt')||{}).value)">🖨️ Print</button>
-    ${i.due>0?`<button class="icon-btn" onclick="payDue(decodeURIComponent('${encArg(i.id)}'),${Number(i.due)||0})">💰 बकाया मिला</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8">अभी कोई बिल नहीं बना।</td></tr>'}
+    ${!cx&&i.due>0?`<button class="icon-btn" onclick="payDue(decodeURIComponent('${encArg(i.id)}'),${Number(i.due)||0})">💰 बकाया मिला</button>`:''}
+    ${!cx?`<button class="icon-btn red" onclick="cancelBill(decodeURIComponent('${encArg(i.id)}'))">✕ बिल कैंसल करें</button>`:''}</td></tr>`;}).join('')||'<tr><td colspan="8">अभी कोई बिल नहीं बना।</td></tr>'}
   </table></div>`;
   renderPOSProducts('');renderPOSBill();updateOfflineBar();
 }
@@ -1938,7 +1975,7 @@ function posAdd(id){
 }
 function posAddManual(){
   const name=$('#posManualName').value.trim(),price=Number($('#posManualPrice').value)||0;
-  if(!name||price<=0)return alert('वस्तु का नाम और दाम डालें');
+  if(!name||price<=0)return showNotice('वस्तु का नाम और दाम डालें');
   POS.push({productId:'',name,price,qty:1,imei:$('#posManualImei').value.trim(),
     cost:Math.max(0,Number($('#posManualCost').value)||0),
     hsn:$('#posManualHsn').value.trim(),gstRate:Number($('#posManualGst').value)||0});
@@ -2081,12 +2118,39 @@ async function createBill(){
     if(b){b.disabled=false;b.textContent='🧾 बिल बनाएँ + प्रिंट';}
   }
 }
-async function payDue(id,due){
-  const amt=prompt('कितना पैसा मिला? (बकाया: ₹'+due+')',due);
-  if(amt===null)return;
-  const mode=prompt('भुगतान का तरीका लिखें: Cash / UPI / Card / Bank','Cash')||'Cash';
-  try{await api({action:'payInvoiceDue',id,amount:Number(amt)||0,mode,clientTxnId:'pay_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)},true);await refreshAdmin();adminTab('pos');}
-  catch(e){alert(e.message);}
+function payDue(id,due){
+  $('#askModalBody').innerHTML=`<h3 style="color:var(--navy)">💰 बकाया मिला</h3>
+  <form id="payDueForm">
+    <label for="payDueAmt">कितना पैसा मिला? (बकाया: ₹${Number(due)||0})</label>
+    <input id="payDueAmt" name="amount" type="number" min="0" step="any" inputmode="decimal" required value="${Number(due)||0}">
+    <label for="payDueMode">भुगतान का तरीका</label>
+    <select id="payDueMode" name="mode">${['Cash','UPI','Card','Bank'].map(m=>`<option value="${m}">${m}</option>`).join('')}</select>
+    <div class="msg" id="payDueMsg" role="status" aria-live="polite"></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button type="submit" class="btn btn-b" style="flex:1">💰 जमा करें</button>
+      <button type="button" class="btn btn-g" style="flex:1" onclick="closeModal('askModal')">रद्द करें</button>
+    </div>
+  </form>`;
+  openModal('askModal');
+  $('#payDueForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const amt=Number($('#payDueAmt').value)||0, mode=$('#payDueMode').value;
+    if(!(amt>0)||amt>Number(due)+0.01)return showMsg('#payDueMsg','❌ सही रकम डालें — बकाया से ज़्यादा नहीं।',false);
+    try{
+      await api({action:'payInvoiceDue',id,amount:amt,mode,clientTxnId:'pay_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)},true);
+      closeModal('askModal');closeModal('adminModal');await refreshAdmin();adminTab('pos');
+    }catch(err){showMsg('#payDueMsg','❌ '+err.message,false);}
+  });
+}
+async function cancelBill(id){
+  const inv=(ADMIN.invoices||[]).find(x=>x.id===id);
+  if(!inv||inv.status==='Cancelled')return;
+  if(!await askConfirm('बिल कैंसल करें? स्टॉक वापस आ जाएगा और यह बिल बिक्री में नहीं गिना जाएगा।','हाँ, कैंसल करें'))return;
+  try{
+    await api({action:'cancelInvoice',id},true);
+    await refreshAdmin();adminTab('pos');
+    showNotice('बिल कैंसल हो गया — स्टॉक वापस आ गया।');
+  }catch(e){showNotice(e.message);}
 }
 
 // products
@@ -2105,7 +2169,7 @@ function renderAdminProducts(){
   initTablePager('prodTable');
 }
 async function adjustStock(id,delta){
-  try{await api({action:'adjustStock',id,delta},true);await refreshAdmin();adminTab('products');}catch(e){alert(e.message);}
+  try{await api({action:'adjustStock',id,delta},true);await refreshAdmin();adminTab('products');}catch(e){showNotice(e.message);}
 }
 function openProductForm(id){
   const p=id?ADMIN.products.find(x=>x.id===id):{};
@@ -2151,7 +2215,8 @@ function openProductForm(id){
 function renderOrders(){
   $('#tab-orders').innerHTML=`<h2>🛒 Online Orders</h2>
   <p style="color:var(--mut);margin-bottom:14px">वेबसाइट से आए ऑर्डर। कॉल करके कन्फर्म करें, फिर स्टेटस बदलें। भुगतान कन्फर्म के बाद ही Paid लिखें।</p>
-  <div class="toolbar"><input placeholder="🔍 नाम / मोबाइल / Order ID खोजें" oninput="filterTable(this,'orderTable')"></div>
+  <div class="toolbar"><input placeholder="🔍 नाम / मोबाइल / Order ID खोजें" oninput="filterTable(this,'orderTable')">
+  <button class="btn btn-b btn-sm" id="ordersRefreshBtn" onclick="refreshOrders()">🔄 ताज़ा करें</button></div>
   <div class="tbl-wrap"><table id="orderTable"><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>कुल</th><th>Status</th><th>Payment</th><th>Action</th></tr>
   ${ADMIN.orders.slice().reverse().map(o=>`<tr><td><b>${esc(o.orderId)}</b><br><small>${istDate(o.createdAt)}</small></td>
     <td>${nt(o.name)}<br><small>${nt(o.mobile)}</small>${o.note?'<br><small>'+nt(o.note)+'</small>':''}</td>
@@ -2164,8 +2229,18 @@ function renderOrders(){
   </table></div>`;
   initTablePager('orderTable');
 }
+let ORDERS_REFRESHING=false;
+async function refreshOrders(){
+  if(ORDERS_REFRESHING||!ADMIN)return;
+  ORDERS_REFRESHING=true;
+  const btn=$('#ordersRefreshBtn');
+  if(btn){btn.disabled=true;btn.textContent='⏳ ऑर्डर ताज़ा हो रहे हैं…';}
+  try{ADMIN=await api({action:'adminData'},true);renderOrders();}
+  catch(e){showNotice(e.message);}
+  finally{ORDERS_REFRESHING=false;}
+}
 async function updateOrder(id,field,value){
-  try{await api({action:'updateOrder',id,[field]:value},true);await refreshAdmin();adminTab('orders');}catch(e){alert(e.message);}
+  try{await api({action:'updateOrder',id,[field]:value},true);await refreshAdmin();adminTab('orders');}catch(e){showNotice(e.message);}
 }
 
 // janseva admin
@@ -2252,7 +2327,7 @@ function renderCustomers(){
   <div class="tbl-wrap"><table id="cusTable"><tr><th>नाम</th><th>Mobile</th><th>Repair</th><th>Bill</th><th>Janseva</th><th>Action</th></tr>
   ${ADMIN.customers.map(c=>{
     const rc=ADMIN.repairs.filter(r=>r.mobile===c.mobile).length;
-    const ic=ADMIN.invoices.filter(i=>i.mobile===c.mobile).length;
+    const ic=ADMIN.invoices.filter(i=>activeInv(i)&&i.mobile===c.mobile).length;
     const jc=ADMIN.applications.filter(a=>a.mobile===c.mobile).length;
     return `<tr><td><b>${nt(c.name)}</b>${c.address?'<br><small>'+nt(c.address)+'</small>':''}</td>
     <td>${nt(c.mobile)}</td><td>${rc}</td><td>${ic}</td><td>${jc}</td>
@@ -2318,7 +2393,7 @@ function renderReports(){
   const t=ADMIN.today, month=t.slice(0,7);
   const sum=(arr,f)=>arr.reduce((a,x)=>a+f(x),0);
   const inStream=shop=>SHOP==='all'||SHOP===shop;
-  const invM=ADMIN.invoices.filter(i=>(i.date||'').startsWith(month)&&inShop(i));
+  const invM=ADMIN.invoices.filter(i=>activeInv(i)&&(i.date||'').startsWith(month)&&inShop(i));
   const expM=ADMIN.expenses.filter(e=>(e.date||'').startsWith(month)&&inShop(e));
   const sales=sum(invM,i=>Number(i.total||0));
   // POS profit from the actual purchase (cost) price saved on each bill line;
@@ -2351,7 +2426,7 @@ function renderReports(){
     o=>Number(o.total||0)):0;
   const exp=sum(expM,e=>Number(e.amount||0));
   const savings=posMargin+repairMargin+janMargin+printMargin-exp;
-  const modes={};ADMIN.invoices.filter(inShop).forEach(i=>{(i.payments&&i.payments.length?i.payments:[{mode:i.paymentMode,amount:i.paid}]).forEach(x=>modes[x.mode]=(modes[x.mode]||0)+Number(x.amount||0));});
+  const modes={};ADMIN.invoices.filter(i=>activeInv(i)&&inShop(i)).forEach(i=>{(i.payments&&i.payments.length?i.payments:[{mode:i.paymentMode,amount:i.paid}]).forEach(x=>modes[x.mode]=(modes[x.mode]||0)+Number(x.amount||0));});
   $('#tab-reports').innerHTML=`<h2>📈 रिपोर्ट — इस महीने (${month}) ${SHOP==='all'?'(सभी विभाग — एक ही दुकान)':'— '+lbl(shopName(SHOP))}</h2>
   <div class="stat-grid">
     <div class="stat"><div class="v">${rs(sales)}</div><div class="l">POS बिक्री</div></div>
@@ -2409,7 +2484,7 @@ function downloadBackup(){
 }
 function downloadCSV(kind){
   const rows=ADMIN[kind]||[];
-  if(!rows.length)return alert('डेटा नहीं है');
+  if(!rows.length)return showNotice('डेटा नहीं है');
   const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))].filter(k=>k!=='items');
   const csvCell=v=>{let t=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(t))t="'"+t; return '"'+t.replace(/"/g,'""')+'"';};
   const head=keys.map(k=>csvCell(CSV_HEADERS[k]?CSV_HEADERS[k][LANG==='hi'?0:1]:k)).join(',');
@@ -2501,7 +2576,7 @@ function khataKey(mobile){
 }
 function khataEntries(shopFilter){
   const shop=shopFilter||SHOP,out=[];
-  ADMIN.invoices.filter(i=>i.mobile&&(shop==='all'||(i.shop||'shop2')===shop)).forEach(i=>out.push({
+  ADMIN.invoices.filter(i=>activeInv(i)&&i.mobile&&(shop==='all'||(i.shop||'shop2')===shop)).forEach(i=>out.push({
     kind:'bill',label:'बिल',labelEn:'Bill',ref:i.invoiceNo,id:i.id,shop:i.shop||'shop2',
     name:i.name,mobile:i.mobile,date:i.date||'',
     total:Number(i.total||0),paid:Number(i.paid||0),due:Number(i.due||0)}));
@@ -2596,7 +2671,7 @@ function printKhata(key,format){
 let GST_MONTH='';
 function gstInvoices(){
   const month=GST_MONTH||ADMIN.today.slice(0,7);
-  return ADMIN.invoices.filter(i=>i.gst&&isValidGstin(i.sellerGstin)&&(i.date||'').startsWith(month)&&inShop(i));
+  return ADMIN.invoices.filter(i=>activeInv(i)&&i.gst&&isValidGstin(i.sellerGstin)&&(i.date||'').startsWith(month)&&inShop(i));
 }
 function renderGST(){
   const month=GST_MONTH||ADMIN.today.slice(0,7);GST_MONTH=month;
@@ -2640,7 +2715,7 @@ function renderGST(){
 }
 function exportGST(kind){
   const invs=gstInvoices();
-  if(!invs.length)return alert('इस महीने GST बिल नहीं है');
+  if(!invs.length)return showNotice('इस महीने GST बिल नहीं है');
   let content,name,type;
   if(kind==='json'){
     content=JSON.stringify({month:GST_MONTH,shop:SHOP,note:LANG==='hi'?'GSTR-1 तैयारी डेटा — रिटर्न फ़ाइल नहीं है':'GSTR-1 preparation data — not a filed return',
@@ -2739,7 +2814,7 @@ function renderSettings(){
   });
 }
 async function demoAction(action){
-  if(action==='clearDemo'&&!confirm('डेमो डेटा हटा दें? असली डेटा नहीं हटेगा।'))return;
+  if(action==='clearDemo'&&!await askConfirm('डेमो डेटा हटा दें? असली डेटा नहीं हटेगा।','हटाएँ'))return;
   try{await api({action},true);await refreshAdmin();adminTab('settings');loadPublic();showMsg('#demoMsg','✅ हो गया',true);}
   catch(e){showMsg('#demoMsg','❌ '+e.message,false);}
 }
