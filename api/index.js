@@ -109,7 +109,7 @@ async function remove(table, id) {
 // ---------- helpers ----------
 const clean = (v, n) => String(v == null ? '' : v).trim().slice(0, n || 300);
 const num = v => { const n = Number(v); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
-const uid = p => p + Date.now().toString(36) + crypto.randomInt(1000, 9999);
+const uid = p => p + crypto.randomBytes(12).toString('hex'); // 96-bit random ID — andaza/collision mushkil (dusri audit P1)
 const nowISO = () => new Date().toISOString();
 function todayIST() {
   return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
