@@ -148,6 +148,29 @@ test('galat payment method band', async () => {
   assert.equal(r.status, 400);
 });
 
+test('bill cancel: stock wapas, Cancelled sthiti dikhe, dobara cancel/payment band', async () => {
+  const bill = await call({ action: 'createInvoice', shop: 'shop2', name: 'Cancel Test', mobile: '9876543210',
+    items: [{ productId, name: 'Test Charger', price: 500, qty: 1 }],
+    payments: [{ mode: 'Cash', amount: 200 }], clientTxnId: 'bill-cancel-1' }, { cookie });
+  assert.equal(bill.status, 200, JSON.stringify(bill.data));
+  const cid = bill.data.invoice.id;
+  let admin = await call({ action: 'adminData' }, { cookie });
+  assert.equal(admin.data.products.find(x => x.id === productId).stock, 2, 'bill par stock 3 se 2');
+  const cx = await call({ action: 'cancelInvoice', id: cid }, { cookie });
+  assert.equal(cx.status, 200, JSON.stringify(cx.data));
+  admin = await call({ action: 'adminData' }, { cookie });
+  assert.equal(admin.data.products.find(x => x.id === productId).stock, 3, 'cancel par stock wapas 3');
+  const inv = admin.data.invoices.find(x => x.id === cid);
+  assert.ok(inv, 'cancelled bill admin list me dikhe');
+  assert.equal(inv.status, 'Cancelled');
+  const again = await call({ action: 'cancelInvoice', id: cid }, { cookie });
+  assert.equal(again.status, 404, 'dobara cancel band (stock do baar wapas nahi)');
+  admin = await call({ action: 'adminData' }, { cookie });
+  assert.equal(admin.data.products.find(x => x.id === productId).stock, 3, 'stock phir bhi 3');
+  const pay = await call({ action: 'payInvoiceDue', id: cid, amount: 100, mode: 'Cash' }, { cookie });
+  assert.equal(pay.status, 400, 'cancelled bill par payment band');
+});
+
 test('backup bina password band, sahi password par mile, hash na jaye', async () => {
   const no = await call({ action: 'exportBackup' }, { cookie });
   assert.ok([400, 401, 403].includes(no.status));
