@@ -8,7 +8,7 @@ const fs = require('fs');
 // Local test mode is never active in production, so its test fallbacks cannot weaken the live site.
 const LOCAL = process.env.LOCAL_TEST === '1' && process.env.NODE_ENV !== 'production';
 const LOCAL_FILE = process.env.LOCAL_FILE || '/tmp/ak-mobile-local.json';
-const TABLES = ['ak_settings','ak_products','ak_repairs','ak_repair_updates','ak_customers','ak_invoices','ak_janseva_services','ak_applications','ak_expenses','ak_orders','ak_payments','ak_printing'];
+const TABLES = ['ak_settings','ak_products','ak_repairs','ak_repair_updates','ak_customers','ak_invoices','ak_janseva_services','ak_applications','ak_expenses','ak_orders','ak_payments','ak_printing','ak_audit'];
 const SHOPS = ['shop1','shop2','shop3'];
 const shopOf = v => SHOPS.includes(v) ? v : 'shop2';
 
@@ -156,7 +156,9 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(ha, hb);
 }
 
-const REPAIR_STATUSES = ['Received','Under Inspection','Waiting for Parts','Repair in Progress','Repaired','Quality Check','Ready for Pickup','Delivered','Cancelled'];
+const REPAIR_STATUSES = ['Booking Received','Device Received','Under Inspection','Diagnosis Completed','Estimate Sent','Customer Approval Pending','Repair In Progress','Quality Testing','Ready for Delivery','Delivered / Closed','Cancelled'];
+const LEGACY_STATUS = { 'Received':'Booking Received', 'Waiting for Parts':'Repair In Progress', 'Repair in Progress':'Repair In Progress', 'Repaired':'Quality Testing', 'Quality Check':'Quality Testing', 'Ready for Pickup':'Ready for Delivery', 'Delivered':'Delivered / Closed' };
+const normStatus = v => REPAIR_STATUSES.includes(v) ? v : (LEGACY_STATUS[v] || 'Booking Received');
 const DEFAULT_SETTINGS = {
   id: 'main',
   shopName: 'AK Mobile Repairing, Accessories & Janseva Kendra',
@@ -168,9 +170,9 @@ const DEFAULT_SETTINGS = {
   printFormat: '80',
   offers: '',
   shops: {
-    shop1: { name: 'Shop 1 — Janseva / CSC / Banking', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' },
-    shop2: { name: 'Shop 2 — Mobile Repairing, Sales & Accessories', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' },
-    shop3: { name: 'Shop 3 — Custom Printing, Gifts & Advertising', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' }
+    shop1: { name: 'Janseva Vibhaag', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' },
+    shop2: { name: 'Mobile Vibhaag', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' },
+    shop3: { name: 'Printing Vibhaag', gstin: '', gstEnabled: false, state: 'Uttar Pradesh' }
   }
 };
 async function getSettings() {
@@ -215,12 +217,12 @@ function publicProduct(p) {
     stock: Math.max(0, parseInt(p.stock) || 0), condition: p.condition || '', warranty: p.warranty || '',
     description: p.description || '',
     image: /^(https?:\/\/|\/|data:image\/)/i.test(image) ? image : '',
-    active: p.active !== false, demo: !!p.demo };
+    active: p.active !== false, demo: !!p.demo, brand: p.brand || '', variant: p.variant || '', compatibleModels: p.compatibleModels || '', sku: p.sku || '' };
 }
 function publicService(s) {
   return { id: s.id, name: s.name, description: s.description || '',
     govtFee: num(s.govtFee), serviceCharge: num(s.serviceCharge),
-    active: s.active !== false, demo: !!s.demo };
+    active: s.active !== false, demo: !!s.demo, category: s.category || '', documents: s.documents || '' };
 }
 async function upsertCustomer(name, mobile) {
   mobile = clean(mobile, 15); name = clean(name, 80);
@@ -234,7 +236,10 @@ async function upsertCustomer(name, mobile) {
   return c;
 }
 async function addRepairUpdate(repairId, status, note) {
-  await put('ak_repair_updates', { id: uid('upd_'), repairId, status, note: clean(note, 300), at: nowISO() });
+  await put('ak_repair_updates', { id: uid('upd_'), repairId, status: normStatus(status), note: clean(note, 300), at: nowISO() });
+}
+async function auditLog(event, detail) {
+  try { await put('ak_audit', { id: uid('aud_'), event: clean(event, 60), detail: clean(detail, 200), at: nowISO() }); } catch (e) {}
 }
 
 // ---------- seed (demo, clearly labelled) ----------
@@ -249,14 +254,14 @@ const DEMO_PRODUCTS = [
   ['Bluetooth Speaker', 'Bluetooth Speakers', 899, 1699, 10]
 ];
 const DEMO_SERVICES = [
-  ['PAN Card (Naya / Sudhar)', 'PAN sambandhit sahayata aur online aavedan'],
-  ['Online Form / Sarkari Aavedan', 'Naukri, yojana aur pariksha ke online form'],
-  ['Bijli Bill Bhugtan', 'Bijli bill jama karne me sahayata'],
-  ['Rail / Bus Ticket Booking', 'Online ticket booking sahayata'],
-  ['Aadhaar Print / PVC Card', 'Aadhaar download aur PVC card print sahayata'],
-  ['Photo Print / Photocopy', 'Passport photo, print aur photocopy'],
-  ['Banking / Paisa Nikalna (AEPS)', 'Adhikrit seva uplabdh hone par hi'],
-  ['Voter ID / Ration Card Sahayata', 'Online aavedan aur sudhar sahayata']
+  ['PAN Card (Naya / Sudhar)', 'PAN sambandhit sahayata aur online aavedan', 'Pehchan Seva', 'Photo, pehchan patra aur pate ka praman dukaan par dikhayein — website par upload na karein'],
+  ['Online Form / Sarkari Aavedan', 'Naukri, yojana aur pariksha ke online form', 'Sarkari Aavedan', 'Photo, hastakshar aur shiksha praman patra dukaan par layein'],
+  ['Bijli Bill Bhugtan', 'Bijli bill jama karne me sahayata', 'Bill Bhugtan', 'Purana bijli bill ya upbhokta sankhya layein'],
+  ['Rail / Bus Ticket Booking', 'Online ticket booking sahayata', 'Yatra', 'Yatri ka naam, umar aur yatra ki tareekh batayein'],
+  ['Aadhaar Print / PVC Card', 'Aadhaar download aur PVC card print sahayata', 'Pehchan Seva', 'Dukaan par adhikrit prakriya se hoga — number website par na dein'],
+  ['Photo Print / Photocopy', 'Passport photo, print aur photocopy', 'Print Seva', 'Print karne wali file/photo dukaan par layein'],
+  ['Banking / Paisa Nikalna (AEPS)', 'Adhikrit seva uplabdh hone par hi', 'Banking', 'Adhikrit seva uplabdh hone par hi dukaan par prakriya hogi'],
+  ['Voter ID / Ration Card Sahayata', 'Online aavedan aur sudhar sahayata', 'Pehchan Seva', 'Photo aur pate ka praman dukaan par dikhayein']
 ];
 async function seedDemo() {
   const products = await getAll('ak_products');
@@ -267,8 +272,8 @@ async function seedDemo() {
   }
   const services = await getAll('ak_janseva_services');
   if (!services.some(s => s.demo)) {
-    for (const [name, desc] of DEMO_SERVICES) {
-      await put('ak_janseva_services', { id: uid('svc_'), name, description: desc, govtFee: 0, serviceCharge: 0, active: true, demo: true, createdAt: nowISO() });
+    for (const [name, desc, category, documents] of DEMO_SERVICES) {
+      await put('ak_janseva_services', { id: uid('svc_'), name, description: desc, govtFee: 0, serviceCharge: 0, category: category || '', documents: documents || '', active: true, demo: true, createdAt: nowISO() });
     }
   }
 }
@@ -420,11 +425,16 @@ module.exports = async (req, res) => {
       if (!name || mobile.replace(/\D/g, '').length < 10) return send(400, { ok: false, error: 'Naam aur sahi mobile number zaroori hai' });
       if (!(body.consent === true || body.consent === 'yes' || body.consent === 'on')) return send(400, { ok: false, error: 'Jaanch/testing ki sahmati zaroori hai' });
       if (rateLimitedN('book:' + mobile, 5, 10 * 60 * 1000)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      const clientTxnId = clean(body.clientTxnId, 80);
+      if (clientTxnId) {
+        const dup = (await getAll('ak_repairs')).find(x => x.clientTxnId === clientTxnId);
+        if (dup) return send(200, { ok: true, repairId: dup.repairId, duplicate: true, message: 'Booking ho gayi. Apna Repair ID note kar lein.' });
+      }
       const repairId = await nextNumber('repair', 'REP');
       const r = { id: uid('rep_'), repairId, name, mobile, brand: clean(body.brand, 40), model: clean(body.model, 60),
         problemType: clean(body.problemType, 60), problem: clean(body.problem, 500),
         mode: body.mode === 'pickup' ? 'Home Pickup' : 'Shop par jama', preferredDate: clean(body.preferredDate, 20),
-        status: 'Received', technician: '', estimate: 0, partsCost: 0, labour: 0, advance: 0, paid: 0,
+        status: 'Booking Received', clientTxnId, technician: '', estimate: 0, partsCost: 0, labour: 0, advance: 0, paid: 0,
         partsUsed: '', warrantyDays: 0, condition: clean(body.condition, 120),
         imei: clean(body.imei, 20), color: clean(body.color, 30),
         existingDamage: clean(body.existingDamage, 200), accessoriesReceived: clean(body.accessoriesReceived, 120),
@@ -432,7 +442,7 @@ module.exports = async (req, res) => {
         estimateApproval: (body.estimateApproval === 'yes' || body.estimateApproval === 'on' || body.estimateApproval === true) ? 'pending' : 'not-needed',
         source: 'Website', demo: false, createdAt: nowISO(), updatedAt: nowISO() };
       await put('ak_repairs', r);
-      await addRepairUpdate(r.id, 'Received', 'Website se booking mili');
+      await addRepairUpdate(r.id, 'Booking Received', 'Website se booking mili');
       await upsertCustomer(name, mobile);
       return send(200, { ok: true, repairId, message: 'Booking ho gayi. Apna Repair ID note kar lein.' });
     }
@@ -445,10 +455,10 @@ module.exports = async (req, res) => {
       const updates = (await getAll('ak_repair_updates')).filter(u => u.repairId === r.id);
       const total = num(r.partsCost) + num(r.labour) || num(r.estimate);
       return send(200, { ok: true, repair: { repairId: r.repairId, brand: r.brand, model: r.model, problemType: r.problemType,
-        status: r.status, estimate: r.estimate, estimateApproval: r.estimateApproval || '',
+        status: normStatus(r.status), estimate: r.estimate, estimateApproval: r.estimateApproval || '',
         imeiMasked: r.imei ? ('****' + String(r.imei).slice(-4)) : '', color: r.color || '',
         expectedDelivery: r.expectedDelivery || '', total, advance: r.advance, paid: r.paid,
-        balance: Math.max(0, total - num(r.advance) - num(r.paid)), createdAt: r.createdAt }, updates, statuses: REPAIR_STATUSES });
+        balance: Math.max(0, total - num(r.advance) - num(r.paid)), createdAt: r.createdAt }, updates: updates.map(u => Object.assign({}, u, { status: normStatus(u.status) })), statuses: REPAIR_STATUSES });
     }
     if (action === 'jansevaEnquiry') {
       if (honeypotFilled(body)) return send(400, { ok: false, error: 'आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।' });
@@ -456,9 +466,18 @@ module.exports = async (req, res) => {
       const name = clean(body.name, 80), mobile = clean(body.mobile, 15);
       if (!name || mobile.replace(/\D/g, '').length < 10) return send(400, { ok: false, error: 'Naam aur sahi mobile number zaroori hai' });
       if (rateLimitedN('jan:' + mobile, 5, 10 * 60 * 1000)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      const clientTxnId = clean(body.clientTxnId, 80);
+      if (clientTxnId) {
+        const dup = (await getAll('ak_applications')).find(x => x.clientTxnId === clientTxnId);
+        if (dup) return send(200, { ok: true, appId: dup.appId, duplicate: true, message: 'Enquiry mil gayi. Dukaan se sampark kiya jayega.' });
+      }
+      const svcName = clean(body.service, 120);
+      const svc = (await getAll('ak_janseva_services')).find(x => x.name === svcName && x.active !== false);
       const appId = await nextNumber('application', 'JAN');
-      const a = { id: uid('app_'), appId, name, mobile, service: clean(body.service, 120), note: clean(body.note, 500),
-        status: 'Enquiry', govtFee: 0, serviceCharge: 0, received: 0, source: 'Website', demo: false, createdAt: nowISO(), updatedAt: nowISO() };
+      const a = { id: uid('app_'), appId, name, mobile, service: svcName, note: clean(body.note, 500), clientTxnId,
+        status: 'Enquiry', govtFee: svc ? num(svc.govtFee) : 0, serviceCharge: svc ? num(svc.serviceCharge) : 0,
+        documents: svc ? (svc.documents || '') : '', pendingDocuments: '',
+        received: 0, source: 'Website', demo: false, createdAt: nowISO(), updatedAt: nowISO() };
       await put('ak_applications', a);
       await upsertCustomer(name, mobile);
       return send(200, { ok: true, appId, message: 'Enquiry mil gayi. Dukaan se sampark kiya jayega.' });
@@ -470,7 +489,7 @@ module.exports = async (req, res) => {
       const a = apps.find(x => String(x.appId).toUpperCase() === appId && String(x.mobile).replace(/\D/g, '').slice(-10) === mobile);
       if (!a) return send(404, { ok: false, error: 'Application ID ya mobile number galat hai' });
       return send(200, { ok: true, application: { appId: a.appId, service: a.service, status: a.status,
-        govtFee: num(a.govtFee), serviceCharge: num(a.serviceCharge), received: num(a.received), createdAt: a.createdAt } });
+        govtFee: num(a.govtFee), serviceCharge: num(a.serviceCharge), received: num(a.received), pendingDocuments: a.pendingDocuments || '', documents: a.documents || '', createdAt: a.createdAt } });
     }
     if (action === 'placeOrder') {
       if (honeypotFilled(body)) return send(400, { ok: false, error: 'आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।' });
@@ -479,19 +498,25 @@ module.exports = async (req, res) => {
       const items = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
       if (!name || mobile.replace(/\D/g, '').length < 10 || !items.length) return send(400, { ok: false, error: 'Naam, mobile aur kam se kam ek product zaroori hai' });
       if (rateLimitedN('ord:' + mobile, 5, 10 * 60 * 1000)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
+      const clientTxnId = clean(body.clientTxnId, 80);
+      if (clientTxnId) {
+        const dup = (await getAll('ak_orders')).find(x => x.clientTxnId === clientTxnId);
+        if (dup) return send(200, { ok: true, orderId: dup.orderId, total: dup.total, duplicate: true, message: 'Order mil gaya. Dukaan se call karke confirm kiya jayega. Payment confirm ke baad hi hoga.' });
+      }
       const products = await getAll('ak_products');
       const lines = []; let total = 0;
       for (const it of items) {
         const p = products.find(x => x.id === it.id && x.active !== false);
         if (!p) continue;
-        const qty = Math.max(1, Math.min(20, parseInt(it.qty) || 1));
-        lines.push({ id: p.id, name: p.name, price: num(p.price), qty });
+        const qty = Math.max(1, parseInt(it.qty) || 1);
+        if (qty > 20 || qty > Math.max(0, parseInt(p.stock) || 0)) return send(400, { ok: false, error: 'Stock kam hai — ' + p.name + ' keval ' + Math.max(0, parseInt(p.stock) || 0) + ' uplabdh hai. Matra kam karke phir koshish karein.' });
+        lines.push({ id: p.id, name: p.name, price: num(p.price), qty, variant: p.variant || '' });
         total += num(p.price) * qty;
       }
       if (!lines.length) return send(400, { ok: false, error: 'Product nahi mila' });
       const orderId = await nextNumber('order', 'ORD');
       const o = { id: uid('ord_'), orderId, name, mobile, items: lines, total, status: 'New Order',
-        paymentStatus: 'Payment Baki (dukaan par confirm hoga)', note: clean(body.note, 300), demo: false, createdAt: nowISO(), updatedAt: nowISO() };
+        paymentStatus: 'Payment Baki (dukaan par confirm hoga)', note: clean(body.note, 300), clientTxnId, demo: false, createdAt: nowISO(), updatedAt: nowISO() };
       await put('ak_orders', o);
       await upsertCustomer(name, mobile);
       return send(200, { ok: true, orderId, total, message: 'Order mil gaya. Dukaan se call karke confirm kiya jayega. Payment confirm ke baad hi hoga.' });
@@ -534,17 +559,30 @@ module.exports = async (req, res) => {
         return send(401, { ok: false, error: 'Password galat hai' });
       }
       loginFails.delete('login:' + ip);
+      await auditLog('admin-login', ip);
       return send(200, { ok: true, token: signToken() });
     }
 
     // ----- admin -----
     if (action === 'adminData') {
       if (needAdmin()) return;
-      const [s, products, repairs, updates, customers, invoices, services, applications, expenses, orders, payments, printing] = await Promise.all([
+      const [s, products, repairs, updates, customers, invoices, services, applications, expenses, orders, payments, printing, audit] = await Promise.all([
         getSettings(), getAll('ak_products'), getAll('ak_repairs'), getAll('ak_repair_updates'), getAll('ak_customers'),
         getAll('ak_invoices'), getAll('ak_janseva_services'), getAll('ak_applications'), getAll('ak_expenses'), getAll('ak_orders'),
-        getAll('ak_payments'), getAll('ak_printing')]);
-      return send(200, { ok: true, settings: publicSettings(s), products, repairs, updates, customers, invoices, services, applications, expenses, orders, payments, printing, statuses: REPAIR_STATUSES, today: todayIST() });
+        getAll('ak_payments'), getAll('ak_printing'), getAll('ak_audit')]);
+      repairs.forEach(r => { r.status = normStatus(r.status); });
+      return send(200, { ok: true, settings: publicSettings(s), products, repairs, updates: updates.map(u => Object.assign({}, u, { status: normStatus(u.status) })), audit: audit.slice(-100), customers, invoices, services, applications, expenses, orders, payments, printing, statuses: REPAIR_STATUSES, today: todayIST() });
+    }
+    if (action === 'exportBackup') {
+      if (needAdmin()) return;
+      const data = {};
+      for (const t of TABLES) {
+        if (t === 'ak_audit') continue;
+        data[t] = await getAll(t);
+      }
+      data.ak_settings = data.ak_settings.map(x => { const c = Object.assign({}, x); delete c.adminPasswordHash; return c; });
+      await auditLog('backup-export', clientIp(req));
+      return send(200, { ok: true, exportedAt: nowISO(), tables: data });
     }
     if (action === 'saveSettings') {
       if (needAdmin()) return;
@@ -587,7 +625,7 @@ module.exports = async (req, res) => {
       const doc = { id: clean(p.id, 60) || uid('prd_'), name: clean(p.name, 120), category: clean(p.category, 60) || 'Accessories',
         price: num(p.price), mrp: num(p.mrp), cost: num(p.cost), stock: Math.max(0, parseInt(p.stock) || 0),
         condition: clean(p.condition, 30) || 'New', warranty: clean(p.warranty, 80), description: clean(p.description, 600),
-        image: clean(p.image, 500), active: p.active !== false, demo: !!p.demo, shop: shopOf(p.shop), hsn: clean(p.hsn, 12), gstRate: Math.max(0, Math.min(40, num(p.gstRate))), createdAt: p.createdAt || nowISO() };
+        image: clean(p.image, 500), brand: clean(p.brand, 60), variant: clean(p.variant, 80), compatibleModels: clean(p.compatibleModels, 300), sku: clean(p.sku, 40), active: p.active !== false, demo: !!p.demo, shop: shopOf(p.shop), hsn: clean(p.hsn, 12), gstRate: Math.max(0, Math.min(40, num(p.gstRate))), createdAt: p.createdAt || nowISO() };
       if (!doc.name) return send(400, { ok: false, error: 'Product ka naam zaroori hai' });
       await put('ak_products', doc);
       return send(200, { ok: true, product: doc });
@@ -619,7 +657,7 @@ module.exports = async (req, res) => {
         name: clean(r.name, 80), mobile: clean(r.mobile, 15), brand: clean(r.brand, 40), model: clean(r.model, 60),
         problemType: clean(r.problemType, 60), problem: clean(r.problem, 500),
         mode: clean(r.mode, 30) || doc.mode || 'Shop par jama',
-        status: REPAIR_STATUSES.includes(r.status) ? r.status : (doc.status || 'Received'),
+        status: normStatus(r.status || doc.status),
         technician: clean(r.technician, 60), estimate: num(r.estimate), partsCost: num(r.partsCost), labour: num(r.labour),
         advance: num(r.advance), paid: num(r.paid), partsUsed: clean(r.partsUsed, 300),
         warrantyDays: Math.max(0, parseInt(r.warrantyDays) || 0), condition: clean(r.condition, 300),
@@ -694,7 +732,7 @@ module.exports = async (req, res) => {
       if (needAdmin()) return;
       const s = body.service || {};
       const doc = { id: clean(s.id, 60) || uid('svc_'), name: clean(s.name, 120), description: clean(s.description, 400),
-        govtFee: num(s.govtFee), serviceCharge: num(s.serviceCharge), active: s.active !== false, demo: !!s.demo, createdAt: s.createdAt || nowISO() };
+        govtFee: num(s.govtFee), serviceCharge: num(s.serviceCharge), category: clean(s.category, 60), documents: clean(s.documents, 500), active: s.active !== false, demo: !!s.demo, createdAt: s.createdAt || nowISO() };
       if (!doc.name) return send(400, { ok: false, error: 'Service ka naam zaroori hai' });
       await put('ak_janseva_services', doc);
       return send(200, { ok: true, service: doc });
@@ -713,7 +751,7 @@ module.exports = async (req, res) => {
       }
       Object.assign(doc, { name: clean(a.name, 80), mobile: clean(a.mobile, 15), service: clean(a.service, 120),
         note: clean(a.note, 500), status: clean(a.status, 40) || 'Enquiry',
-        govtFee: num(a.govtFee), serviceCharge: num(a.serviceCharge), received: num(a.received), updatedAt: nowISO() });
+        govtFee: num(a.govtFee), serviceCharge: num(a.serviceCharge), received: num(a.received), pendingDocuments: clean(a.pendingDocuments, 500), documents: clean(a.documents, 500), updatedAt: nowISO() });
       if (!doc.name || !doc.mobile) return send(400, { ok: false, error: 'Naam aur mobile zaroori hai' });
       await put('ak_applications', doc);
       await upsertCustomer(doc.name, doc.mobile);
