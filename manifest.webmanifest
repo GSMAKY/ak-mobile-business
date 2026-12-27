@@ -1,7 +1,7 @@
 {
   "name": "AK Mobile Repairing, Accessories & Janseva Kendra",
   "short_name": "AK Mobile",
-  "description": "Mobile repairing, accessories aur Janseva services — Banikoder, Barabanki. Repair booking, status tracking aur catalog ek hi jagah.",
+  "description": "मोबाइल रिपेयरिंग, एक्सेसरीज़ और जनसेवा — बनिकोडर, बाराबंकी। रिपेयर बुकिंग, स्टेटस और कैटलॉग एक ही जगह।",
   "lang": "hi-IN",
   "dir": "ltr",
   "start_url": "/?source=pwa",
@@ -10,15 +10,79 @@
   "orientation": "portrait-primary",
   "background_color": "#04153a",
   "theme_color": "#0b3d91",
-  "categories": ["business", "shopping", "utilities"],
+  "categories": [
+    "business",
+    "shopping",
+    "utilities"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "logo.webp", "sizes": "256x256", "type": "image/webp", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.webp",
+      "sizes": "256x256",
+      "type": "image/webp",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
-    { "name": "Repair Book Karein", "short_name": "Repair", "url": "/#repair", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Repair Status Dekhein", "short_name": "Status", "url": "/#track", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Accessories Catalog", "short_name": "Catalog", "url": "/#shop", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    {
+      "name": "रिपेयर बुक करें",
+      "short_name": "रिपेयर",
+      "url": "/#repair",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "रिपेयर स्टेटस देखें",
+      "short_name": "स्टेटस",
+      "url": "/#track",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "एक्सेसरीज़ कैटलॉग",
+      "short_name": "कैटलॉग",
+      "url": "/#shop",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "जनसेवा सेवाएँ",
+      "short_name": "जनसेवा",
+      "url": "/#janseva",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
