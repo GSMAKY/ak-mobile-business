@@ -8,7 +8,7 @@ const fs = require('fs');
 // Local test mode is never active in production, so its test fallbacks cannot weaken the live site.
 const LOCAL = process.env.LOCAL_TEST === '1' && process.env.NODE_ENV !== 'production';
 const LOCAL_FILE = process.env.LOCAL_FILE || '/tmp/ak-mobile-local.json';
-const TABLES = ['ak_settings','ak_products','ak_repairs','ak_repair_updates','ak_customers','ak_invoices','ak_janseva_services','ak_applications','ak_expenses','ak_orders','ak_payments','ak_printing','ak_audit'];
+const TABLES = ['ak_settings','ak_products','ak_repairs','ak_repair_updates','ak_customers','ak_invoices','ak_janseva_services','ak_applications','ak_expenses','ak_orders','ak_payments','ak_printing','ak_audit','ak_sessions'];
 const SHOPS = ['shop1','shop2','shop3'];
 const shopOf = v => SHOPS.includes(v) ? v : 'shop2';
 
@@ -89,21 +89,65 @@ function verifyPw(pw, stored) {
   } catch (e) { return false; }
 }
 function b64url(b) { return Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
-function signToken() {
-  const p = b64url(JSON.stringify({ role: 'admin', exp: Math.floor(Date.now() / 1000) + 12 * 3600 }));
-  return p + '.' + b64url(crypto.createHmac('sha256', secret()).update(p).digest());
+const SESSION_SECS = 12 * 3600;
+async function issueSession(res) {
+  const jti = crypto.randomBytes(24).toString('hex');
+  const exp = Math.floor(Date.now() / 1000) + SESSION_SECS;
+  await put('ak_sessions', { id: jti, role: 'admin', exp, revoked: false, createdAt: nowISO() });
+  const p = b64url(JSON.stringify({ role: 'admin', jti, exp }));
+  const token = p + '.' + b64url(crypto.createHmac('sha256', secret()).update(p).digest());
+  res.setHeader('Set-Cookie', 'ak_admin_session=' + token + '; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=' + SESSION_SECS);
+  return token;
 }
-function verifyToken(t) {
+function parseToken(t) {
   try {
-    if (!secret()) return false;
+    if (!secret()) return null;
     const [p, sig] = String(t || '').split('.');
-    if (!p || !sig) return false;
+    if (!p || !sig) return null;
     const expect = b64url(crypto.createHmac('sha256', secret()).update(p).digest());
-    if (sig.length !== expect.length) return false;
-    if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expect))) return false;
+    if (sig.length !== expect.length) return null;
+    if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expect))) return null;
     const d = JSON.parse(Buffer.from(p.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString());
-    return d.role === 'admin' && d.exp > Math.floor(Date.now() / 1000);
-  } catch (e) { return false; }
+    if (d.role !== 'admin' || !d.jti || !(d.exp > Math.floor(Date.now() / 1000))) return null;
+    return d;
+  } catch (e) { return null; }
+}
+function cookieToken(req) {
+  const raw = String((req.headers && req.headers.cookie) || '');
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === 'ak_admin_session') return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return '';
+}
+async function verifySession(req) {
+  const d = parseToken(cookieToken(req));
+  if (!d) return false;
+  const sessions = await getAll('ak_sessions');
+  const s = sessions.find(x => x.id === d.jti);
+  return !!(s && !s.revoked && s.exp > Math.floor(Date.now() / 1000));
+}
+async function revokeSession(req) {
+  const d = parseToken(cookieToken(req));
+  if (d) {
+    const sessions = await getAll('ak_sessions');
+    const s = sessions.find(x => x.id === d.jti);
+    if (s) { s.revoked = true; await put('ak_sessions', s); }
+  }
+}
+async function revokeAllSessions() {
+  const sessions = await getAll('ak_sessions');
+  for (const s of sessions) if (!s.revoked) { s.revoked = true; await put('ak_sessions', s); }
+}
+function csrfOk(req) {
+  // Cookie session ke saath CSRF suraksha: custom header (cross-site form nahi bhej sakta)
+  // + Origin host se match kare.
+  if (req.headers['x-ak-admin'] !== '1') return false;
+  const origin = req.headers.origin;
+  if (origin) {
+    try { if (new URL(origin).host !== req.headers.host) return false; } catch (e) { return false; }
+  }
+  return true;
 }
 const attempts = new Map();
 const loginFails = new Map(); // key -> {n, until, t}
@@ -139,6 +183,12 @@ function clientIp(req) {
 function honeypotFilled(body) { return clean(body && body.website, 200) !== ''; }
 // GSTIN: 15-character pattern (2-digit state code + PAN + entity + Z + check char).
 const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+function normMobile(v) {
+  let d = String(v == null ? '' : v).replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : '';
+}
 const normGstin = v => clean(v, 30).replace(/\s+/g, '').toUpperCase();
 const isValidGstin = v => GSTIN_RE.test(normGstin(v));
 // Bills are created one at a time inside this process, so a double-click /
@@ -191,7 +241,8 @@ async function nextNumber(kind, prefix) {
   const s = await getSettings();
   s.counters[kind] = (s.counters[kind] || 0) + 1;
   await saveSettings(s);
-  return prefix + '-' + new Date().getFullYear() + '-' + String(s.counters[kind]).padStart(5, '0');
+  const rand = Array.from(crypto.randomBytes(4)).map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+  return prefix + '-' + new Date().getFullYear() + '-' + String(s.counters[kind]).padStart(5, '0') + '-' + rand;
 }
 async function nextInvoiceNo(shop) {
   const s = await getSettings();
@@ -408,8 +459,12 @@ module.exports = async (req, res) => {
       body = Object.fromEntries(u.searchParams.entries());
     }
     const action = clean(body.action, 60);
-    const isAdmin = verifyToken(req.headers['x-admin-token'] || body.token);
-    const needAdmin = () => { if (!isAdmin) { send(401, { ok: false, error: 'Admin login chahiye' }); return true; } return false; };
+    const isAdmin = await verifySession(req);
+    const needAdmin = () => {
+      if (!isAdmin) { send(401, { ok: false, error: 'Admin login chahiye' }); return true; }
+      if (!csrfOk(req)) { send(403, { ok: false, error: 'Admin login chahiye' }); return true; }
+      return false;
+    };
 
     // ----- public -----
     if (action === 'publicData') {
@@ -421,8 +476,8 @@ module.exports = async (req, res) => {
     if (action === 'bookRepair') {
       if (honeypotFilled(body)) return send(400, { ok: false, error: 'आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।' });
       if (rateLimitedN('pub:' + clientIp(req), 20, 10 * 60 * 1000)) return send(429, { ok: false, error: 'बहुत ज़्यादा अनुरोध आए हैं। कृपया कुछ देर बाद कोशिश करें।' });
-      const name = clean(body.name, 80), mobile = clean(body.mobile, 15);
-      if (!name || mobile.replace(/\D/g, '').length < 10) return send(400, { ok: false, error: 'Naam aur sahi mobile number zaroori hai' });
+      const name = clean(body.name, 80), mobile = normMobile(body.mobile);
+      if (!name || !mobile) return send(400, { ok: false, error: 'Naam aur sahi mobile number zaroori hai' });
       if (!(body.consent === true || body.consent === 'yes' || body.consent === 'on')) return send(400, { ok: false, error: 'Jaanch/testing ki sahmati zaroori hai' });
       if (rateLimitedN('book:' + mobile, 5, 10 * 60 * 1000)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const clientTxnId = clean(body.clientTxnId, 80);
@@ -463,8 +518,8 @@ module.exports = async (req, res) => {
     if (action === 'jansevaEnquiry') {
       if (honeypotFilled(body)) return send(400, { ok: false, error: 'आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।' });
       if (rateLimitedN('pub:' + clientIp(req), 20, 10 * 60 * 1000)) return send(429, { ok: false, error: 'बहुत ज़्यादा अनुरोध आए हैं। कृपया कुछ देर बाद कोशिश करें।' });
-      const name = clean(body.name, 80), mobile = clean(body.mobile, 15);
-      if (!name || mobile.replace(/\D/g, '').length < 10) return send(400, { ok: false, error: 'Naam aur sahi mobile number zaroori hai' });
+      const name = clean(body.name, 80), mobile = normMobile(body.mobile);
+      if (!name || !mobile) return send(400, { ok: false, error: 'Naam aur sahi mobile number zaroori hai' });
       if (rateLimitedN('jan:' + mobile, 5, 10 * 60 * 1000)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const clientTxnId = clean(body.clientTxnId, 80);
       if (clientTxnId) {
@@ -494,9 +549,9 @@ module.exports = async (req, res) => {
     if (action === 'placeOrder') {
       if (honeypotFilled(body)) return send(400, { ok: false, error: 'आपका अनुरोध जमा नहीं हो सका। कृपया दोबारा कोशिश करें।' });
       if (rateLimitedN('pub:' + clientIp(req), 20, 10 * 60 * 1000)) return send(429, { ok: false, error: 'बहुत ज़्यादा अनुरोध आए हैं। कृपया कुछ देर बाद कोशिश करें।' });
-      const name = clean(body.name, 80), mobile = clean(body.mobile, 15);
+      const name = clean(body.name, 80), mobile = normMobile(body.mobile);
       const items = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
-      if (!name || mobile.replace(/\D/g, '').length < 10 || !items.length) return send(400, { ok: false, error: 'Naam, mobile aur kam se kam ek product zaroori hai' });
+      if (!name || !mobile || !items.length) return send(400, { ok: false, error: 'Naam, mobile aur kam se kam ek product zaroori hai' });
       if (rateLimitedN('ord:' + mobile, 5, 10 * 60 * 1000)) return send(429, { ok: false, error: 'Bahut zyada try — thodi der baad karein' });
       const clientTxnId = clean(body.clientTxnId, 80);
       if (clientTxnId) {
@@ -545,7 +600,8 @@ module.exports = async (req, res) => {
       s.adminPasswordHash = hashPw(pw);
       await saveSettings(s);
       await seedDemo();
-      return send(200, { ok: true, token: signToken(), message: 'Admin set ho gaya. Demo data dala hai, Settings se hata sakte hain.' });
+      await issueSession(res);
+      return send(200, { ok: true, message: 'Admin set ho gaya. Demo data dala hai, Settings se hata sakte hain.' });
     }
     if (action === 'login') {
       const ip = clientIp(req);
@@ -560,7 +616,14 @@ module.exports = async (req, res) => {
       }
       loginFails.delete('login:' + ip);
       await auditLog('admin-login', ip);
-      return send(200, { ok: true, token: signToken() });
+      await issueSession(res);
+      return send(200, { ok: true });
+    }
+
+    if (action === 'logout') {
+      await revokeSession(req);
+      res.setHeader('Set-Cookie', 'ak_admin_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0');
+      return send(200, { ok: true });
     }
 
     // ----- admin -----
@@ -577,7 +640,7 @@ module.exports = async (req, res) => {
       if (needAdmin()) return;
       const data = {};
       for (const t of TABLES) {
-        if (t === 'ak_audit') continue;
+        if (t === 'ak_audit' || t === 'ak_sessions') continue;
         data[t] = await getAll(t);
       }
       data.ak_settings = data.ak_settings.map(x => { const c = Object.assign({}, x); delete c.adminPasswordHash; return c; });
@@ -614,6 +677,8 @@ module.exports = async (req, res) => {
       if (String(body.newPassword || '').length < 8) return send(400, { ok: false, error: 'Naya password kam se kam 8 akshar ka rakhein' });
       s.adminPasswordHash = hashPw(String(body.newPassword));
       await saveSettings(s);
+      await revokeAllSessions();
+      await issueSession(res);
       return send(200, { ok: true, message: 'Password badal gaya' });
     }
     if (action === 'seedDemo') { if (needAdmin()) return; await seedDemo(); return send(200, { ok: true }); }
