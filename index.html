@@ -1204,7 +1204,8 @@ function openCheckout(){
   openModal('checkoutModal');
 }
 // Ek hi form do baar submit na ho: button band + ek clientTxnId (server bhi duplicate rokta hai)
-function formTxn(form){if(!form.dataset.txn)form.dataset.txn='txn'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);return form.dataset.txn;}
+function strongTxn(prefix){try{if(crypto.randomUUID)return prefix+crypto.randomUUID();const a=new Uint8Array(16);crypto.getRandomValues(a);return prefix+Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');}catch(e){return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,12);}}
+function formTxn(form){if(!form.dataset.txn)form.dataset.txn=strongTxn('txn_');return form.dataset.txn;}
 function formBusy(form,busy){const b=form.querySelector('button[type=submit]');if(b)b.disabled=busy;}
 $('#orderForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -2076,7 +2077,7 @@ async function createBill(){
   if(!payments.length)payments=[{mode:'Cash',amount:c.total}];
   // One transaction id per bill: kept across retries, so the API returns the
   // same bill instead of creating a duplicate if a response is ever lost.
-  if(!POS_TXN_ID)POS_TXN_ID='txn_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  if(!POS_TXN_ID)POS_TXN_ID=strongTxn('txn_');
   const payload={action:'createInvoice',shop:posShop(),items:POS.map(l=>Object.assign({},l)),
     name:$('#posName').value,mobile:$('#posMobile').value,
     buyerGstin,buyerState,discount:c.disc,payments,
@@ -2137,7 +2138,7 @@ function payDue(id,due){
     const amt=Number($('#payDueAmt').value)||0, mode=$('#payDueMode').value;
     if(!(amt>0)||amt>Number(due)+0.01)return showMsg('#payDueMsg','❌ सही रकम डालें — बकाया से ज़्यादा नहीं।',false);
     try{
-      await api({action:'payInvoiceDue',id,amount:amt,mode,clientTxnId:'pay_'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)},true);
+      await api({action:'payInvoiceDue',id,amount:amt,mode,clientTxnId:strongTxn('pay_')},true);
       closeModal('askModal');closeModal('adminModal');await refreshAdmin();adminTab('pos');
     }catch(err){showMsg('#payDueMsg','❌ '+err.message,false);}
   });
