@@ -1212,7 +1212,7 @@ module.exports = async (req, res) => {
       if (needAdmin()) return;
       return withStockLock(async () => {
         const inv = (await getAllRaw('ak_invoices')).find(x => x.id === clean(body.id, 60));
-        if (!inv || inv.deleted) return send(404, { ok: false, error: 'Bill nahi mila' });
+        if (!inv || inv.deleted || inv.status === 'Cancelled') return send(404, { ok: false, error: 'Bill nahi mila' });
         const restock = {};
         for (const line of (inv.items || [])) {
           if (line.productId) restock[line.productId] = (restock[line.productId] || 0) + (parseInt(line.qty) || 0);
@@ -1225,18 +1225,18 @@ module.exports = async (req, res) => {
               const pr = products.find(x => x.id === pid);
               if (pr && !pr.deleted) { pr.stock = (parseInt(pr.stock) || 0) + restock[pid]; await put('ak_products', pr); }
             }
-            inv.status = 'Cancelled'; inv.cancelledAt = nowISO(); inv.deleted = true; inv.deletedAt = nowISO();
+            inv.status = 'Cancelled'; inv.cancelledAt = nowISO(); delete inv.deleted; delete inv.deletedAt;
             await put('ak_invoices', inv);
             await auditLog('invoice-cancelled', detail);
           });
           return send(200, { ok: true, invoice: inv });
         }
         const stmts = [lockStmt('ak_invoices', inv.id),
-          guardStmt('ak_invoices', inv.id, `COALESCE((doc->>'deleted')::boolean, false) = false`)];
+          guardStmt('ak_invoices', inv.id, `COALESCE((doc->>'deleted')::boolean, false) = false AND COALESCE(doc->>'status','') <> 'Cancelled'`)];
         for (const pid of Object.keys(restock).sort()) {
           stmts.push([`UPDATE ak_products SET doc = jsonb_set(doc, '{stock}', to_jsonb(COALESCE((doc->>'stock')::int, 0) + $2::int)) WHERE id = $1 AND COALESCE((doc->>'deleted')::boolean, false) = false`, [pid, restock[pid]]]);
         }
-        stmts.push([`UPDATE ak_invoices SET doc = doc || jsonb_build_object('status', 'Cancelled', 'cancelledAt', $2::text, 'deleted', true, 'deletedAt', $2::text) WHERE id = $1`, [inv.id, nowISO()]]);
+        stmts.push([`UPDATE ak_invoices SET doc = doc || jsonb_build_object('status', 'Cancelled', 'cancelledAt', $2::text, 'deleted', false) WHERE id = $1`, [inv.id, nowISO()]]);
         stmts.push(auditStmt('invoice-cancelled', detail));
         try { await pgTxn(stmts); }
         catch (e) {
