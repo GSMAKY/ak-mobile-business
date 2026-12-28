@@ -2,7 +2,8 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <title>Mobile Repairing in Barabanki (Banikoder) — AK Mobile Repairing, Accessories &amp; Janseva Kendra</title>
 <meta name="description" content="Mobile repairing in Barabanki — display, battery, charging aur motherboard repair, mobile accessories aur Janseva online seva ek hi dukaan par, Banikoder kshetra. Repair booking aur status online. Call: 8173993264">
 <meta name="theme-color" content="#0b3d91">
@@ -342,12 +343,20 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 @media print{.back-top,.wa-float,.bottom-nav,.cart-bar{display:none!important}}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .hero h1{overflow-wrap:break-word}
+/* ===== website team 28 Dec: offline banner + safe-area side padding ===== */
+:root{color-scheme:light}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.net-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:120;max-width:min(92vw,520px);background:#7a1f1a;color:#fff;font-weight:800;font-size:14px;text-align:center;padding:11px 18px;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.net-banner[hidden]{display:none}
+@media(max-width:760px){.net-banner{bottom:calc(86px + env(safe-area-inset-bottom))}}
+@media print{.net-banner{display:none!important}}
 </style>
 </head>
 <body>
 
 <div id="publicView">
 <a class="skip-link" href="#services" data-hi="मुख्य सामग्री पर जाएँ" data-en="Skip to main content">मुख्य सामग्री पर जाएँ</a>
+<div class="net-banner" id="netBanner" role="status" aria-live="polite" hidden data-hi="इंटरनेट बंद है — फॉर्म भेजने से पहले इंटरनेट चालू करें।" data-en="You are offline — please reconnect before submitting a form.">इंटरनेट बंद है — फॉर्म भेजने से पहले इंटरनेट चालू करें।</div>
 <div class="offer-bar" id="offerBar" aria-label="Offers"><div class="offer-track" id="offerTrack"></div></div>
 <header>
   <div class="wrap hbar">
@@ -417,8 +426,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
       <form id="bookForm">
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <div class="frow">
-          <div><label for="f1">आपका नाम *</label><input id="f1" name="name" required maxlength="80"></div>
-          <div><label for="f2">मोबाइल नंबर *</label><input id="f2" name="mobile" required inputmode="tel" maxlength="15" placeholder="10 अंक"></div>
+          <div><label for="f1">आपका नाम *</label><input id="f1" name="name" required maxlength="80" autocomplete="name" autocapitalize="words" enterkeyhint="next"></div>
+          <div><label for="f2">मोबाइल नंबर *</label><input id="f2" name="mobile" required inputmode="tel" maxlength="15" placeholder="10 अंक" type="tel" autocomplete="tel" enterkeyhint="next" spellcheck="false"></div>
         </div>
         <label>समस्या का प्रकार</label>
         <select name="problemType">
@@ -486,8 +495,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   <div class="card" style="max-width:640px">
     <form id="trackForm">
       <div class="frow">
-        <div><label for="f11">Repair ID *</label><input id="f11" name="repairId" required placeholder="REP-2026-00001"></div>
-        <div><label for="f12">मोबाइल नंबर *</label><input id="f12" name="mobile" required inputmode="tel" maxlength="15"></div>
+        <div><label for="f11">Repair ID *</label><input id="f11" name="repairId" required placeholder="REP-2026-00001" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"></div>
+        <div><label for="f12">मोबाइल नंबर *</label><input id="f12" name="mobile" required inputmode="tel" maxlength="15" type="tel" autocomplete="tel" enterkeyhint="next" spellcheck="false"></div>
       </div>
       <div class="msg" id="trackMsg" role="status" aria-live="polite"></div>
       <button class="btn btn-b" style="width:100%;margin-top:14px" type="submit">स्टेटस देखें</button>
@@ -520,8 +529,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
     <form id="janForm">
       <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <div class="frow">
-        <div><label for="f13">आपका नाम *</label><input id="f13" name="name" required maxlength="80"></div>
-        <div><label for="f14">मोबाइल नंबर *</label><input id="f14" name="mobile" required inputmode="tel" maxlength="15"></div>
+        <div><label for="f13">आपका नाम *</label><input id="f13" name="name" required maxlength="80" autocomplete="name" autocapitalize="words" enterkeyhint="next"></div>
+        <div><label for="f14">मोबाइल नंबर *</label><input id="f14" name="mobile" required inputmode="tel" maxlength="15" type="tel" autocomplete="tel" enterkeyhint="next" spellcheck="false"></div>
       </div>
       <label>कौन सी सेवा चाहिए?</label>
       <select name="service" id="janServiceSelect"></select>
@@ -536,8 +545,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
     <p style="color:var(--mut);font-size:14px">पूछताछ पर मिला Application ID (जैसे JAN-2026-00001) और मोबाइल नंबर डालें।</p>
     <form id="janTrackForm">
       <div class="frow">
-        <div><label for="f15">Application ID *</label><input id="f15" name="appId" required placeholder="JAN-2026-00001"></div>
-        <div><label for="f16">मोबाइल नंबर *</label><input id="f16" name="mobile" required inputmode="tel" maxlength="15"></div>
+        <div><label for="f15">Application ID *</label><input id="f15" name="appId" required placeholder="JAN-2026-00001" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"></div>
+        <div><label for="f16">मोबाइल नंबर *</label><input id="f16" name="mobile" required inputmode="tel" maxlength="15" type="tel" autocomplete="tel" enterkeyhint="next" spellcheck="false"></div>
       </div>
       <div class="msg" id="janTrackMsg" role="status" aria-live="polite"></div>
       <button class="btn btn-b" style="width:100%;margin-top:14px" type="submit">स्टेटस देखें</button>
@@ -601,7 +610,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
       <p style="margin-top:12px"><a class="btn btn-wa btn-sm" id="contactWa" href="https://wa.me/918173993264" target="_blank" rel="noopener">💬 WhatsApp करें</a>
       <a class="btn btn-b btn-sm" id="contactCall" href="tel:+918173993264">📞 कॉल करें</a></p></div>
     <div class="card"><h4>🕙 खुलने का समय</h4><p id="shopTiming" style="color:var(--mut)">सुबह 10 बजे – रात 9 बजे (रोज़)</p>
-      <p style="margin-top:12px"><button type="button" class="btn btn-g btn-sm" onclick="shareShop()" data-hi="🔗 दुकान का लिंक साझा करें" data-en="🔗 Share Shop Link">🔗 दुकान का लिंक साझा करें</button></p>
+      <p style="margin-top:12px"><button type="button" class="btn btn-g btn-sm" onclick="shareShop()" data-hi="🔗 दुकान का लिंक साझा करें" data-en="🔗 Share Shop Link">🔗 दुकान का लिंक साझा करें</button> <button type="button" class="btn btn-b btn-sm" id="installAppBtn" onclick="installApp()" hidden data-hi="📲 ऐप इंस्टॉल करें" data-en="📲 Install App">📲 ऐप इंस्टॉल करें</button></p>
       <p id="shareMsg" role="status" aria-live="polite" style="color:var(--ok);font-weight:700;font-size:13.5px;margin-top:8px"></p></div>
   </div>
 </div></section>
@@ -639,8 +648,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   <form id="orderForm">
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
     <div class="frow">
-      <div><label for="f17">आपका नाम *</label><input id="f17" name="name" required maxlength="80"></div>
-      <div><label for="f18">मोबाइल नंबर *</label><input id="f18" name="mobile" required inputmode="tel" maxlength="15"></div>
+      <div><label for="f17">आपका नाम *</label><input id="f17" name="name" required maxlength="80" autocomplete="name" autocapitalize="words" enterkeyhint="next"></div>
+      <div><label for="f18">मोबाइल नंबर *</label><input id="f18" name="mobile" required inputmode="tel" maxlength="15" type="tel" autocomplete="tel" enterkeyhint="next" spellcheck="false"></div>
     </div>
     <label for="f19">नोट (वैकल्पिक)</label><input id="f19" name="note" maxlength="300" placeholder="जैसे शाम को दुकान से ले लूंगा">
     <div class="msg" id="orderMsg" role="status" aria-live="polite"></div>
@@ -660,14 +669,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
       <div class="msg" id="adminCheckMsg" role="status" aria-live="polite"></div>
       <button type="button" class="btn btn-g btn-sm hidden" id="adminRetryBtn" onclick="showAdmin()" style="margin:4px 0 10px">दोबारा कोशिश करें</button>
       <form id="setupForm" class="hidden">
-        <label for="f20">सेटअप कोड (जो आपको दिया गया है)</label><input id="f20" name="setupCode" required>
+        <label for="f20">सेटअप कोड (जो आपको दिया गया है)</label><input id="f20" name="setupCode" required autocomplete="off" autocapitalize="off" spellcheck="false">
         <label for="f21">अपना नया पासवर्ड बनाएँ (कम से कम 8 अक्षर)</label><input id="f21" name="password" type="password" required minlength="8" autocomplete="new-password">
         <label for="f22">पासवर्ड फिर से डालें</label><input id="f22" name="password2" type="password" required minlength="8" autocomplete="new-password">
         <div class="msg" id="setupMsg"></div>
         <button class="btn btn-b" style="width:100%;margin-top:14px" type="submit">एडमिन सेटअप करें</button>
       </form>
       <form id="loginForm">
-        <label for="f23">पासवर्ड</label><input id="f23" name="password" type="password" required>
+        <label for="f23">पासवर्ड</label><input id="f23" name="password" type="password" required autocomplete="current-password">
         <div class="msg" id="loginMsg"></div>
         <button class="btn btn-b" style="width:100%;margin-top:14px" type="submit">लॉगिन करें</button>
       </form>
@@ -1138,6 +1147,10 @@ async function shareShop(){
     if(m)m.textContent=LANG==='hi'?'✓ लिंक कॉपी हो गया':'✓ Link copied';
   }catch(e){ if(e&&e.name==='AbortError')return; if(m)m.textContent=url; }
 }
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=$('#installAppBtn');if(b)b.hidden=false;});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;const b=$('#installAppBtn');if(b)b.hidden=true;});
+async function installApp(){if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice;}catch(e){}deferredInstall=null;const b=$('#installAppBtn');if(b)b.hidden=true;}
 function goTop(){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 window.addEventListener('scroll',()=>{const b=$('#backTop');if(b)b.classList.toggle('show',window.scrollY>600);},{passive:true});
 function renderCats(){
@@ -2821,6 +2834,7 @@ async function demoAction(action){
 }
 
 $('#year').textContent=new Date().getFullYear();
+(function(){var b=document.getElementById('netBanner');if(!b)return;function upd(){b.hidden=navigator.onLine;}window.addEventListener('online',upd);window.addEventListener('offline',upd);upd();})();
 applyLang();
 renderOffers();
 loadPublic();
