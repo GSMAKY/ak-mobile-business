@@ -350,6 +350,28 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .net-banner[hidden]{display:none}
 @media(max-width:760px){.net-banner{bottom:calc(86px + env(safe-area-inset-bottom))}}
 @media print{.net-banner{display:none!important}}
+/* ===== website team 28 Dec shaam (local, deploy pending): font size + FAQ toggle ===== */
+.font-switch{display:inline-flex;gap:2px;background:#eef3ff;border:1px solid var(--line);border-radius:999px;padding:3px}
+.font-switch button{border:0;background:transparent;color:var(--navy);font-weight:800;border-radius:999px;padding:5px 9px;cursor:pointer;font-size:13px;line-height:1}
+.font-switch button[aria-pressed="true"]{background:var(--blue2);color:#fff}
+.faq-toggle{margin:0 0 14px}
+#publicView.fs110 :is(p,li,summary,label,td,th,.sec-sub){font-size:1.03rem!important;line-height:1.65}
+#publicView.fs120 :is(p,li,summary,label,td,th,.sec-sub){font-size:1.13rem!important;line-height:1.7}
+#publicView.fs110 :is(input,select,textarea,.btn){font-size:1.03rem!important}
+#publicView.fs120 :is(input,select,textarea,.btn){font-size:1.13rem!important}
+#publicView.fs110 .hero p{font-size:1.18rem!important}
+#publicView.fs120 .hero p{font-size:1.3rem!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{.font-switch,.faq-toggle{display:none!important}}
+/* ===== website team 29 Dec (local, deploy pending): nav scrollspy ===== */
+header nav a[aria-current="true"]{color:var(--yellow);box-shadow:inset 0 -3px 0 var(--yellow)}
+.bottom-nav a[aria-current="true"]{color:#fff;background:rgba(255,212,0,.18)}
+.bottom-nav a[aria-current="true"] .bn-ico{background:var(--yellow);color:var(--navy)}
+/* ===== website team 29 Dec 10:07 (local, deploy pending): search clear buttons ===== */
+.search-clear{flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:var(--navy);font-size:20px;font-weight:900;line-height:1;cursor:pointer}
+.search-clear:hover{background:#eef2ff}
+.search-clear[hidden]{display:none!important}
+@media print{.search-clear{display:none!important}}
 </style>
 </head>
 <body>
@@ -361,7 +383,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 <header>
   <div class="wrap hbar">
     <a class="logo" href="#top"><img class="logo-img" src="logo.webp" width="48" height="48" alt="AK Mobile Logo" decoding="async"><span><b id="shopNameTop">AK Mobile Repairing</b><span>Accessories एवं जनसेवा केंद्र</span></span></a>
-    <nav>
+    <nav aria-label="मुख्य नेविगेशन / Main navigation">
       <a href="#services" data-i18n="navigation.services" data-hi="सेवाएँ" data-en="Services">सेवाएँ</a>
       <a href="#repair" data-i18n="navigation.bookRepair" data-hi="रिपेयर बुक करें" data-en="Book Repair">रिपेयर बुक करें</a>
       <a href="#track" data-i18n="navigation.trackRepair" data-hi="स्टेटस देखें" data-en="Track Repair">स्टेटस देखें</a>
@@ -372,6 +394,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
       <a href="#contact" data-i18n="navigation.contact" data-hi="संपर्क" data-en="Contact">संपर्क</a>
     </nav>
     <div class="lang-switch " role="group" aria-label="Language / भाषा" id="langBtn"><button type="button" data-set-lang="hi" onclick="setLang('hi')" aria-pressed="true">हिंदी</button><button type="button" data-set-lang="en" onclick="setLang('en')" aria-pressed="false">English</button></div>
+    <div class="font-switch" role="group" aria-label="अक्षर आकार / Text size" id="fontSwitch"><button type="button" data-font-zoom="1" aria-pressed="true" aria-label="सामान्य अक्षर आकार / Normal text size">A</button><button type="button" data-font-zoom="1.1" aria-pressed="false" aria-label="बड़े अक्षर / Larger text">A+</button><button type="button" data-font-zoom="1.2" aria-pressed="false" aria-label="सबसे बड़े अक्षर / Largest text">A++</button></div><span id="fontStatus" role="status" aria-live="polite" class="sr-only"></span>
     <a class="hdr-call" href="tel:+918173993264" aria-label="कॉल करें / Call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg><span class="hdr-call-txt" data-hi="कॉल करें" data-en="Call">कॉल करें</span></a>
   </div>
 </header>
@@ -383,14 +406,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
     <div class="hero-btns">
       <a class="btn btn-y" href="#repair" data-hi="🔧 रिपेयर बुक करें" data-en="🔧 Book a Repair">🔧 रिपेयर बुक करें</a>
       <a class="btn btn-glass" href="#track" data-hi="📍 रिपेयर स्टेटस देखें" data-en="📍 Track Repair Status">📍 रिपेयर स्टेटस देखें</a>
-      <a class="btn btn-glass" id="heroWa" href="https://wa.me/918173993264" target="_blank" rel="noopener" data-hi="💬 WhatsApp करें" data-en="💬 WhatsApp Us">💬 WhatsApp करें</a>
+      <a class="btn btn-glass" id="heroWa" href="https://wa.me/918173993264" target="_blank" rel="noopener noreferrer" data-hi="💬 WhatsApp करें" data-en="💬 WhatsApp Us">💬 WhatsApp करें</a>
       <a class="btn btn-glass" id="heroCall" href="tel:+918173993264">📞 8173993264</a>
     </div>
     <div class="trust-row">
       <span class="trust-chip" data-hi="🧾 पहले अनुमान, फिर आपकी मंजूरी से काम" data-en="🧾 Estimate first, work only with your approval">🧾 पहले अनुमान, फिर आपकी मंजूरी से काम</span>
       <span class="trust-chip" data-hi="📍 Repair ID से घर बैठे स्टेटस" data-en="📍 Track status from home with Repair ID">📍 Repair ID से घर बैठे स्टेटस</span>
       <span class="trust-chip" data-hi="🔒 पासवर्ड/OTP कभी नहीं मांगा जाएगा" data-en="🔒 Password/OTP is never asked">🔒 पासवर्ड/OTP कभी नहीं मांगा जाएगा</span>
-      <a class="trust-chip" href="https://www.google.com/maps/search/?api=1&amp;query=Maindipur%2C+Surajpur%2C+Banikoder%2C+Barabanki" target="_blank" rel="noopener" data-hi="📍 बाराबंकी क्षेत्र ↗" data-en="📍 Barabanki area ↗">📍 बाराबंकी क्षेत्र ↗</a>
+      <a class="trust-chip" href="https://www.google.com/maps/search/?api=1&amp;query=Maindipur%2C+Surajpur%2C+Banikoder%2C+Barabanki" target="_blank" rel="noopener noreferrer" data-hi="📍 बाराबंकी क्षेत्र ↗" data-en="📍 Barabanki area ↗">📍 बाराबंकी क्षेत्र ↗</a>
     </div>
     <div class="hero-info">
       <div><b data-hi="क्या-क्या काम?" data-en="What do we do?">क्या-क्या काम?</b><span data-hi="रिपेयरिंग, एक्सेसरीज, जनसेवा" data-en="Repairing, accessories, Janseva">रिपेयरिंग, एक्सेसरीज, जनसेवा</span></div>
@@ -575,7 +598,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 
 <section id="faq" style="background:#fff"><div class="wrap">
   <h2 class="sec-h"><span class="bar"></span><span data-hi="आम सवाल-जवाब (FAQ)" data-en="Frequently Asked Questions">आम सवाल-जवाब (FAQ)</span></h2>
-  <p class="sec-sub">ग्राहकों के सबसे आम सवालों के सीधे जवाब।</p>
+  <p class="sec-sub" data-hi="ग्राहकों के सबसे आम सवालों के सीधे जवाब।" data-en="Direct answers to the most common customer questions.">ग्राहकों के सबसे आम सवालों के सीधे जवाब।</p>
+  <p class="faq-toggle"><button type="button" class="btn btn-b btn-sm" id="faqToggleBtn" aria-expanded="false" data-hi="सभी जवाब खोलें" data-en="Open all answers">सभी जवाब खोलें</button></p>
   <details class="faq"><summary>रिपेयर का खर्च पहले कैसे पता चलेगा?</summary><p>फोन की जाँच के बाद अनुमानित खर्च बताया जाता है। आपकी मंजूरी के बिना रिपेयर शुरू नहीं होता। बुकिंग फॉर्म में यह विकल्प पहले से चुना रहता है।</p></details>
   <details class="faq"><summary>मेरा फोन बन गया या नहीं, कैसे जानूं?</summary><p>बुकिंग पर मिले Repair ID और अपने मोबाइल नंबर से ऊपर "रिपेयर स्टेटस देखें" में देखें। जनसेवा आवेदन का स्टेटस भी Application ID से दिखता है।</p></details>
   <details class="faq"><summary>क्या आपको मेरा फोन पासवर्ड या OTP चाहिए?</summary><p>कभी नहीं। हम पासवर्ड, OTP या निजी डेटा नहीं मांगते। टेस्टिंग की ज़रूरत पड़े तो आपकी सहमति से ही होगी।</p></details>
@@ -605,9 +629,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 <section id="contact"><div class="wrap">
   <h2 class="sec-h"><span class="bar"></span><span data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</span></h2>
   <div class="grid g3" style="margin-top:18px">
-    <div class="card"><h4>📍 दुकान का पता</h4><p id="shopAddress" style="color:var(--mut)">मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर, ज़िला बाराबंकी, उत्तर प्रदेश क्षेत्र — सही रास्ता जानने के लिए कॉल करें।</p><p style="margin-top:12px"><a class="btn btn-b btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=Maindipur%2C+Surajpur%2C+Banikoder%2C+Barabanki" target="_blank" rel="noopener" data-hi="🗺️ Google Maps पर देखें" data-en="🗺️ View on Google Maps">🗺️ Google Maps पर देखें</a></p></div>
+    <div class="card"><h4>📍 दुकान का पता</h4><p id="shopAddress" style="color:var(--mut)">मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर, ज़िला बाराबंकी, उत्तर प्रदेश क्षेत्र — सही रास्ता जानने के लिए कॉल करें।</p><p style="margin-top:12px"><a class="btn btn-b btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=Maindipur%2C+Surajpur%2C+Banikoder%2C+Barabanki" target="_blank" rel="noopener noreferrer" data-hi="🗺️ Google Maps पर देखें" data-en="🗺️ View on Google Maps">🗺️ Google Maps पर देखें</a></p></div>
     <div class="card"><h4>📞 कॉल / WhatsApp</h4><p id="shopPhone" style="color:var(--mut);font-weight:800;font-size:18px">8173993264</p>
-      <p style="margin-top:12px"><a class="btn btn-wa btn-sm" id="contactWa" href="https://wa.me/918173993264" target="_blank" rel="noopener">💬 WhatsApp करें</a>
+      <p style="margin-top:12px"><a class="btn btn-wa btn-sm" id="contactWa" href="https://wa.me/918173993264" target="_blank" rel="noopener noreferrer">💬 WhatsApp करें</a>
       <a class="btn btn-b btn-sm" id="contactCall" href="tel:+918173993264">📞 कॉल करें</a></p></div>
     <div class="card"><h4>🕙 खुलने का समय</h4><p id="shopTiming" style="color:var(--mut)">सुबह 10 बजे – रात 9 बजे (रोज़)</p>
       <p style="margin-top:12px"><button type="button" class="btn btn-g btn-sm" onclick="shareShop()" data-hi="🔗 दुकान का लिंक साझा करें" data-en="🔗 Share Shop Link">🔗 दुकान का लिंक साझा करें</button> <button type="button" class="btn btn-b btn-sm" id="installAppBtn" onclick="installApp()" hidden data-hi="📲 ऐप इंस्टॉल करें" data-en="📲 Install App">📲 ऐप इंस्टॉल करें</button></p>
@@ -620,20 +644,20 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
     <div><h4 id="footShopName">AK Mobile Repairing, Accessories & Janseva Kendra</h4>
       <p>एक ही जगह, हर समस्या का समाधान।<br>मोबाइल रिपेयरिंग • एक्सेसरीज • जनसेवा</p></div>
     <div><h4 data-hi="सेवाएँ" data-en="Services">सेवाएँ</h4><p><a href="#repair">रिपेयर बुक करें</a><br><a href="#track">स्टेटस देखें</a><br><a href="#shop">एक्सेसरीज</a><br><a href="#janseva">जनसेवा सेवाएँ</a><br><a href="#about">हमारे बारे में</a> • <a href="#faq">FAQ</a> • <a href="#policies">नीतियाँ</a></p></div>
-    <div><h4 data-hi="संपर्क और पता" data-en="Contact &amp; Address">संपर्क और पता</h4><p>मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर,<br>ज़िला बाराबंकी, उत्तर प्रदेश<br><a href="tel:+918173993264">📞 8173993264</a><br><a href="https://www.google.com/maps/search/?api=1&amp;query=Maindipur%2C+Surajpur%2C+Banikoder%2C+Barabanki" target="_blank" rel="noopener" data-hi="🗺️ Google Maps पर देखें" data-en="🗺️ View on Google Maps">🗺️ Google Maps पर देखें</a><br><span data-hi="समय: सुबह 10 – रात 9 (रोज़)" data-en="Hours: 10 AM – 9 PM (daily)">समय: सुबह 10 – रात 9 (रोज़)</span></p></div>
+    <div><h4 data-hi="संपर्क और पता" data-en="Contact &amp; Address">संपर्क और पता</h4><p>मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर,<br>ज़िला बाराबंकी, उत्तर प्रदेश<br><a href="tel:+918173993264">📞 8173993264</a><br><a href="https://www.google.com/maps/search/?api=1&amp;query=Maindipur%2C+Surajpur%2C+Banikoder%2C+Barabanki" target="_blank" rel="noopener noreferrer" data-hi="🗺️ Google Maps पर देखें" data-en="🗺️ View on Google Maps">🗺️ Google Maps पर देखें</a><br><span data-hi="समय: सुबह 10 – रात 9 (रोज़)" data-en="Hours: 10 AM – 9 PM (daily)">समय: सुबह 10 – रात 9 (रोज़)</span></p></div>
     <div><h4>ज़रूरी जानकारी</h4><p style="font-size:13.5px">यह एक निजी दुकान की वेबसाइट है, कोई सरकारी या CSC आधिकारिक पोर्टल नहीं है। जनसेवा सेवाएँ केवल अधिकृत सीमा में ही दी जाती हैं। आपका पासवर्ड/OTP कभी नहीं मांगा जाएगा।</p></div>
   </div>
   <p style="text-align:center;margin-top:26px;font-size:13px">© <span id="year"></span> AK Mobile Repairing, Accessories & Janseva Kendra • <a href="tel:+918173993264">8173993264</a><br><a class="admin-mini" href="#admin">Admin</a></p>
 </div></footer>
 
-<nav class="bottom-nav" aria-label="Mobile navigation">
+<nav class="bottom-nav" aria-label="मोबाइल नेविगेशन / Mobile navigation">
   <a href="#top"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span class="bn-lbl" data-hi="घर" data-en="Home">घर</span></a>
   <a href="#repair" class="bn-main"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="bn-lbl" data-hi="रिपेयर" data-en="Repair">रिपेयर</span></a>
   <a href="#shop"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span class="bn-lbl" data-hi="दुकान" data-en="Shop">दुकान</span></a>
   <a href="#janseva"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 8h18z"/><path d="M5 21h14"/><path d="M6.5 18v-7M10.2 18v-7M13.8 18v-7M17.5 18v-7"/></svg></span><span class="bn-lbl" data-hi="जनसेवा" data-en="Janseva">जनसेवा</span></a>
   <a href="#contact"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg></span><span class="bn-lbl" data-hi="संपर्क" data-en="Contact">संपर्क</span></a>
 </nav>
-<a class="wa-float hidden" id="waFloat" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp पर संपर्क करें / Contact on WhatsApp">💬</a>
+<a class="wa-float hidden" id="waFloat" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp पर संपर्क करें / Contact on WhatsApp">💬</a>
 <div class="cart-bar" id="cartBar" role="status" aria-live="polite">
   <span id="cartInfo"></span>
   <button class="btn btn-y btn-sm" onclick="openCheckout()">ऑर्डर करें →</button>
@@ -2839,6 +2863,102 @@ applyLang();
 renderOffers();
 loadPublic();
 if(location.hash==='#admin')showAdmin();
+</script>
+<script>
+/* website team 28 Dec shaam: font size, FAQ toggle, '/' search shortcut (public page only) */
+(function(){
+  var pub=document.getElementById('publicView');
+  var btns=[].slice.call(document.querySelectorAll('[data-font-zoom]'));
+  var status=document.getElementById('fontStatus');
+  function applyZoom(z,announce){
+    if([1,1.1,1.2].indexOf(z)<0)z=1;
+    if(pub){pub.classList.remove('fs110','fs120');if(z===1.1)pub.classList.add('fs110');if(z===1.2)pub.classList.add('fs120');}
+    btns.forEach(function(b){b.setAttribute('aria-pressed',String(parseFloat(b.getAttribute('data-font-zoom'))===z));});
+    try{localStorage.setItem('ak_font_zoom',String(z));}catch(e){}
+    if(announce&&status){var pct=Math.round(z*100);status.textContent=(typeof LANG!=='undefined'&&LANG==='en')?('Text size '+pct+'%'):('अक्षर आकार '+pct+'%');}
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){applyZoom(parseFloat(b.getAttribute('data-font-zoom')),true);});});
+  var saved=1;try{saved=parseFloat(localStorage.getItem('ak_font_zoom'))||1;}catch(e){}
+  applyZoom(saved,false);
+
+  var faqBtn=document.getElementById('faqToggleBtn');
+  if(faqBtn){faqBtn.addEventListener('click',function(){
+    var items=[].slice.call(document.querySelectorAll('#faq details.faq'));
+    var openAll=items.some(function(d){return !d.open;});
+    items.forEach(function(d){d.open=openAll;});
+    faqBtn.setAttribute('aria-expanded',String(openAll));
+    faqBtn.setAttribute('data-hi',openAll?'सभी जवाब बंद करें':'सभी जवाब खोलें');
+    faqBtn.setAttribute('data-en',openAll?'Close all answers':'Open all answers');
+    faqBtn.textContent=(typeof LANG!=='undefined'&&LANG==='en')?faqBtn.getAttribute('data-en'):faqBtn.getAttribute('data-hi');
+  });}
+
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;
+    var t=e.target,tag=(t&&t.tagName)||'';
+    if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable))return;
+    var admin=document.getElementById('adminView');
+    if(admin&&!admin.classList.contains('hidden'))return;
+    var search=document.getElementById('prodSearch');
+    if(!search)return;
+    e.preventDefault();
+    search.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(function(){search.focus({preventScroll:true});},350);
+  });
+})();
+</script>
+<script>
+/* website team 29 Dec: nav scrollspy (public page only) */
+(function(){
+  if(!('IntersectionObserver' in window))return;
+  var links=[].slice.call(document.querySelectorAll('header nav a[href^="#"],.bottom-nav a[href^="#"]'));
+  if(!links.length)return;
+  var ids={};links.forEach(function(a){ids[a.getAttribute('href').slice(1)]=true;});
+  var sections=Object.keys(ids).map(function(id){return document.getElementById(id);}).filter(Boolean);
+  if(!sections.length)return;
+  function setCurrent(id){
+    links.forEach(function(a){
+      if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  var io=new IntersectionObserver(function(entries){
+    var admin=document.getElementById('adminView');
+    if(admin&&!admin.classList.contains('hidden'))return;
+    entries.forEach(function(en){if(en.isIntersecting)setCurrent(en.target.id);});
+  },{rootMargin:'-30% 0px -60% 0px'});
+  sections.forEach(function(sec){io.observe(sec);});
+})();
+</script>
+<script>
+/* website team 29 Dec 10:07: product/model search clear (x) buttons, public only */
+(function(){
+  function labels(){
+    var en=(document.documentElement.lang||'').toLowerCase().indexOf('en')===0;
+    return en?{prod:'Clear product search',model:'Clear model search'}:{prod:'प्रोडक्ट खोज साफ़ करें',model:'मॉडल खोज साफ़ करें'};
+  }
+  var pairs=[['prodSearch','prod'],['modelSearch','model']],btns=[];
+  pairs.forEach(function(pair){
+    var input=document.getElementById(pair[0]);
+    if(!input||!input.parentNode)return;
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='search-clear';btn.textContent='\u00D7';btn.hidden=true;
+    btn.setAttribute('aria-label',labels()[pair[1]]);
+    input.parentNode.insertBefore(btn,input.nextSibling);
+    btns.push({input:input,btn:btn,key:pair[1]});
+    function sync(){btn.hidden=!input.value;}
+    input.addEventListener('input',sync);sync();
+    btn.addEventListener('click',function(){
+      input.value='';sync();
+      if(typeof renderProducts==='function')renderProducts();
+      input.focus();
+    });
+  });
+  if('MutationObserver' in window){
+    new MutationObserver(function(){
+      btns.forEach(function(x){x.btn.setAttribute('aria-label',labels()[x.key]);});
+    }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  }
+})();
 </script>
 </body>
 </html>
