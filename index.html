@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Mobile Repairing in Barabanki (Banikoder) — AK Mobile Repairing, Accessories &amp; Janseva Kendra</title>
-<meta name="description" content="Mobile repairing in Barabanki — display, battery, charging aur motherboard repair, mobile accessories aur Janseva online seva ek hi dukaan par, Banikoder kshetra. Repair booking aur status online. Call: 8173993264">
+<meta name="description" content="Mobile repairing in Barabanki — display, battery, charging and motherboard repair, mobile accessories and Janseva online services at one shop in Banikoder. Book a repair and check its status online. Call: 8173993264">
 <meta name="theme-color" content="#0b3d91">
 <meta name="keywords" content="mobile repairing Barabanki, mobile repair Banikoder, AK Mobile Repairing, mobile accessories, Janseva Kendra, PAN card assistance, display battery charging repair">
 <meta name="robots" content="index,follow">
@@ -1199,7 +1199,7 @@ function renderProducts(){
     const off=p.mrp>p.price?Math.round((1-p.price/p.mrp)*100):0;
     const inStock=(p.stock||0)>0;
     return `<div class="card prod">
-      <div class="ph">${p.image?`<img src="${esc(p.image)}" alt="${esc(dl(p.name))}" ${(p.name in DL||p.name in EN_LABELS)?'':'data-no-translate'} loading="lazy">`:(CAT_ICON[p.category]||'🛍️')}</div>
+      <div class="ph">${p.image?`<img src="${esc(p.image)}" alt="${esc(dl(p.name))}" ${(p.name in DL||p.name in EN_LABELS)?'':'data-no-translate'} loading="lazy" decoding="async">`:(CAT_ICON[p.category]||'🛍️')}</div>
       <div class="cat">${lbl(p.category)}${p.demo?' • DEMO':''}</div>
       <h4>${lbl(p.name)}</h4>
       ${p.description?`<p style="color:var(--mut);font-size:13.5px">${lbl(p.description)}</p>`:''}
