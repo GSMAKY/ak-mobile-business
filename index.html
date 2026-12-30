@@ -1599,9 +1599,6 @@ function openPrint(title,bodyHTML,format){
   </style></head><body>${bodyHTML}
   <div class="noprint"><button onclick="window.print()">🖨️ Print (${format==='80'||format==='58'?format+'mm Thermal':format})</button></div>
   <script>window.addEventListener('load',function(){setTimeout(function(){window.print();},350);});<\/script>
-  <script>/* website team 30 Dec: Escape clears product/model search */
-document.addEventListener('keydown',function akEscClear(e){if(e.key!=='Escape')return;var t=e.target;if(t&&(t.id==='prodSearch'||t.id==='modelSearch')&&t.value){t.value='';if(window.renderProducts)renderProducts();}});
-</script>
 </body></html>`;
   const w=window.open('','_blank');
   if(w){w.document.open();w.document.write(doc);w.document.close();}
@@ -2969,6 +2966,17 @@ if(location.hash==='#admin')showAdmin();
     }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   }
 })();
+</script>
+<script>
+/* website team 30 Dec: Escape clears product/model search (public page only) */
+document.addEventListener('keydown',function akEscClear(e){
+  if(e.key!=='Escape')return;
+  var t=e.target;
+  if(t&&(t.id==='prodSearch'||t.id==='modelSearch')&&t.value){
+    t.value='';
+    if(typeof renderProducts==='function')renderProducts();
+  }
+});
 </script>
 </body>
 </html>
