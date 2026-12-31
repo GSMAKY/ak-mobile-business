@@ -1,14 +1,14 @@
-# AK Mobile Repairing, Accessories & Janseva Kendra
+# AK Mobile Repairing, Accessories & Janseva Kendra (AK Mobile Repairing / AK Mobile / एके मोबाइल रिपेयरिंग / AK Mobile Janseva Kendra)
 
-> Barabanki (Banikoder) sthit ek niji dukaan ki website: mobile repairing, accessories aur Janseva sambandhit sevaon ki jaankari, online repair booking aur sthiti jaanch. Ye koi sarkari ya CSC kendra nahi hai.
+> The website of a private shop in Banikoder, Barabanki: mobile repairing, mobile accessories and Janseva online services, with online repair booking and repair status checking. This is not a government or CSC portal.
 
-## Mukhya panne
+## Main pages
 
-- [Home](https://akmobiledeviganj.vercel.app/): Dukaan ki jaankari aur sevaein
-- [Mobile Repairing](https://akmobiledeviganj.vercel.app/repair.html): Repair booking aur Repair ID se sthiti jaanch
-- [Accessories](https://akmobiledeviganj.vercel.app/accessories.html): Mobile accessories ki suchi aur order
-- [Janseva](https://akmobiledeviganj.vercel.app/janseva.html): Janseva sambandhit poochtaachh aur sthiti
+- [Home](https://akmobiledeviganj.vercel.app/): Shop information and services
+- [Mobile Repairing](https://akmobiledeviganj.vercel.app/repair.html): Repair booking and status checking with a Repair ID
+- [Accessories](https://akmobiledeviganj.vercel.app/accessories.html): Mobile accessories catalogue and ordering
+- [Janseva](https://akmobiledeviganj.vercel.app/janseva.html): Janseva service enquiries and status
 
-## Sampark
+## Contact
 
 - Phone / WhatsApp: 8173993264
