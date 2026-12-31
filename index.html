@@ -399,6 +399,119 @@ table,.stat-num{font-variant-numeric:tabular-nums}
 #publicView ::placeholder{color:#5b6b85;opacity:1}
 details.faq[open] summary{color:var(--blue);border-bottom:1px solid var(--line);padding-bottom:10px}
 .trust-chip{display:inline-flex;align-items:center;min-height:40px}
+/* ===== website team 1 Jan 2027 02:07 (local, deploy raat 7 baje batch): heading/paragraph line-tod + anchor section pehchan ===== */
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+section[id]:target{outline:3px solid var(--yellow,#ffd400);outline-offset:4px;border-radius:12px}
+@media(forced-colors:active){section[id]:target{outline:3px solid Highlight}}
+/* ===== Design system layer (1 Jan 2027, local only; deploy in the 7 PM batch) =====
+   Five rules: visual hierarchy, 8-point spacing grid, four font-size tokens,
+   layered glass cards, ambient background light.
+   CSS only: no markup, data, billing or script change. Print/bill styles untouched.
+   Known exceptions, kept for readability and layout safety: icon glyphs,
+   bottom-navigation labels, the text-size accessibility switch (A/A+/A++),
+   inline styles inside existing templates, and dense admin table internals. */
+:root{
+  --fs-small:14px;            /* labels, captions, tables, small buttons */
+  --fs-body:16px;             /* body text, inputs, buttons, card titles */
+  --fs-heading:24px;          /* section headings, prices, key numbers */
+  --fs-display:clamp(28px,4.5vw,40px); /* hero heading only: largest, first */
+  --sp-1:8px;--sp-2:16px;--sp-3:24px;--sp-4:32px;--sp-5:40px;--sp-6:48px;
+}
+/* Rule 5: ambient light — soft radial glows behind the page, no fixed layer */
+body{background:
+  radial-gradient(720px 360px at 88% -80px,rgba(255,212,0,.20),transparent 65%),
+  radial-gradient(820px 420px at -120px 340px,rgba(20,99,230,.16),transparent 65%),
+  radial-gradient(680px 380px at 108% 62%,rgba(20,99,230,.10),transparent 65%),
+  linear-gradient(180deg,#e8effc 0,#f6f8fd 420px,#eef3fb 100%)}
+/* Rule 1 + 3: hierarchy from the four tokens — display > heading/number > body > small */
+body{font-size:var(--fs-body)}
+.hero h1{font-size:var(--fs-display);line-height:1.2}
+.sec-h,.admin-main h2,.about-band h3{font-size:var(--fs-heading)}
+.price,.stat .v{font-size:var(--fs-heading);line-height:1.2}
+.hero p,.btn,input,select,textarea,.prod h4,.svc h3,details.faq summary,.policy-card h4,.sidebar h3{font-size:var(--fs-body)}
+.sec-sub,.svc ul,details.faq p,.policy-card p,.policy-card li{font-size:var(--fs-body)}
+nav a,.lang-switch button,.btn-sm,.chip,.badge,.stock,.mrp,.stat .l,.tl-item span,
+label,th,td,.prod .cat,.sidebar button,.sidebar .sub,.icon-btn,.pager,.prod-count,
+.trust-chip,.offer-item,.hero-info b,.bar-col span,.net-banner,.logo span{font-size:var(--fs-small)}
+.logo b{font-size:var(--fs-body)}
+/* Rule 2: 8-point grid on the main layout (padding, margin, gap in multiples of 8) */
+.wrap{padding-left:max(var(--sp-2),env(safe-area-inset-left));padding-right:max(var(--sp-2),env(safe-area-inset-right))}
+section{padding:var(--sp-6) 0}
+.hero-in{padding:var(--sp-6) 0 var(--sp-5)}
+.hero p{margin:var(--sp-2) 0 var(--sp-3)}
+.hero-btns{gap:var(--sp-2)}
+.hero-info{gap:var(--sp-1);margin:var(--sp-2) 0}
+.hero-info div{padding:var(--sp-1) var(--sp-2)}
+.trust-row{gap:var(--sp-1);margin-top:var(--sp-3)}
+.trust-chip{padding:var(--sp-1) var(--sp-2)}
+.sec-h{margin-bottom:var(--sp-1)}
+.sec-sub{margin-bottom:var(--sp-3)}
+.grid{gap:var(--sp-3)}
+.card{padding:var(--sp-3)}
+.svc h3{margin:var(--sp-1) 0}
+.svc ul{margin:var(--sp-1) 0 var(--sp-2)}
+.svc ul li{padding:0 0 var(--sp-1) var(--sp-3)}
+.btn{padding:var(--sp-2) var(--sp-3)}
+.btn-sm{padding:var(--sp-1) var(--sp-2)}
+.chips{gap:var(--sp-1);margin-bottom:var(--sp-2)}
+.chip{padding:var(--sp-1) var(--sp-2)}
+.frow{gap:var(--sp-2)}
+label{margin:var(--sp-2) 0 var(--sp-1)}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{padding:var(--sp-1) var(--sp-2);min-height:var(--sp-6)}
+th,td{padding:var(--sp-1) var(--sp-2)}
+.msg{padding:var(--sp-2);margin:var(--sp-2) 0}
+.prod .ph{margin-bottom:var(--sp-2)}
+details.faq{padding:var(--sp-2);margin-bottom:var(--sp-2)}
+details.faq p{margin-top:var(--sp-1)}
+.about-band{padding:var(--sp-4)}
+footer{padding:var(--sp-5) 0 var(--sp-3);margin-top:var(--sp-3)}
+.fgrid{gap:var(--sp-3)}
+.modal{padding:var(--sp-3) var(--sp-2)}
+.modal-box{padding:var(--sp-3)}
+.stat-grid{gap:var(--sp-2);margin-bottom:var(--sp-3)}
+.stat{padding:var(--sp-2)}
+.toolbar{gap:var(--sp-1);margin-bottom:var(--sp-2)}
+.admin-main{padding:var(--sp-3)}
+.admin-main h2{margin-bottom:var(--sp-2)}
+.sidebar{padding:var(--sp-2) var(--sp-1)}
+.sidebar button{padding:var(--sp-1) var(--sp-2);margin-bottom:var(--sp-1)}
+.hbar{gap:var(--sp-2);padding:var(--sp-1) 0}
+nav{gap:var(--sp-1)}
+nav a{padding:var(--sp-1)}
+/* Rule 4: layered glass on cards — top sheen, corner glow, stacked soft shadow.
+   Blur only on the few large surfaces, so long product lists stay smooth. */
+.card,.stat,details.faq{background:
+  radial-gradient(240px 140px at 100% 0,rgba(255,212,0,.14),transparent 70%),
+  linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,255,255,.86) 55%,rgba(238,244,255,.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(10,58,143,.06),
+  0 2px 6px rgba(10,58,143,.06),0 12px 28px rgba(10,58,143,.10)}
+.svc,details.faq,.modal-box,.hero-info div{backdrop-filter:blur(6px) saturate(1.15);-webkit-backdrop-filter:blur(6px) saturate(1.15)}
+.modal-box{background:
+  radial-gradient(320px 180px at 100% 0,rgba(255,212,0,.16),transparent 70%),
+  linear-gradient(160deg,rgba(255,255,255,.97),rgba(244,248,255,.94));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 20px rgba(4,21,58,.22),0 24px 56px rgba(4,21,58,.30)}
+.hero-info div{background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.08));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px rgba(4,21,58,.18)}
+@media(max-width:760px){
+  section{padding:var(--sp-4) 0}
+  .hero-in{padding:var(--sp-3) 0}
+  .hero h1{font-size:var(--fs-display)}
+  .hero p{font-size:var(--fs-body);margin:var(--sp-1) 0 var(--sp-2)}
+  .hero-btns{gap:var(--sp-1)}
+  .hero-btns .btn{padding:var(--sp-2) var(--sp-1);font-size:var(--fs-body)}
+  .card{padding:var(--sp-2)}
+  .grid{gap:var(--sp-2)}
+  .admin-main{padding:var(--sp-2)}
+  .logo b{font-size:var(--fs-small)}
+}
+@media(prefers-reduced-transparency:reduce){
+  .card,.stat,details.faq,.modal-box{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media print{
+  body{background:#fff}
+  .card,.stat,details.faq{box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 </style>
 </head>
 <body>
