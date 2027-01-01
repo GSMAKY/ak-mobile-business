@@ -58,15 +58,28 @@ a.btn{font-size:var(--fs-body);padding:var(--sp-2) var(--sp-3);margin:0 var(--sp
 footer{font-size:var(--fs-small);margin-top:var(--sp-3)}
 @media(prefers-reduced-transparency:reduce){.card{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media print{body{background:#fff}.card{box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* ===== website team 1 Jan 2027 10:07 (local, deploy raat 7 baje batch): service page cross-navigation ===== */
+.svc-nav{margin:var(--sp-3) 0 var(--sp-2)}
+.svc-nav p{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin:var(--sp-1) 0 0}
+.svc-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--sp-2);border:1.5px solid #b9c9e6;border-radius:999px;background:rgba(255,255,255,.85);color:#0b3d91;font-weight:700;text-decoration:none}
+.svc-nav a[aria-current="page"]{background:#0b3d91;color:#fff;border-color:#0b3d91}
+@media(forced-colors:active){.svc-nav a[aria-current="page"]{outline:3px solid Highlight;outline-offset:2px}}
+@media print{.svc-nav{display:none}}
+/* Skip link (1 Jan 2027 18:07 website-team, local; deploy 7 PM batch): keyboard/screen-reader users jump straight to content */
+.skip-link{position:absolute;left:16px;top:-64px;z-index:10;background:#071f4d;color:#fff;font-weight:700;padding:12px 16px;border-radius:0 0 12px 12px;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:0;outline:3px solid #ffd400;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+@media print{.skip-link{display:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Mobile Accessories","provider":{"@type":"LocalBusiness","name":"AK Mobile Repairing, Accessories & Janseva Kendra","alternateName":["AK Mobile Repairing","AK Mobile","एके मोबाइल रिपेयरिंग","AK Mobile Janseva Kendra"],"telephone":"+91-8173993264","address":{"@type":"PostalAddress","addressLocality":"Maindipur, Surajpur, Banikoder","addressRegion":"Barabanki, Uttar Pradesh","addressCountry":"IN"}},"areaServed":["Banikoder","Barabanki"],"url":"https://akmobiledeviganj.vercel.app/accessories.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"मुखपृष्ठ","item":"https://akmobiledeviganj.vercel.app/"},{"@type":"ListItem","position":2,"name":"मोबाइल एक्सेसरीज़","item":"https://akmobiledeviganj.vercel.app/accessories.html"}]}</script>
 </head>
-<body><main class="wrap">
+<body><a class="skip-link" href="#main">मुख्य सामग्री पर जाएँ</a><main class="wrap" id="main" tabindex="-1">
 <p><a href="/">← AK Mobile — मुखपृष्ठ / Home</a></p>
 <h1>मोबाइल एक्सेसरीज़ — बाराबंकी (बनिकोडर)</h1>
 <p>कवर, टेम्पर्ड ग्लास, चार्जर, केबल, ईयरफोन और अन्य एक्सेसरीज़। अपने फ़ोन मॉडल के हिसाब से सही सामान चुनें ताकि गलत मॉडल का सामान न आए।</p>
 <div class="card"><h2>ऑर्डर कैसे होगा</h2><ul><li>कैटलॉग में मॉडल लिखकर सही सामान देखें</li><li>कार्ट में डालकर ऑर्डर भेजें</li><li>दुकान से कॉल करके कन्फर्म किया जाएगा</li><li>पेमेंट कन्फर्म होने के बाद ही — Cash/UPI दुकान पर</li></ul></div>
 <p><a class="btn" href="/#shop">कैटलॉग देखें</a><a class="btn btn2" href="tel:+918173993264">कॉल करें: 8173993264</a></p>
+<nav class="svc-nav" aria-label="अन्य सेवाएँ"><h2>अन्य सेवाएँ</h2><p><a href="/repair.html">मोबाइल रिपेयरिंग</a><a href="/accessories.html" aria-current="page">मोबाइल एक्सेसरीज़</a><a href="/janseva.html">जनसेवा केंद्र</a></p></nav>
 <footer>AK Mobile Repairing, Accessories एवं जनसेवा केंद्र — मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर, ज़िला बाराबंकी। समय: सुबह 10 बजे – रात 9 बजे (रोज़)। यह निजी दुकान की वेबसाइट है, सरकारी पोर्टल नहीं।</footer>
 </main></body></html>
