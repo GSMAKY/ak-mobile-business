@@ -1744,10 +1744,6 @@ function openPrint(title,bodyHTML,format){
   </style></head><body>${bodyHTML}
   <div class="noprint"><button onclick="window.print()">🖨️ Print (${format==='80'||format==='58'?format+'mm Thermal':format})</button></div>
   <script>window.addEventListener('load',function(){setTimeout(function(){window.print();},350);});<\/script>
-
-<script>
-(function(){if(!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hero-btns .btn,.btn-wa').forEach(function(b){b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform='translate('+(x*6)+'px,'+(y*4-1)+'px)'});b.addEventListener('mouseleave',function(){b.style.transform=''})})})();
-</script>
 </body></html>`;
   const w=window.open('','_blank');
   if(w){w.document.open();w.document.write(doc);w.document.close();}
@@ -3126,6 +3122,9 @@ document.addEventListener('keydown',function akEscClear(e){
     if(typeof renderProducts==='function')renderProducts();
   }
 });
+</script>
+<script>
+(function(){if(!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hero-btns .btn,.btn-wa').forEach(function(b){b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform='translate('+(x*6)+'px,'+(y*4-1)+'px)'});b.addEventListener('mouseleave',function(){b.style.transform=''})})})();
 </script>
 </body>
 </html>
