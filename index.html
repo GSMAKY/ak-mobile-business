@@ -512,6 +512,18 @@ nav a{padding:var(--sp-1)}
   body{background:#fff}
   .card,.stat,details.faq{box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* Button feel layer (reel se seekha, 2 Jan 2027): top-rim bevel, shimmer, tactile press, frosted glass, hero beam */
+.btn{position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 6px 18px rgba(7,31,77,.22);transition:transform .15s ease,box-shadow .15s ease}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .5s ease;pointer-events:none}
+.btn:hover::after{left:120%}
+.btn:active{transform:translateY(2px) scale(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.2),0 2px 8px rgba(7,31,77,.25)}
+.btn-glass{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.25)}
+.hero-btns .btn-y{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,0,0,.15),0 0 0 2px rgba(255,213,0,.35),0 10px 28px rgba(255,180,0,.35)}
+.chip{transition:transform .15s ease,background .2s ease,color .2s ease}
+.chip:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.btn::after{display:none}.btn:active,.chip:active{transform:none}}
+@media print{.btn::after{display:none}}
 </style>
 </head>
 <body>
@@ -1732,6 +1744,10 @@ function openPrint(title,bodyHTML,format){
   </style></head><body>${bodyHTML}
   <div class="noprint"><button onclick="window.print()">🖨️ Print (${format==='80'||format==='58'?format+'mm Thermal':format})</button></div>
   <script>window.addEventListener('load',function(){setTimeout(function(){window.print();},350);});<\/script>
+
+<script>
+(function(){if(!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hero-btns .btn,.btn-wa').forEach(function(b){b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform='translate('+(x*6)+'px,'+(y*4-1)+'px)'});b.addEventListener('mouseleave',function(){b.style.transform=''})})})();
+</script>
 </body></html>`;
   const w=window.open('','_blank');
   if(w){w.document.open();w.document.write(doc);w.document.close();}

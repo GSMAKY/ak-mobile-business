@@ -70,16 +70,45 @@ footer{font-size:var(--fs-small);margin-top:var(--sp-3)}
 .skip-link:focus{top:0;outline:3px solid #ffd400;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
 @media print{.skip-link{display:none}}
+/* WhatsApp CTA (2 Jan 2027 02:07 website-team, local; deploy 7 PM batch) */
+a.btn-wa{background:#075e2e;color:#fff}
+@media(forced-colors:active){a.btn-wa{outline:2px solid ButtonText}}
+
+/* FAQ (2 Jan 2027 10:07 website-team, local; deploy 7 PM batch): native details, no script */
+.faq details{border-top:1px solid #dbe4f2;padding:var(--sp-2) 0}
+.faq details:first-of-type{border-top:0}
+.faq summary{cursor:pointer;font-weight:700;color:#071f4d;min-height:44px;display:flex;align-items:center}
+.faq summary:focus-visible{outline:3px solid #0b3d91;outline-offset:2px;border-radius:6px}
+.faq details p{margin:var(--sp-1) 0 0}
+@media print{.faq details p{display:block}}
+
+/* Button feel layer (reel se seekha, 2 Jan 2027): top-rim bevel, shimmer, tactile press, frosted glass, hero beam */
+.btn{position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 6px 18px rgba(7,31,77,.22);transition:transform .15s ease,box-shadow .15s ease}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .5s ease;pointer-events:none}
+.btn:hover::after{left:120%}
+.btn:active{transform:translateY(2px) scale(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.2),0 2px 8px rgba(7,31,77,.25)}
+.btn-glass{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.25)}
+.hero-btns .btn-y{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,0,0,.15),0 0 0 2px rgba(255,213,0,.35),0 10px 28px rgba(255,180,0,.35)}
+.chip{transition:transform .15s ease,background .2s ease,color .2s ease}
+.chip:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.btn::after{display:none}.btn:active,.chip:active{transform:none}}
+@media print{.btn::after{display:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Mobile Repairing","provider":{"@type":"LocalBusiness","name":"AK Mobile Repairing, Accessories & Janseva Kendra","alternateName":["AK Mobile Repairing","AK Mobile","एके मोबाइल रिपेयरिंग","AK Mobile Janseva Kendra"],"telephone":"+91-8173993264","address":{"@type":"PostalAddress","addressLocality":"Maindipur, Surajpur, Banikoder","addressRegion":"Barabanki, Uttar Pradesh","addressCountry":"IN"}},"areaServed":["Banikoder","Barabanki"],"url":"https://akmobiledeviganj.vercel.app/repair.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"मुखपृष्ठ","item":"https://akmobiledeviganj.vercel.app/"},{"@type":"ListItem","position":2,"name":"मोबाइल रिपेयरिंग","item":"https://akmobiledeviganj.vercel.app/repair.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "रिपेयर का खर्च पहले कैसे पता चलेगा?", "acceptedAnswer": {"@type": "Answer", "text": "फ़ोन की जाँच के बाद अनुमानित खर्च बताया जाता है। आपकी मंजूरी के बिना रिपेयर शुरू नहीं होता।"}}, {"@type": "Question", "name": "मेरा फ़ोन बन गया या नहीं, कैसे जानूँ?", "acceptedAnswer": {"@type": "Answer", "text": "बुकिंग पर मिले Repair ID और अपने मोबाइल नंबर से मुखपृष्ठ पर ऑनलाइन स्टेटस देखें।"}}, {"@type": "Question", "name": "क्या आपको मेरा फ़ोन पासवर्ड या OTP चाहिए?", "acceptedAnswer": {"@type": "Answer", "text": "कभी नहीं। पासवर्ड, OTP या निजी जानकारी नहीं माँगी जाती। जाँच की ज़रूरत पड़े तो आपकी सहमति से ही होगी।"}}]}</script>
 </head>
 <body><a class="skip-link" href="#main">मुख्य सामग्री पर जाएँ</a><main class="wrap" id="main" tabindex="-1">
 <p><a href="/">← AK Mobile — मुखपृष्ठ / Home</a></p>
 <h1>मोबाइल रिपेयरिंग — बाराबंकी (बनिकोडर)</h1>
 <p>डिस्प्ले, बैटरी, चार्जिंग, स्पीकर/माइक, नेटवर्क और मदरबोर्ड की रिपेयरिंग एक ही दुकान पर। जाँच के बाद अनुमानित खर्च बताया जाता है, आपकी मंजूरी के बिना रिपेयर शुरू नहीं होता।</p>
 <div class="card"><h2>कैसे काम होता है</h2><ul><li>ऑनलाइन बुकिंग करें, Repair ID मिलेगा</li><li>फ़ोन दुकान पर जमा करें या घर से पिकअप चुनें</li><li>जाँच के बाद खर्च बताकर मंजूरी ली जाती है</li><li>Repair ID और मोबाइल नंबर से ऑनलाइन स्टेटस देखें</li><li>वारंटी बिल पर लिखी अवधि के अनुसार</li></ul></div>
-<p><a class="btn" href="/#repair">रिपेयर बुक करें</a><a class="btn btn2" href="tel:+918173993264">कॉल करें: 8173993264</a></p>
+<p><a class="btn" href="/#repair">रिपेयर बुक करें</a><a class="btn btn2" href="tel:+918173993264">कॉल करें: 8173993264</a><a class="btn btn-wa" href="https://wa.me/918173993264?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20%E0%A4%AE%E0%A5%8B%E0%A4%AC%E0%A4%BE%E0%A4%87%E0%A4%B2%20%E0%A4%B0%E0%A4%BF%E0%A4%AA%E0%A5%87%E0%A4%AF%E0%A4%B0%E0%A4%BF%E0%A4%82%E0%A4%97%20%E0%A4%95%E0%A5%87%20%E0%A4%AC%E0%A4%BE%E0%A4%B0%E0%A5%87%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%9C%E0%A4%BE%E0%A4%A8%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F%E0%A5%A4">व्हाट्सऐप पर संदेश भेजें</a></p>
+<section class="card faq" aria-label="आम सवाल-जवाब"><h2>आम सवाल-जवाब</h2><details><summary>रिपेयर का खर्च पहले कैसे पता चलेगा?</summary><p>फ़ोन की जाँच के बाद अनुमानित खर्च बताया जाता है। आपकी मंजूरी के बिना रिपेयर शुरू नहीं होता।</p></details><details><summary>मेरा फ़ोन बन गया या नहीं, कैसे जानूँ?</summary><p>बुकिंग पर मिले Repair ID और अपने मोबाइल नंबर से मुखपृष्ठ पर ऑनलाइन स्टेटस देखें।</p></details><details><summary>क्या आपको मेरा फ़ोन पासवर्ड या OTP चाहिए?</summary><p>कभी नहीं। पासवर्ड, OTP या निजी जानकारी नहीं माँगी जाती। जाँच की ज़रूरत पड़े तो आपकी सहमति से ही होगी।</p></details></section>
 <nav class="svc-nav" aria-label="अन्य सेवाएँ"><h2>अन्य सेवाएँ</h2><p><a href="/repair.html" aria-current="page">मोबाइल रिपेयरिंग</a><a href="/accessories.html">मोबाइल एक्सेसरीज़</a><a href="/janseva.html">जनसेवा केंद्र</a></p></nav>
 <footer>AK Mobile Repairing, Accessories एवं जनसेवा केंद्र — मैंदीपुर, पोस्ट सुरजपुर, ब्लॉक बनिकोडर, ज़िला बाराबंकी। समय: सुबह 10 बजे – रात 9 बजे (रोज़)। यह निजी दुकान की वेबसाइट है, सरकारी पोर्टल नहीं।</footer>
-</main></body></html>
+</main>
+<script>
+(function(){if(!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;document.querySelectorAll('.hero-btns .btn,.btn-wa').forEach(function(b){b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform='translate('+(x*6)+'px,'+(y*4-1)+'px)'});b.addEventListener('mouseleave',function(){b.style.transform=''})})})();
+</script>
+</body></html>
